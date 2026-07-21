@@ -95,6 +95,11 @@ describe('meadow node graph', () => {
       params: { noiseType: 'voronoi', patchSize: 17, seed: 4242 },
     });
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
+    // With the density port unplugged, coverage is uniform: constant 1, no
+    // synthesized growth-noise fallback.
+    const unplugged = compileGraph(doc).compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(unplugged && unplugged.kind === 'blades');
+    assert.deepEqual(unplugged.fields.density, { kind: 'constant', value: 1 });
     doc.edges.push({ id: 'e-test', from: { node: 'noise-1', port: 'field-out' }, to: { node: 'grass', port: 'density' } });
     const { compiled, issues } = compileGraph(doc);
     assert.deepEqual(issues, []);

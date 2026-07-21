@@ -226,7 +226,6 @@ export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
  */
 export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   height: ['growthNoiseType', 'growthNoisePatchSize'],
-  density: ['growthNoiseType', 'growthNoisePatchSize'],
   tint: ['tintNoiseType', 'tintNoisePatchSize'],
   growth: ['growthNoiseType', 'growthNoisePatchSize'],
   rootColor: ['rootColor'],

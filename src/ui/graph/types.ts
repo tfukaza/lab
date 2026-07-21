@@ -139,7 +139,7 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
     { name: 'model', type: 'model', direction: 'in', label: 'Blade model' },
     { name: 'material', type: 'material', direction: 'in', label: 'Material' },
     { name: 'height', type: 'field', direction: 'in', label: 'Height field' },
-    { name: 'density', type: 'field', direction: 'in', label: 'Density field' },
+    { name: 'density', type: 'field', direction: 'in', label: 'Density' },
   ],
   'flower-layer': [{ name: 'growth', type: 'field', direction: 'in', label: 'Growth field' }],
   'leaf-layer': [

@@ -216,7 +216,10 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
           material: resolveMaterial(node.id, node.params.seed),
           fields: {
             height: resolveFieldInput(node.id, 'height', growthFallback),
-            density: resolveFieldInput(node.id, 'density', growthFallback),
+            // An unconnected density port means uniform coverage: the Blade
+            // density slider alone sets the rate (constant 1 survives the
+            // shaping curve at probability 1 for any variation/exponent).
+            density: resolveFieldInput(node.id, 'density', { kind: 'constant', value: 1 }),
           },
         });
       } else {
