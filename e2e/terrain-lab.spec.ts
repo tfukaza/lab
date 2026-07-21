@@ -72,22 +72,31 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
 
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-  const copied = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as {
-    version: number;
-    slots: unknown[];
-    cover: { count: number; width: number; groundOffset: number };
-    ground: { baseColor: string; highlightColor: string; accentColor: string; accentStrength: number };
-    lighting: { ambient: number; skylight: number };
-    wind: Record<string, number>;
-    interaction: Record<string, number>;
-    layers: {
-      id: string;
-      kind: string;
-      enabled: boolean;
-      params: Record<string, unknown>;
-      bindings: Record<string, unknown>;
-    }[];
+  const payload = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as {
+    formatVersion: number;
+    graph: { version: number; nodes: { id: string; kind: string }[]; edges: unknown[] };
+    compiled: {
+      version: number;
+      slots: unknown[];
+      cover: { count: number; width: number; groundOffset: number };
+      ground: { baseColor: string; highlightColor: string; accentColor: string; accentStrength: number };
+      lighting: { ambient: number; skylight: number };
+      wind: Record<string, number>;
+      interaction: Record<string, number>;
+      layers: {
+        id: string;
+        kind: string;
+        enabled: boolean;
+        params: Record<string, unknown>;
+        bindings: Record<string, unknown>;
+      }[];
+    };
   };
+  expect(payload.formatVersion).toBe(1);
+  expect(payload.graph.version).toBe(1);
+  expect(payload.graph.nodes).toHaveLength(7);
+  expect(payload.graph.edges).toHaveLength(13);
+  const copied = payload.compiled;
   expect(copied.version).toBe(27);
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });

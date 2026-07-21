@@ -1,0 +1,115 @@
+import type {
+  FlowerLayerParams,
+  GrassLayerParams,
+  InteractionSettings,
+  LeafLayerParams,
+  TerrainLabConfigV26,
+  TerrainStageKey,
+  WindSettings,
+} from '../../generator/config.js';
+
+// The graph document is the author's file: plain serializable data with
+// stable ids, owned by the graph store. Snapline objects are session-only
+// views of it and are never persisted.
+
+export type PortType = 'layer' | 'field' | 'color';
+
+export type LayerNodeKind = 'grass-layer' | 'flower-layer' | 'leaf-layer';
+export type NodeKind = LayerNodeKind | 'output' | 'noise-texture' | 'ground-texture';
+
+export interface OutputInput {
+  id: string;
+}
+
+export interface OutputNodeParams {
+  seed: number;
+  inputs: OutputInput[];
+}
+
+export interface NoiseNodeParams {
+  noiseType: TerrainLabConfigV26['blades']['tintNoiseType'];
+  patchSize: number;
+  seedOffset: number;
+}
+
+export type GroundNodeParams = TerrainLabConfigV26['ground'];
+
+interface GraphNodeBase {
+  id: string;
+  x: number;
+  y: number;
+  label: string;
+}
+
+export type GraphNode =
+  | (GraphNodeBase & { kind: 'output'; params: OutputNodeParams })
+  | (GraphNodeBase & { kind: 'grass-layer'; enabled: boolean; params: GrassLayerParams })
+  | (GraphNodeBase & { kind: 'flower-layer'; enabled: boolean; params: FlowerLayerParams })
+  | (GraphNodeBase & { kind: 'leaf-layer'; enabled: boolean; params: LeafLayerParams })
+  | (GraphNodeBase & { kind: 'noise-texture'; params: NoiseNodeParams })
+  | (GraphNodeBase & { kind: 'ground-texture'; params: GroundNodeParams });
+
+export interface GraphEdge {
+  id: string;
+  from: { node: string; port: string };
+  to: { node: string; port: string };
+}
+
+// Non-graph configuration carried along with the document: the terrain
+// material pipeline, plus the wind/interaction/lighting globals that stay
+// plain config (not nodes) in Phase 2. The three foliage stage flags are
+// derived from the graph at compile time and ignored here.
+export interface GraphGlobals {
+  stages: Record<TerrainStageKey, boolean>;
+  slots: TerrainLabConfigV26['slots'];
+  bombing: TerrainLabConfigV26['bombing'];
+  fbm: TerrainLabConfigV26['fbm'];
+  warp: TerrainLabConfigV26['warp'];
+  blend: TerrainLabConfigV26['blend'];
+  detail: TerrainLabConfigV26['detail'];
+  pbr: TerrainLabConfigV26['pbr'];
+  cover: TerrainLabConfigV26['cover'];
+  wind: WindSettings;
+  interaction: InteractionSettings;
+  lighting: TerrainLabConfigV26['lighting'];
+}
+
+export interface MeadowGraphV1 {
+  version: 1;
+  nextId: number;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  globals: GraphGlobals;
+}
+
+// Port catalog per node kind. Names are unique within a node (snapline keys
+// connectors by name); output-node input names come from OutputInput ids and
+// are monotonic, never reused.
+export interface PortSpec {
+  name: string;
+  type: PortType;
+  direction: 'in' | 'out';
+  label: string;
+}
+
+export const LAYER_OUTPUT_PORT: PortSpec = { name: 'layer-out', type: 'layer', direction: 'out', label: 'Layer' };
+
+export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
+  'grass-layer': [
+    { name: 'height', type: 'field', direction: 'in', label: 'Height field' },
+    { name: 'density', type: 'field', direction: 'in', label: 'Density field' },
+    { name: 'tint', type: 'field', direction: 'in', label: 'Tint field' },
+    { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
+  ],
+  'flower-layer': [{ name: 'growth', type: 'field', direction: 'in', label: 'Growth field' }],
+  'leaf-layer': [
+    { name: 'growth', type: 'field', direction: 'in', label: 'Growth field' },
+    { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
+  ],
+};
+
+export const NOISE_OUTPUT_PORT: PortSpec = { name: 'field-out', type: 'field', direction: 'out', label: 'Field' };
+export const GROUND_OUTPUT_PORTS: readonly PortSpec[] = [
+  { name: 'color-out', type: 'color', direction: 'out', label: 'Color' },
+  { name: 'patches-out', type: 'field', direction: 'out', label: 'Patches' },
+];

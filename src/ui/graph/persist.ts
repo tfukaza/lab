@@ -1,0 +1,66 @@
+import type { GraphNode, MeadowGraphV1 } from './types.js';
+
+const STORAGE_KEY = 'terrain-lab:graph:v1';
+
+function isValidNode(node: unknown): node is GraphNode {
+  if (typeof node !== 'object' || node === null) return false;
+  const candidate = node as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.kind === 'string' &&
+    typeof candidate.x === 'number' &&
+    typeof candidate.y === 'number' &&
+    typeof candidate.params === 'object' &&
+    candidate.params !== null
+  );
+}
+
+export function validateGraph(candidate: unknown): MeadowGraphV1 | null {
+  if (typeof candidate !== 'object' || candidate === null) return null;
+  const doc = candidate as Partial<MeadowGraphV1>;
+  if (doc.version !== 1) return null;
+  if (typeof doc.nextId !== 'number') return null;
+  if (!Array.isArray(doc.nodes) || !doc.nodes.every(isValidNode)) return null;
+  if (!Array.isArray(doc.edges)) return null;
+  if (typeof doc.globals !== 'object' || doc.globals === null) return null;
+  const ids = new Set(doc.nodes.map((node) => node.id));
+  if (ids.size !== doc.nodes.length) return null;
+  if (doc.nodes.filter((node) => node.kind === 'output').length !== 1) return null;
+  if (doc.nodes.filter((node) => node.kind === 'ground-texture').length > 1) return null;
+  for (const edge of doc.edges) {
+    if (typeof edge !== 'object' || edge === null) return null;
+    if (!ids.has(edge.from?.node) || !ids.has(edge.to?.node)) return null;
+  }
+  return doc as MeadowGraphV1;
+}
+
+export function loadStoredGraph(): MeadowGraphV1 | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return validateGraph(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function saveGraphDebounced(doc: MeadowGraphV1): void {
+  if (typeof localStorage === 'undefined') return;
+  if (saveTimer !== null) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
+    } catch {
+      // Storage may be full or unavailable; the graph still lives in memory.
+    }
+  }, 300);
+}
+
+export function clearStoredGraph(): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.removeItem(STORAGE_KEY);
+}

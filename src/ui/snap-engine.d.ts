@@ -12,6 +12,43 @@ declare module '@snap-engine/snapline-svelte' {
   export const Select: Component<Record<string, unknown>>;
 }
 
+declare module '@snap-engine/snapline' {
+  export class NodeComponent {
+    constructor(...args: unknown[]);
+    element: HTMLElement | null;
+    addConnectorObject(connector: ConnectorComponent): void;
+    [key: string]: unknown;
+  }
+  export class ConnectorComponent {
+    constructor(engine: unknown, parent: unknown, config: { name: string; maxConnectors?: number; allowDragOut?: boolean });
+    element: HTMLElement | null;
+    readonly outgoingLines: LineComponent[];
+    readonly incomingLines: LineComponent[];
+    readonly connectorCallback: {
+      onConnectIncoming?: (peer: ConnectorComponent) => void;
+      onConnectOutgoing?: (peer: ConnectorComponent) => void;
+      onDisconnectIncoming?: (peer: ConnectorComponent) => void;
+      onDisconnectOutgoing?: (peer: ConnectorComponent) => void;
+    };
+    canConnectToConnector(connector: ConnectorComponent): boolean;
+    connectToConnector(connector: ConnectorComponent, line: LineComponent | null): boolean;
+    destroy(): void;
+  }
+  export class LineComponent {
+    readonly id: string;
+    start: ConnectorComponent;
+    target: ConnectorComponent | null;
+    worldTransform: { x: number; y: number };
+    endWorldX: number;
+    endWorldY: number;
+    element: HTMLElement | null;
+    onRender(callback: () => void): () => void;
+  }
+  export class RectSelectComponent {
+    constructor(...args: unknown[]);
+  }
+}
+
 declare module '@snap-engine/asset-base-svelte' {
   import type { Component } from 'svelte';
   export const Engine: Component<Record<string, unknown>>;

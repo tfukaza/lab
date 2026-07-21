@@ -675,7 +675,10 @@ describe('independent terrain laboratory', () => {
     assert.match(app, /<ViewportPane/);
     assert.match(app, /<NodeCanvasPane \/>/);
     assert.match(nodeCanvas, /@snap-engine\/snapline-svelte/);
-    assert.equal(nodeCanvas.match(/<PlaceholderNode/g)?.length, 2);
+    assert.match(nodeCanvas, /<OutputNode/);
+    assert.match(nodeCanvas, /<LayerNode/);
+    assert.match(nodeCanvas, /<GroundTextureNode/);
+    assert.doesNotMatch(nodeCanvas, /PlaceholderNode/);
   });
 
   it('offers an ordered ladder of terrain camera angles with a true overhead preset', () => {

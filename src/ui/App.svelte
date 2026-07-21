@@ -1,8 +1,6 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import {
-  applyGuidedStage,
-  createDefaultTerrainLayersConfig,
   GUIDED_STAGES,
   type TerrainDebugView,
   type TerrainLayersConfigV27,
@@ -23,13 +21,19 @@ import {
   MeadowSoundscape,
   windSoundMix,
 } from '../generator/meadow-soundscape.js';
+import { compileGraph } from './graph/compile.js';
+import {
+  currentGraph,
+  graph,
+  onGraphChange,
+  resetGraph,
+  setKindLadder,
+  type GraphChangeClass,
+} from './graph/store.js';
 import TopBar from './TopBar.svelte';
 import ViewportPane from './ViewportPane.svelte';
 import NodeCanvasPane from './NodeCanvasPane.svelte';
 
-// TODO(phase2): the inspector sidebar was removed with the node-canvas pilot.
-// Its controls (foliage toggles, blade/flower/leaf tuning, soundscape mixing,
-// lighting presets, section JSON copying) return as graph nodes.
 const visibleStageKeys: readonly TerrainStageKey[] = ['bladeCover', 'flowerCover', 'leafCover'];
 const visibleGuidedStages = GUIDED_STAGES
   .filter((stage) => stage.key !== 'base' && visibleStageKeys.includes(stage.key))
@@ -59,7 +63,7 @@ const emptyDiagnostics: TerrainLabDiagnostics = {
 let canvas: HTMLCanvasElement;
 let renderer: TerrainLabScene | null = null;
 let soundscape: MeadowSoundscape | null = null;
-let config = createDefaultTerrainLayersConfig();
+let compiled = compileGraph(currentGraph()).config;
 let soundConfig = createDefaultMeadowSoundConfig();
 let soundStatus: MeadowSoundStatus = 'locked';
 let debugView: TerrainDebugView = 'final';
@@ -77,12 +81,42 @@ let profileResult: TerrainLabProfileSuite | null = null;
 let soakStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
 let soakResult: TerrainLabStutterSoak | null = null;
 let soakCopyLabel = 'Copy soak JSON';
-$: configJson = JSON.stringify(config, null, 2);
-$: windAudioActive = windSoundMix(soundEnvironment(config)).active;
+$: exportJson = JSON.stringify({ formatVersion: 1, graph: $graph, compiled }, null, 2);
+$: windAudioActive = windSoundMix(soundEnvironment(compiled)).active;
+
+let rafHandle: number | null = null;
+let debounceHandle: number | null = null;
+
+function applyCompiled(): void {
+  renderer?.apply(compiled, debugView, referenceMode);
+  soundscape?.apply(soundConfig, soundEnvironment(compiled));
+}
+
+// Graph edits recompile immediately; live (uniform-only) changes apply on the
+// next frame while rebuild-class changes coalesce behind a short debounce so
+// slider drags cost one instance rebuild, not one per input event.
+function handleGraphChange(changeClass: GraphChangeClass): void {
+  if (changeClass === 'layout') return;
+  compiled = compileGraph(currentGraph()).config;
+  referenceMode = false;
+  if (changeClass === 'live') {
+    if (rafHandle !== null) return;
+    rafHandle = requestAnimationFrame(() => {
+      rafHandle = null;
+      applyCompiled();
+    });
+  } else {
+    if (debounceHandle !== null) window.clearTimeout(debounceHandle);
+    debounceHandle = window.setTimeout(() => {
+      debounceHandle = null;
+      applyCompiled();
+    }, 120);
+  }
+}
 
 onMount(() => {
   try {
-    renderer = new TerrainLabScene(canvas, config, (message) => (errorMessage = message));
+    renderer = new TerrainLabScene(canvas, compiled, (message) => (errorMessage = message));
   } catch (error) {
     errorMessage = error instanceof Error ? error.message : String(error);
   }
@@ -90,7 +124,8 @@ onMount(() => {
     (status) => (soundStatus = status),
     (message) => (errorMessage = message),
   );
-  soundscape.apply(soundConfig, soundEnvironment(config));
+  soundscape.apply(soundConfig, soundEnvironment(compiled));
+  const unsubscribeGraph = onGraphChange(handleGraphChange);
   const activateSound = (): void => {
     if (soundConfig.enabled) void soundscape?.activate();
   };
@@ -118,6 +153,9 @@ onMount(() => {
   refreshDiagnostics();
   const interval = window.setInterval(refreshDiagnostics, 1000);
   return () => {
+    unsubscribeGraph();
+    if (rafHandle !== null) cancelAnimationFrame(rafHandle);
+    if (debounceHandle !== null) window.clearTimeout(debounceHandle);
     window.removeEventListener('pointerdown', activateSound);
     window.removeEventListener('keydown', activateSound);
     window.clearInterval(interval);
@@ -148,33 +186,26 @@ function soundEnvironment(value: TerrainLayersConfigV27): MeadowEnvironmentState
   };
 }
 
-function apply(next: TerrainLayersConfigV27, keepReference = false): void {
-  config = next;
-  if (!keepReference) referenceMode = false;
-  renderer?.apply(config, debugView, referenceMode);
-  soundscape?.apply(soundConfig, soundEnvironment(config));
-}
-
 function applySound(next: MeadowSoundConfigV1): void {
   soundConfig = next;
-  soundscape?.apply(soundConfig, soundEnvironment(config));
+  soundscape?.apply(soundConfig, soundEnvironment(compiled));
 }
 
 function chooseGuidedStage(stage: TerrainStageKey | 'base'): void {
   guidedStage = stage;
-  apply(applyGuidedStage(config, stage));
+  setKindLadder(stage);
 }
 
 function chooseDebugView(event: Event): void {
   debugView = (event.currentTarget as HTMLSelectElement).value as TerrainDebugView;
   referenceMode = false;
-  renderer?.apply(config, debugView, false);
+  renderer?.apply(compiled, debugView, false);
 }
 
 function showProductionReference(): void {
   referenceMode = true;
   debugView = 'final';
-  renderer?.apply(config, debugView, true);
+  renderer?.apply(compiled, debugView, true);
 }
 
 function resetAll(): void {
@@ -182,7 +213,7 @@ function resetAll(): void {
   autoFlyby = false;
   debugView = 'final';
   guidedStage = null;
-  apply(createDefaultTerrainLayersConfig());
+  resetGraph();
   applySound(createDefaultMeadowSoundConfig());
   void soundscape?.activate();
 }
@@ -277,7 +308,7 @@ async function copySoakJson(): Promise<void> {
 }
 
 async function copyJson(): Promise<void> {
-  await navigator.clipboard.writeText(configJson);
+  await navigator.clipboard.writeText(exportJson);
   copyLabel = 'Copied';
   window.setTimeout(() => (copyLabel = 'Copy JSON'), 1200);
 }
