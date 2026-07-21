@@ -301,6 +301,14 @@ button.primary {
   text-transform: capitalize;
   white-space: nowrap;
 }
+.audio-status {
+  align-self: center;
+  color: #91a785;
+  font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
 .slot-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -51,18 +51,20 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-photo-op', 'false');
 
   await page.getByRole('button', { name: 'close', exact: true }).click();
-  const bladeCount = page.getByRole('spinbutton', { name: 'Blade count' });
-  await bladeCount.fill('1000');
-  await bladeCount.dispatchEvent('change');
-  await expect(bladeCount).toHaveValue('1000');
+  const bladeDensity = page.getByRole('spinbutton', { name: 'Blade density' });
+  await bladeDensity.fill('0.09');
+  await bladeDensity.dispatchEvent('change');
+  await expect(bladeDensity).toHaveValue('0.09');
   await page.getByRole('button', { name: /Blades/ }).click();
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-cover-instances', '0');
+  // Poll on the upper bound: the pre-edit count also exceeds 50, so waiting on
+  // the lower bound alone can pass against a stale diagnostics attribute.
   await expect
     .poll(async () => Number(await page.locator('.terrain-lab').getAttribute('data-blade-instances')), {
       timeout: 20_000,
     })
-    .toBeGreaterThan(50);
-  expect(Number(await page.locator('.terrain-lab').getAttribute('data-blade-instances'))).toBeLessThan(1000);
+    .toBeLessThan(1000);
+  expect(Number(await page.locator('.terrain-lab').getAttribute('data-blade-instances'))).toBeGreaterThan(50);
   const bladeInstancesBeforeWindTuning = await page.locator('.terrain-lab').getAttribute('data-blade-instances');
   await page.getByRole('spinbutton', { name: 'Maximum wind tilt' }).fill('20');
   await page.getByRole('spinbutton', { name: 'Maximum wind tilt' }).dispatchEvent('change');
@@ -168,6 +170,8 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
       growthDensityVariation: 1,
       growthDensityExponent: 1.75,
       tintNoiseColor: '#ffde0a',
+      tintNoiseType: 'perlin',
+      growthNoiseType: 'perlin',
     },
   });
 
@@ -259,7 +263,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
       centerColor: string;
     };
   };
-  expect(copied.version).toBe(25);
+  expect(copied.version).toBe(26);
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
   expect(copied.blades).toMatchObject({
@@ -339,4 +343,46 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     ambientColor: '#b8f3ff',
   });
   expect(consoleErrors).toEqual([]);
+});
+
+test('meadow soundscape activates, mixes, and exports independently', async ({ context, page }) => {
+  test.setTimeout(90_000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const lab = page.locator('.terrain-lab');
+  await expect(lab).toHaveAttribute('data-audio-status', 'locked');
+  await expect(lab).toHaveAttribute('data-audio-time', '12');
+  await expect(lab).toHaveAttribute('data-wind-audio-active', 'true');
+
+  await page.getByRole('heading', { name: 'Terrain Laboratory' }).click();
+  await expect(lab).toHaveAttribute('data-audio-status', 'playing', { timeout: 15_000 });
+
+  const time = page.getByRole('spinbutton', { name: 'Time of day' });
+  await time.fill('23');
+  await time.dispatchEvent('change');
+  await expect(lab).toHaveAttribute('data-audio-time', '23');
+
+  const windTilt = page.getByRole('spinbutton', { name: 'Maximum wind tilt' });
+  await windTilt.fill('0');
+  await windTilt.dispatchEvent('change');
+  await expect(lab).toHaveAttribute('data-wind-audio-active', 'false');
+
+  const copySound = page.getByRole('button', { name: 'Copy Meadow soundscape JSON' });
+  await copySound.click();
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toMatchObject({
+    version: 1,
+    enabled: true,
+    timeOfDayHours: 23,
+    masterVolume: 0.65,
+    ambienceVolume: 0.42,
+    windVolume: 0.7,
+    grassVolume: 0.42,
+    leavesVolume: 0.36,
+    insectsVolume: 0.12,
+    wildlifeVolume: 0.24,
+    rareEventsVolume: 0.22,
+  });
+
+  await page.getByRole('button', { name: 'Meadow sound', exact: true }).click();
+  await expect(lab).toHaveAttribute('data-audio-status', 'muted');
 });

@@ -75,8 +75,11 @@ uniform float bladeAuthoredHeight;
 uniform vec3 bladeFoldOrigin;
 uniform vec3 bladeFoldAxis;
 uniform float bladeRootGroundBlend;
+uniform vec3 bladeTintColor;
+uniform float bladeTintStrength;
 attribute vec3 bladeSpecNormal;
 attribute vec3 bladeRootGround;
+attribute float bladeTintNoise;
 attribute float bladeBend;
 attribute float bladeFoldWeight;
 varying vec3 vBladeSpecW;
@@ -294,13 +297,10 @@ if (bladeInteractionRadius > 0.0) {
 #endif
 `;
 
-// Root occlusion is applied here instead of being baked into vertex colors so
-// it can scale with each instance's height: shorter blades sit lower in the
-// canopy and receive proportionally less darkening. world1's length is the
-// instance's Y scale (authored height multiplier). Afterwards the root is
-// blended toward the procedural ground color sampled at this instance (the
-// bladeRootGround attribute) so blades appear to grow out of the ground; the
-// mix runs after occlusion so a fully-blended root matches the ground exactly.
+// Tint is applied directly in linear color space after the optional whole-
+// blade ground multiplier carried by instance color. Root occlusion remains
+// height-aware, then root-ground color is composed last so it wins at the base
+// and fades out before the upper blade, where tint wins completely.
 const BLADE_VERTEX_MAIN_END = `
 float bladeGlintHeightRatio = clamp(position.y / max(bladeAuthoredHeight, 0.0001), 0.0, 1.0);
 vBladeGlintWeight = mix(
@@ -314,10 +314,13 @@ vBladeGlintWeight = mix(
   float bladeOcclusionScale = 1.0;
   #ifdef INSTANCES
   bladeOcclusionScale = clamp(length(world1.xyz), 0.0, 1.0);
+  float bladeTintInfluence = clamp(bladeTintStrength * bladeTintNoise, 0.0, 1.0);
+  vColor.rgb = mix(vColor.rgb, bladeTintColor, bladeTintInfluence);
   #endif
   vColor.rgb *= 1.0 - bladeRootOcclusion * bladeOcclusionScale * (1.0 - bladeHeightRatio);
   #ifdef INSTANCES
-  vColor.rgb = mix(vColor.rgb, bladeRootGround, bladeRootGroundBlend * (1.0 - bladeHeightRatio));
+  float bladeRootGroundWeight = bladeRootGroundBlend * (1.0 - smoothstep(0.0, 0.65, bladeHeightRatio));
+  vColor.rgb = mix(vColor.rgb, bladeRootGround, bladeRootGroundWeight);
   #endif
 }
 #endif
@@ -356,6 +359,8 @@ export class BladeLightingPlugin extends MaterialPluginBase {
   private foldOrigin = { x: -0.5, y: 0, z: 0 };
   private foldAxis = { x: 1, y: 1, z: 0 };
   private rootGroundBlend = 0;
+  private tintColor = { r: 1, g: 1, b: 1 };
+  private tintStrength = 0;
   private glintColor = { r: 1, g: 1, b: 1 };
   private windSeed = 0;
   private windOffsetX = 0;
@@ -413,6 +418,8 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     authoredTopWidth: number,
     tipDropRatio: number,
     rootGroundBlend: number,
+    tintColor: { r: number; g: number; b: number },
+    tintStrength: number,
     wind: BladeWindSettings,
     interaction: BladeInteractionSettings,
     windSeed: number,
@@ -433,6 +440,8 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     this.foldOrigin = { x: -halfWidth, y: 0, z: 0 };
     this.foldAxis = { x: axisX / axisLength, y: shoulderHeight / axisLength, z: 0 };
     this.rootGroundBlend = Math.max(0, Math.min(1, rootGroundBlend));
+    this.tintColor = { r: tintColor.r, g: tintColor.g, b: tintColor.b };
+    this.tintStrength = Math.max(0, Math.min(2, tintStrength));
     if (windSeed !== this.windSeed) {
       this.windOffsetX = 0;
       this.windOffsetZ = 0;
@@ -498,12 +507,14 @@ export class BladeLightingPlugin extends MaterialPluginBase {
         'bladeFoldOrigin',
         'bladeFoldAxis',
         'bladeRootGroundBlend',
+        'bladeTintColor',
+        'bladeTintStrength',
       ],
     };
   }
 
   override getAttributes(attributes: string[], _scene: Scene, _mesh: AbstractMesh): void {
-    attributes.push('bladeSpecNormal', 'bladeRootGround', 'bladeBend', 'bladeFoldWeight');
+    attributes.push('bladeSpecNormal', 'bladeRootGround', 'bladeTintNoise', 'bladeBend', 'bladeFoldWeight');
   }
 
   override getSamplers(samplers: string[]): void {
@@ -553,6 +564,8 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     effect.setFloat3('bladeFoldOrigin', this.foldOrigin.x, this.foldOrigin.y, this.foldOrigin.z);
     effect.setFloat3('bladeFoldAxis', this.foldAxis.x, this.foldAxis.y, this.foldAxis.z);
     effect.setFloat('bladeRootGroundBlend', this.rootGroundBlend);
+    effect.setFloat3('bladeTintColor', this.tintColor.r, this.tintColor.g, this.tintColor.b);
+    effect.setFloat('bladeTintStrength', this.tintStrength);
     const camera = scene.activeCamera;
     if (camera) {
       const eye = camera.globalPosition;

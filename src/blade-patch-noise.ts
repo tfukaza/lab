@@ -1,3 +1,6 @@
+export const BLADE_NOISE_TYPES = ['perlin', 'fractal', 'voronoi'] as const;
+export type BladeNoiseType = (typeof BLADE_NOISE_TYPES)[number];
+
 export interface BladePatchSample {
   tint: number;
   growth: number;
@@ -94,6 +97,111 @@ export function perlinNoise2D(x: number, z: number, seed: number): number {
   return Math.max(0, Math.min(1, 0.5 + mix(lower, upper, v) * INV_SQRT_TWO));
 }
 
+/**
+ * Multi-octave fBM over perlinNoise2D, normalized to [0, 1]. Octaves,
+ * lacunarity, and gain are fixed (4 / 2 / 0.5) so the input frequency keeps
+ * meaning "largest feature size"; octaves only add detail below it.
+ */
+export function fbmNoise2D(x: number, z: number, seed: number): number {
+  let amplitude = 1;
+  let frequency = 1;
+  let total = 0;
+  let range = 0;
+  for (let octave = 0; octave < 4; octave++) {
+    const octaveSeed = seed ^ Math.imul(octave + 1, 0x9e3779b9);
+    total += perlinNoise2D(x * frequency, z * frequency, octaveSeed) * amplitude;
+    range += amplitude;
+    amplitude *= 0.5;
+    frequency *= 2;
+  }
+  return Math.max(0, Math.min(1, total / range));
+}
+
+const VORONOI_CELL_X_SEED_SALT = 0x2545f491;
+const VORONOI_CELL_Z_SEED_SALT = 0x3c6ef372;
+const VORONOI_VALUE_SEED_SALT = 0xc2b2ae35;
+const VORONOI_FEATURE_JITTER = 0.85;
+const VORONOI_TRANSITION_WIDTH = 0.15;
+
+/**
+ * Scalar cellular field: each jittered Voronoi cell owns one random value in
+ * [0, 1]; a narrow band blends toward the runner-up cell so plateaus stay
+ * readable. Jitter and transition width are fixed, unlike the configurable
+ * tilt clump field this mirrors.
+ */
+export function voronoiNoise2D(x: number, z: number, seed: number): number {
+  const baseCellX = Math.floor(x);
+  const baseCellZ = Math.floor(z);
+  let nearestDistanceSquared = Number.POSITIVE_INFINITY;
+  let secondDistanceSquared = Number.POSITIVE_INFINITY;
+  let nearestCellX = baseCellX;
+  let nearestCellZ = baseCellZ;
+  let secondCellX = baseCellX;
+  let secondCellZ = baseCellZ;
+  for (let offsetZ = -2; offsetZ <= 2; offsetZ++) {
+    for (let offsetX = -2; offsetX <= 2; offsetX++) {
+      const cellX = baseCellX + offsetX;
+      const cellZ = baseCellZ + offsetZ;
+      const featureX =
+        cellX +
+        0.5 +
+        (latticeHash(cellX, cellZ, seed ^ VORONOI_CELL_X_SEED_SALT) / 4294967296 - 0.5) * VORONOI_FEATURE_JITTER;
+      const featureZ =
+        cellZ +
+        0.5 +
+        (latticeHash(cellX, cellZ, seed ^ VORONOI_CELL_Z_SEED_SALT) / 4294967296 - 0.5) * VORONOI_FEATURE_JITTER;
+      const deltaX = x - featureX;
+      const deltaZ = z - featureZ;
+      const distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
+      if (distanceSquared < nearestDistanceSquared) {
+        secondDistanceSquared = nearestDistanceSquared;
+        secondCellX = nearestCellX;
+        secondCellZ = nearestCellZ;
+        nearestDistanceSquared = distanceSquared;
+        nearestCellX = cellX;
+        nearestCellZ = cellZ;
+      } else if (distanceSquared < secondDistanceSquared) {
+        secondDistanceSquared = distanceSquared;
+        secondCellX = cellX;
+        secondCellZ = cellZ;
+      }
+    }
+  }
+  const nearestValue = latticeHash(nearestCellX, nearestCellZ, seed ^ VORONOI_VALUE_SEED_SALT) / 4294967296;
+  const secondValue = latticeHash(secondCellX, secondCellZ, seed ^ VORONOI_VALUE_SEED_SALT) / 4294967296;
+  const edgeDistance = Math.max(0, Math.sqrt(secondDistanceSquared) - Math.sqrt(nearestDistanceSquared));
+  const nearestWeight = 0.5 + 0.5 * smoothstep01(edgeDistance / VORONOI_TRANSITION_WIDTH);
+  return mix(secondValue, nearestValue, nearestWeight);
+}
+
+export function scalarNoise2D(type: BladeNoiseType, x: number, z: number, seed: number): number {
+  if (type === 'fractal') return fbmNoise2D(x, z, seed);
+  if (type === 'voronoi') return voronoiNoise2D(x, z, seed);
+  return perlinNoise2D(x, z, seed);
+}
+
+export function sampleBladeTintNoise(
+  x: number,
+  z: number,
+  seed: number,
+  patchSize: number,
+  type: BladeNoiseType = 'perlin',
+): number {
+  const safePatchSize = Math.max(0.001, patchSize);
+  return scalarNoise2D(type, x / safePatchSize, z / safePatchSize, seed ^ TINT_SEED_SALT);
+}
+
+export function sampleBladeGrowthNoise(
+  x: number,
+  z: number,
+  seed: number,
+  patchSize: number,
+  type: BladeNoiseType = 'perlin',
+): number {
+  const safePatchSize = Math.max(0.001, patchSize);
+  return scalarNoise2D(type, x / safePatchSize, z / safePatchSize, seed ^ GROWTH_SEED_SALT);
+}
+
 export function sampleBladePatch(
   x: number,
   z: number,
@@ -103,9 +211,11 @@ export function sampleBladePatch(
   heightVariation: number,
   densityVariation: number,
   densityExponent: number,
+  tintNoiseType: BladeNoiseType = 'perlin',
+  growthNoiseType: BladeNoiseType = 'perlin',
 ): BladePatchSample {
-  const tint = perlinNoise2D(x / tintPatchSize, z / tintPatchSize, seed ^ TINT_SEED_SALT);
-  const growth = perlinNoise2D(x / growthPatchSize, z / growthPatchSize, seed ^ GROWTH_SEED_SALT);
+  const tint = sampleBladeTintNoise(x, z, seed, tintPatchSize, tintNoiseType);
+  const growth = sampleBladeGrowthNoise(x, z, seed, growthPatchSize, growthNoiseType);
   return {
     tint,
     growth,

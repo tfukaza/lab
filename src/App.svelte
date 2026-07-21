@@ -2,6 +2,8 @@
 import { onMount } from 'svelte';
 import {
   applyGuidedStage,
+  BLADE_NOISE_TYPES,
+  type BladeNoiseType,
   CONTROL_SCHEMA,
   createDefaultTerrainConfig,
   GUIDED_STAGES,
@@ -10,7 +12,7 @@ import {
   setNumericValue,
   TERRAIN_DEBUG_VIEWS,
   type TerrainDebugView,
-  type TerrainLabConfigV25,
+  type TerrainLabConfigV26,
   type TerrainStageKey,
 } from './config.js';
 import {
@@ -21,6 +23,14 @@ import {
   type TerrainLabStutterSoak,
   TerrainLabScene,
 } from './scene.js';
+import {
+  createDefaultMeadowSoundConfig,
+  type MeadowEnvironmentState,
+  type MeadowSoundConfigV1,
+  type MeadowSoundStatus,
+  MeadowSoundscape,
+  windSoundMix,
+} from './meadow-soundscape.js';
 
 const controlGroups = [...new Set(CONTROL_SCHEMA.map((control) => control.group))];
 const legacyControlGroups = new Set([
@@ -36,6 +46,25 @@ const visibleStageKeys: readonly TerrainStageKey[] = ['bladeCover', 'flowerCover
 const visibleGuidedStages = GUIDED_STAGES
   .filter((stage) => stage.key !== 'base' && visibleStageKeys.includes(stage.key))
   .map((stage) => ({ ...stage, label: stage.label.replace(/^\d+\s+/, '') }));
+type SoundVolumeKey =
+  | 'masterVolume'
+  | 'ambienceVolume'
+  | 'windVolume'
+  | 'grassVolume'
+  | 'leavesVolume'
+  | 'insectsVolume'
+  | 'wildlifeVolume'
+  | 'rareEventsVolume';
+const soundVolumeControls: readonly { key: SoundVolumeKey; label: string }[] = [
+  { key: 'masterVolume', label: 'Master volume' },
+  { key: 'ambienceVolume', label: 'Ambience volume' },
+  { key: 'windVolume', label: 'Open wind volume' },
+  { key: 'grassVolume', label: 'Grass rustle volume' },
+  { key: 'leavesVolume', label: 'Leaf rustle volume' },
+  { key: 'insectsVolume', label: 'Insect volume' },
+  { key: 'wildlifeVolume', label: 'Wildlife volume' },
+  { key: 'rareEventsVolume', label: 'Rare events volume' },
+];
 const emptyDiagnostics: TerrainLabDiagnostics = {
   fps: 0,
   frameMs: 0,
@@ -60,7 +89,10 @@ const emptyDiagnostics: TerrainLabDiagnostics = {
 
 let canvas: HTMLCanvasElement;
 let renderer: TerrainLabScene | null = null;
+let soundscape: MeadowSoundscape | null = null;
 let config = createDefaultTerrainConfig();
+let soundConfig = createDefaultMeadowSoundConfig();
+let soundStatus: MeadowSoundStatus = 'locked';
 let debugView: TerrainDebugView = 'final';
 let guidedStage: TerrainStageKey | 'base' | null = null;
 let referenceMode = false;
@@ -77,6 +109,7 @@ let soakStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
 let soakResult: TerrainLabStutterSoak | null = null;
 let soakCopyLabel = 'Copy soak JSON';
 $: configJson = JSON.stringify(config, null, 2);
+$: windAudioActive = windSoundMix(soundEnvironment(config)).active;
 
 onMount(() => {
   try {
@@ -84,6 +117,16 @@ onMount(() => {
   } catch (error) {
     errorMessage = error instanceof Error ? error.message : String(error);
   }
+  soundscape = new MeadowSoundscape(
+    (status) => (soundStatus = status),
+    (message) => (errorMessage = message),
+  );
+  soundscape.apply(soundConfig, soundEnvironment(config));
+  const activateSound = (): void => {
+    if (soundConfig.enabled) void soundscape?.activate();
+  };
+  window.addEventListener('pointerdown', activateSound, { once: true });
+  window.addEventListener('keydown', activateSound, { once: true });
   let idlePending = false;
   let idleId: number | null = null;
   let idleUsesCallback = false;
@@ -106,6 +149,8 @@ onMount(() => {
   refreshDiagnostics();
   const interval = window.setInterval(refreshDiagnostics, 1000);
   return () => {
+    window.removeEventListener('pointerdown', activateSound);
+    window.removeEventListener('keydown', activateSound);
     window.clearInterval(interval);
     if (idleId !== null) {
       if (idleUsesCallback) window.cancelIdleCallback(idleId);
@@ -113,13 +158,56 @@ onMount(() => {
     }
     renderer?.dispose();
     renderer = null;
+    void soundscape?.dispose();
+    soundscape = null;
   };
 });
 
-function apply(next: TerrainLabConfigV25, keepReference = false): void {
+function soundEnvironment(value: TerrainLabConfigV26): MeadowEnvironmentState {
+  return {
+    windTiltDegrees: value.blades.windTiltDegrees,
+    windSpeed: value.blades.windSpeed,
+    bladeCover: value.stages.bladeCover,
+    leafCover: value.stages.leafCover,
+    leafWindInfluence: value.leaves.windInfluence,
+  };
+}
+
+function apply(next: TerrainLabConfigV26, keepReference = false): void {
   config = next;
   if (!keepReference) referenceMode = false;
   renderer?.apply(config, debugView, referenceMode);
+  soundscape?.apply(soundConfig, soundEnvironment(config));
+}
+
+function applySound(next: MeadowSoundConfigV1): void {
+  soundConfig = next;
+  soundscape?.apply(soundConfig, soundEnvironment(config));
+}
+
+function toggleSound(): void {
+  const next = structuredClone(soundConfig);
+  next.enabled = !next.enabled;
+  applySound(next);
+  if (next.enabled) void soundscape?.activate();
+}
+
+function changeSoundVolume(key: SoundVolumeKey, event: Event): void {
+  const next = structuredClone(soundConfig);
+  next[key] = Number((event.currentTarget as HTMLInputElement).value);
+  applySound(next);
+}
+
+function changeTimeOfDay(event: Event): void {
+  const next = structuredClone(soundConfig);
+  next.timeOfDayHours = Number((event.currentTarget as HTMLInputElement).value);
+  applySound(next);
+  soundscape?.setTimeOfDay(next.timeOfDayHours);
+}
+
+function formattedTime(hours: number): string {
+  const minutes = Math.round(hours * 60) % (24 * 60);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 function chooseGuidedStage(stage: TerrainStageKey | 'base'): void {
@@ -142,6 +230,12 @@ function changeNumber(control: NumericControl, event: Event): void {
 function setBladeColor(key: 'rootColor' | 'tipColor' | 'tintNoiseColor' | 'glintColor', event: Event): void {
   const next = structuredClone(config);
   next.blades[key] = (event.currentTarget as HTMLInputElement).value;
+  apply(next);
+}
+
+function setBladeNoiseType(key: 'tintNoiseType' | 'growthNoiseType', event: Event): void {
+  const next = structuredClone(config);
+  next.blades[key] = (event.currentTarget as HTMLSelectElement).value as BladeNoiseType;
   apply(next);
 }
 
@@ -193,6 +287,8 @@ function resetAll(): void {
   debugView = 'final';
   guidedStage = null;
   apply(createDefaultTerrainConfig());
+  applySound(createDefaultMeadowSoundConfig());
+  void soundscape?.activate();
 }
 
 function togglePhotoOp(): void {
@@ -362,7 +458,7 @@ async function copySectionJson(section: string, value: unknown): Promise<void> {
 }
 </script>
 
-<main class="terrain-lab" data-ready={diagnostics.ready} data-shader-variant={diagnostics.shaderVariant} data-reference={referenceMode} data-photo-op={photoOpMode} data-auto-flyby={autoFlyby} data-cover-instances={diagnostics.groundCoverInstances} data-blade-instances={diagnostics.bladeCoverInstances} data-flower-instances={diagnostics.flowerCoverInstances} data-leaf-instances={diagnostics.leafCoverInstances} data-profile-status={profileStatus} data-soak-status={soakStatus}>
+<main class="terrain-lab" data-ready={diagnostics.ready} data-shader-variant={diagnostics.shaderVariant} data-reference={referenceMode} data-photo-op={photoOpMode} data-auto-flyby={autoFlyby} data-cover-instances={diagnostics.groundCoverInstances} data-blade-instances={diagnostics.bladeCoverInstances} data-flower-instances={diagnostics.flowerCoverInstances} data-leaf-instances={diagnostics.leafCoverInstances} data-profile-status={profileStatus} data-soak-status={soakStatus} data-audio-status={soundStatus} data-audio-time={soundConfig.timeOfDayHours} data-wind-audio-active={windAudioActive}>
   <header class="lab-header">
     <div>
       <p class="eyebrow">Independent rendering experiment</p>
@@ -488,11 +584,21 @@ async function copySectionJson(section: string, value: unknown): Promise<void> {
       <details open class="blade-patch-tuning">
         <summary>
           Blade patches
-          <button class="section-copy" aria-label="Copy Blade patches JSON" on:click|preventDefault|stopPropagation={() => copySectionJson('blade-patches', controlGroupConfig('Blade patches', ['blades.tintNoiseColor']))}>{copiedSection === 'blade-patches' ? 'Copied' : 'Copy JSON'}</button>
+          <button class="section-copy" aria-label="Copy Blade patches JSON" on:click|preventDefault|stopPropagation={() => copySectionJson('blade-patches', controlGroupConfig('Blade patches', ['blades.tintNoiseColor', 'blades.tintNoiseType', 'blades.growthNoiseType']))}>{copiedSection === 'blade-patches' ? 'Copied' : 'Copy JSON'}</button>
         </summary>
-        <p class="note">Granular cellular RGB patches create distinct tilt-direction clumps with adjustable boundary softness, while broad noise adds green tint and correlated height/density growth. Per-blade tilt and direction jitter keep each clump organic. Blade count is the maximum candidate count.</p>
+        <p class="note">Granular cellular RGB patches create distinct tilt-direction clumps with adjustable boundary softness, while broad noise adds green tint and correlated height/density growth. Per-blade tilt and direction jitter keep each clump organic. Blade density sets the maximum candidates per square unit; growth noise thins them into patches. Growth noise type is inert while "Sync growth to ground" is 1 — the ground patch field drives growth instead.</p>
         <div class="slot-controls blade-colors">
           <label>Patch tint <input aria-label="Blade patch tint" type="color" value={config.blades.tintNoiseColor} on:input={(event) => setBladeColor('tintNoiseColor', event)} /></label>
+          <label>Tint noise
+            <select aria-label="Tint noise type" value={config.blades.tintNoiseType} on:change={(event) => setBladeNoiseType('tintNoiseType', event)}>
+              {#each BLADE_NOISE_TYPES as type}<option value={type}>{type}</option>{/each}
+            </select>
+          </label>
+          <label>Growth noise
+            <select aria-label="Growth noise type" value={config.blades.growthNoiseType} on:change={(event) => setBladeNoiseType('growthNoiseType', event)}>
+              {#each BLADE_NOISE_TYPES as type}<option value={type}>{type}</option>{/each}
+            </select>
+          </label>
         </div>
         <div class="control-list">
           {#each CONTROL_SCHEMA.filter((control) => control.group === 'Blade patches') as control}
@@ -545,6 +651,32 @@ async function copySectionJson(section: string, value: unknown): Promise<void> {
               <span>{control.label}</span>
               <input aria-label={control.label} type="range" min={control.min} max={control.max} step={control.step} value={getNumericValue(config, control.path)} on:input={(event) => changeNumber(control, event)} />
               <input aria-label={control.label} type="number" min={control.min} max={control.max} step={control.step} value={getNumericValue(config, control.path)} on:change={(event) => changeNumber(control, event)} />
+            </label>
+          {/each}
+        </div>
+      </details>
+
+      <details open class="soundscape-tuning">
+        <summary>
+          Meadow soundscape
+          <button class="section-copy" aria-label="Copy Meadow soundscape JSON" on:click|preventDefault|stopPropagation={() => copySectionJson('soundscape', soundConfig)}>{copiedSection === 'soundscape' ? 'Copied' : 'Copy JSON'}</button>
+        </summary>
+        <p class="note">Separate ElevenLabs-generated room tone, open wind, grass, leaves, insects, wildlife, and rare-event tracks. Audio starts after the first interaction; the manual clock is ready for a future day–night cycle.</p>
+        <div class="toggle-grid">
+          <button class:active={soundConfig.enabled} aria-label="Meadow sound" aria-pressed={soundConfig.enabled} on:click={toggleSound}>{soundConfig.enabled ? 'Sound on' : 'Sound off'}</button>
+          <span class="audio-status" aria-live="polite">{soundStatus}</span>
+        </div>
+        <div class="control-list">
+          <label class="number-control">
+            <span>Time of day <strong>{formattedTime(soundConfig.timeOfDayHours)}</strong></span>
+            <input aria-label="Time of day slider" type="range" min="0" max="23.75" step="0.25" value={soundConfig.timeOfDayHours} on:input={changeTimeOfDay} />
+            <input aria-label="Time of day" type="number" min="0" max="23.75" step="0.25" value={soundConfig.timeOfDayHours} on:change={changeTimeOfDay} />
+          </label>
+          {#each soundVolumeControls as control}
+            <label class="number-control">
+              <span>{control.label}</span>
+              <input aria-label={`${control.label} slider`} type="range" min="0" max="1" step="0.01" value={soundConfig[control.key]} on:input={(event) => changeSoundVolume(control.key, event)} />
+              <input aria-label={control.label} type="number" min="0" max="1" step="0.01" value={soundConfig[control.key]} on:change={(event) => changeSoundVolume(control.key, event)} />
             </label>
           {/each}
         </div>

@@ -28,15 +28,21 @@ import '@babylonjs/core/Meshes/thinInstanceMesh.js';
 import '@babylonjs/loaders/glTF/index.js';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
 import { Scene } from '@babylonjs/core/scene.js';
+import { bladeDebugFieldForView, generateBladeDebugTextureData } from './blade-debug-texture.js';
 import { buildBladeVertexData } from './blade-geometry.js';
 import { buildBroadleafVertexData, generateBroadleafGradientData } from './broadleaf-geometry.js';
 import { buildFlowerDiscVertexData } from './flower-geometry.js';
 import { BladeLightingPlugin } from './blade-lighting-plugin.js';
-import { bladeDensityProbability, sampleBladePatch, sampleBladeTiltPatch } from './blade-patch-noise.js';
+import {
+  bladeDensityProbability,
+  sampleBladeGrowthNoise,
+  sampleBladePatch,
+  sampleBladeTiltPatch,
+} from './blade-patch-noise.js';
 import { createGroundColorSampler, generateGroundTextureData } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
-import { estimateTextureSamples, shaderVariantKey, type TerrainDebugView, type TerrainLabConfigV25 } from './config.js';
+import { estimateTextureSamples, shaderVariantKey, type TerrainDebugView, type TerrainLabConfigV26 } from './config.js';
 import { TerrainLabMaterialPlugin } from './terrain-plugin.js';
 import { FrameCadenceTracker, passesSixtyHertzCadence } from './frame-cadence.js';
 
@@ -188,7 +194,9 @@ const INTERACTION_TRAIL_RESOLUTION = 256,
 // The procedural ground texture spans the whole 256-unit field at ~2
 // texels/unit — plenty for soft patches, cheap to regenerate on the CPU.
 const GROUND_TEXTURE_RESOLUTION = 512;
+const BLADE_DEBUG_TEXTURE_RESOLUTION = 512;
 const GROUND_WORLD_SIZE = 256;
+const MAX_BLADE_CANDIDATES = 250_000;
 
 class LabGroundCover {
   private meshes: Mesh[] = [];
@@ -202,7 +210,7 @@ class LabGroundCover {
     this.atlas.hasAlpha = true;
   }
 
-  update(config: TerrainLabConfigV25): void {
+  update(config: TerrainLabConfigV26): void {
     const key = JSON.stringify([config.stages.groundCover, config.seed, config.cover]);
     if (key === this.buildKey) return;
     this.buildKey = key;
@@ -331,7 +339,7 @@ class LabFlowerCover {
     this.centerPlugin = new BladeLightingPlugin(this.centerMaterial, 1, 0, 0, interactionTrail, true);
   }
 
-  update(config: TerrainLabConfigV25): void {
+  update(config: TerrainLabConfigV26): void {
     // Per-instance vertex colors select white, blue, or yellow clumps without
     // splitting the petals into additional materials or draw sources.
     this.petalMaterial.albedoColor = Color3.White();
@@ -366,6 +374,8 @@ class LabFlowerCover {
         0.1,
         0.1,
         0,
+        0,
+        { r: 1, g: 1, b: 1 },
         0,
         flowerWind,
         flowerInteraction,
@@ -427,16 +437,13 @@ class LabFlowerCover {
     const sampleGrowth = (x: number, z: number): number =>
       config.blades.growthSyncToGround >= 0.5
         ? groundSampler.samplePatches(x, z)
-        : sampleBladePatch(
+        : sampleBladeGrowthNoise(
             x,
             z,
             config.seed,
-            config.blades.tintNoisePatchSize,
             config.blades.growthNoisePatchSize,
-            0,
-            0,
-            config.blades.growthDensityExponent,
-          ).growth;
+            config.blades.growthNoiseType,
+          );
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, flower.pocketClumpFraction)));
     const pocketModes = [
       ...Array<boolean>(pocketClumps).fill(true),
@@ -518,9 +525,11 @@ class LabFlowerCover {
     // The lighting plugin declares these per-instance attributes; flowers use
     // neither root-ground blending nor the static origami fold, so bind zeros.
     const rootGroundZeros = new Float32Array(flower.count * 3);
+    const tintNoiseZeros = new Float32Array(flower.count);
     const bendZeros = new Float32Array(flower.count);
     for (const mesh of [petalMesh, centerMesh]) {
       mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundZeros, 3, true);
+      mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseZeros, 1, true);
       mesh.thinInstanceSetBuffer('bladeBend', bendZeros, 1, true);
     }
     this.meshes.push(petalMesh, centerMesh);
@@ -625,7 +634,7 @@ class LabBroadleafCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.6, 0, 0.45, interactionTrail);
   }
 
-  update(config: TerrainLabConfigV25): void {
+  update(config: TerrainLabConfigV26): void {
     const leaf = config.leaves;
     this.material.roughness = leaf.roughness;
     this.lightingPlugin.update(
@@ -641,6 +650,8 @@ class LabBroadleafCover {
       leaf.width,
       0,
       leaf.rootGroundBlend,
+      { r: 1, g: 1, b: 1 },
+      0,
       {
         noisePatchSize: config.blades.windNoisePatchSize,
         tiltDegrees: config.blades.windTiltDegrees * leaf.windInfluence,
@@ -666,6 +677,7 @@ class LabBroadleafCover {
       config.ground,
       config.blades.growthSyncToGround,
       config.blades.growthNoisePatchSize,
+      config.blades.growthNoiseType,
     ]);
     if (key === this.buildKey) return;
     this.buildKey = key;
@@ -695,21 +707,19 @@ class LabBroadleafCover {
     const matrices = new Float32Array(maximumLeaves * 16);
     const instanceColors = new Float32Array(maximumLeaves * 4);
     const rootGroundColors = new Float32Array(maximumLeaves * 3);
+    const tintNoiseValues = new Float32Array(maximumLeaves);
     const bendAngles = new Float32Array(maximumLeaves);
     const groundSampler = createGroundColorSampler(config.seed, config.ground);
     const sampleGrowth = (x: number, z: number): number =>
       config.blades.growthSyncToGround >= 0.5
         ? groundSampler.samplePatches(x, z)
-        : sampleBladePatch(
+        : sampleBladeGrowthNoise(
             x,
             z,
             config.seed,
-            config.blades.tintNoisePatchSize,
             config.blades.growthNoisePatchSize,
-            0,
-            0,
-            config.blades.growthDensityExponent,
-          ).growth;
+            config.blades.growthNoiseType,
+          );
     const fieldRadius = Math.max(0, leaf.spread * 0.5 - leaf.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, leaf.pocketClumpFraction)));
@@ -824,6 +834,7 @@ class LabBroadleafCover {
     this.mesh.thinInstanceSetBuffer('matrix', matrices.subarray(0, writtenLeaves * 16), 16, true);
     this.mesh.thinInstanceSetBuffer('color', instanceColors.subarray(0, writtenLeaves * 4), 4, true);
     this.mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundColors.subarray(0, writtenLeaves * 3), 3, true);
+    this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, writtenLeaves), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, writtenLeaves), 1, true);
     // The visible pass is forced active, but the shadow render target still
     // frustum-tests its explicit render list. Refresh the aggregate thin-
@@ -843,7 +854,7 @@ class LabBroadleafCover {
     this.lightingPlugin.setInteractionCenter(x, z);
   }
 
-  private createMesh(settings: TerrainLabConfigV25['leaves']): Mesh {
+  private createMesh(settings: TerrainLabConfigV26['leaves']): Mesh {
     const leaf = buildBroadleafVertexData(settings);
     const mesh = new Mesh('broadleaf-cover', this.scene);
     const data = new VertexData();
@@ -906,7 +917,7 @@ class LabBladeCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.08, 0.6, 0.25, interactionTrail);
   }
 
-  update(config: TerrainLabConfigV25): void {
+  update(config: TerrainLabConfigV26): void {
     this.material.roughness = config.blades.roughness;
     this.material.specularIntensity = config.blades.specularIntensity;
     this.material.environmentIntensity = 0;
@@ -923,6 +934,8 @@ class LabBladeCover {
       config.blades.topWidth,
       config.blades.tipDropRatio,
       config.blades.rootGroundBlend,
+      Color3.FromHexString(config.blades.tintNoiseColor).toLinearSpace(),
+      config.blades.tintNoiseStrength,
       {
         noisePatchSize: config.blades.windNoisePatchSize,
         tiltDegrees: config.blades.windTiltDegrees,
@@ -946,7 +959,7 @@ class LabBladeCover {
     const key = JSON.stringify([
       config.stages.bladeCover,
       config.seed,
-      blade.count,
+      blade.density,
       blade.spread,
       blade.groundOffset,
       blade.width,
@@ -969,9 +982,9 @@ class LabBladeCover {
       blade.rootColor,
       blade.tipColor,
       blade.tintNoisePatchSize,
-      blade.tintNoiseStrength,
-      blade.tintNoiseColor,
+      blade.tintNoiseType,
       blade.growthNoisePatchSize,
+      blade.growthNoiseType,
       blade.growthHeightVariation,
       blade.growthMinimumHeightScale,
       blade.growthDensityVariation,
@@ -984,12 +997,20 @@ class LabBladeCover {
     const buildStartedAt = performance.now();
     this.buildKey = key;
     this.clear();
-    if (!config.stages.bladeCover || config.blades.count <= 0) {
+    if (!config.stages.bladeCover || config.blades.density <= 0) {
       this.lastBuildMs = performance.now() - buildStartedAt;
       return;
     }
 
-    const { count, spread, groundOffset, width, topWidth, height, scaleVariation, tiltDegrees } = config.blades;
+    const { spread, groundOffset, width, topWidth, height, scaleVariation, tiltDegrees } = config.blades;
+    // Density (blades per square world unit) sets the candidate count; patch
+    // noise thinning below may reject candidates, so the accepted count can
+    // land under density * area.
+    const requestedCount = Math.round(config.blades.density * spread * spread);
+    const count = Math.min(requestedCount, MAX_BLADE_CANDIDATES);
+    if (count < requestedCount) {
+      console.warn(`[terrain-lab] blade candidates capped at ${MAX_BLADE_CANDIDATES} (requested ${requestedCount})`);
+    }
     this.mesh = this.createBladeMesh(
       width,
       topWidth,
@@ -1012,6 +1033,7 @@ class LabBladeCover {
     const matrices = new Float32Array(count * 16);
     const instanceColors = new Float32Array(count * 4);
     const rootGroundColors = new Float32Array(count * 3);
+    const tintNoiseValues = new Float32Array(count);
     const bendAngles = new Float32Array(count);
     const matrix = Matrix.Identity();
     const scaleVector = new Vector3();
@@ -1022,16 +1044,9 @@ class LabBladeCover {
     const directionJitter = (config.blades.tiltDirectionJitterDegrees * Math.PI) / 180;
     const baseBend = (config.blades.bendDegrees * Math.PI) / 180;
     const bendJitter = (config.blades.bendJitterDegrees * Math.PI) / 180;
-    const tintColor = Color3.FromHexString(config.blades.tintNoiseColor).toLinearSpace();
-    const tintLuminance = Math.max(0.001, tintColor.r * 0.2126 + tintColor.g * 0.7152 + tintColor.b * 0.0722);
-    const tintMultiplier = new Color3(
-      Math.max(0.25, Math.min(2, tintColor.r / tintLuminance)),
-      Math.max(0.25, Math.min(2, tintColor.g / tintLuminance)),
-      Math.max(0.25, Math.min(2, tintColor.b / tintLuminance)),
-    );
-    // Ground blend steers each blade's multiplier toward the procedural
-    // ground color sampled at its root — the same sampler that fills the
-    // ground albedo texture, so grass patches align with ground patches.
+    // Instance color carries only the optional whole-blade ground multiplier.
+    // Tint is composed afterward in the shader so it can reach the selected
+    // swatch at the tip instead of being muted by this ground match.
     const groundBlend = Math.max(0, Math.min(1, config.blades.groundBlend));
     const groundSampler = createGroundColorSampler(config.seed, config.ground);
     const rootLinear = Color3.FromHexString(config.blades.rootColor).toLinearSpace();
@@ -1064,6 +1079,8 @@ class LabBladeCover {
         config.blades.growthHeightVariation,
         config.blades.growthDensityVariation,
         config.blades.growthDensityExponent,
+        config.blades.tintNoiseType,
+        config.blades.growthNoiseType,
       );
       const tiltPatch = sampleBladeTiltPatch(
         x,
@@ -1105,14 +1122,11 @@ class LabBladeCover {
       const relativeHeight = Math.max(0, Math.min(2, retainedHeightScale));
       const heightBendMultiplier = 1 + (relativeHeight - 1) * config.blades.bendHeightInfluence;
       bendAngles[accepted] = Math.max(0, Math.min(Math.PI / 3, baseBend * heightBendMultiplier + bladeBendJitter));
-      const tintStrength = config.blades.tintNoiseStrength;
-      const tintAmount = tintStrength * patch.tint;
-      const tintBrightness = Math.max(0.45, 1 + (patch.tint * 2 - 1) * 0.35 * tintStrength);
       const colorOffset = accepted * 4;
       const ground = groundSampler.sample(x, z);
-      let multiplierR = (1 + (tintMultiplier.r - 1) * tintAmount) * tintBrightness;
-      let multiplierG = (1 + (tintMultiplier.g - 1) * tintAmount) * tintBrightness;
-      let multiplierB = (1 + (tintMultiplier.b - 1) * tintAmount) * tintBrightness;
+      let multiplierR = 1;
+      let multiplierG = 1;
+      let multiplierB = 1;
       if (groundBlend > 0) {
         const groundR = Math.max(0.25, Math.min(2, ground.r / midColor.r));
         const groundG = Math.max(0.25, Math.min(2, ground.g / midColor.g));
@@ -1125,6 +1139,7 @@ class LabBladeCover {
       instanceColors[colorOffset + 1] = multiplierG;
       instanceColors[colorOffset + 2] = multiplierB;
       instanceColors[colorOffset + 3] = 1;
+      tintNoiseValues[accepted] = patch.tint;
       const rootOffset = accepted * 3;
       rootGroundColors[rootOffset] = ground.r;
       rootGroundColors[rootOffset + 1] = ground.g;
@@ -1134,6 +1149,7 @@ class LabBladeCover {
     this.mesh.thinInstanceSetBuffer('matrix', matrices.subarray(0, accepted * 16), 16, true);
     this.mesh.thinInstanceSetBuffer('instanceColor', instanceColors.subarray(0, accepted * 4), 4, true);
     this.mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundColors.subarray(0, accepted * 3), 3, true);
+    this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, accepted), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, accepted), 1, true);
     this.instanceCount = accepted;
     this.lastBuildMs = performance.now() - buildStartedAt;
@@ -1204,6 +1220,8 @@ export class TerrainLabScene {
   private plugin: TerrainLabMaterialPlugin;
   private groundTexture: RawTexture;
   private groundKey = '';
+  private bladeDebugTexture: RawTexture;
+  private bladeDebugKey = '';
   private lastGroundBuildMs = 0;
   private ambient: HemisphericLight;
   private groundBounce: HemisphericLight;
@@ -1227,7 +1245,7 @@ export class TerrainLabScene {
   private productionNormal: Texture;
   private productionOrm: Texture;
   private sharedDetail: Texture;
-  private config: TerrainLabConfigV25;
+  private config: TerrainLabConfigV26;
   private debugView: TerrainDebugView = 'final';
   private referenceMode = false;
   private photoOpMode = false;
@@ -1263,7 +1281,7 @@ export class TerrainLabScene {
 
   constructor(
     private canvas: HTMLCanvasElement,
-    initialConfig: TerrainLabConfigV25,
+    initialConfig: TerrainLabConfigV26,
     private onError: (message: string) => void,
   ) {
     this.config = structuredClone(initialConfig);
@@ -1333,6 +1351,17 @@ export class TerrainLabScene {
       false,
       Texture.BILINEAR_SAMPLINGMODE,
     );
+    // Stays zeroed until a blade debug view is selected; baked on demand in apply().
+    this.bladeDebugTexture = new RawTexture(
+      new Uint8Array(BLADE_DEBUG_TEXTURE_RESOLUTION * BLADE_DEBUG_TEXTURE_RESOLUTION * 4),
+      BLADE_DEBUG_TEXTURE_RESOLUTION,
+      BLADE_DEBUG_TEXTURE_RESOLUTION,
+      Engine.TEXTUREFORMAT_RGBA,
+      this.scene,
+      false,
+      false,
+      Texture.BILINEAR_SAMPLINGMODE,
+    );
     this.material = new PBRMaterial('terrain-lab-material', this.scene);
     this.material.albedoColor = Color3.White();
     this.material.albedoTexture = this.groundTexture;
@@ -1342,6 +1371,7 @@ export class TerrainLabScene {
       this.material,
       this.sharedDetail,
       this.groundTexture,
+      this.bladeDebugTexture,
       initialConfig,
     );
     this.terrain = MeshBuilder.CreateGround(
@@ -1642,7 +1672,7 @@ export class TerrainLabScene {
     for (const mesh of renderMeshes) mesh.computeWorldMatrix(true);
   }
 
-  apply(config: TerrainLabConfigV25, debugView: TerrainDebugView, referenceMode: boolean): void {
+  apply(config: TerrainLabConfigV26, debugView: TerrainDebugView, referenceMode: boolean): void {
     this.config = structuredClone(config);
     this.debugView = debugView;
     this.referenceMode = referenceMode;
@@ -1653,6 +1683,29 @@ export class TerrainLabScene {
       const groundData = generateGroundTextureData(GROUND_TEXTURE_RESOLUTION, GROUND_WORLD_SIZE, config.seed, config.ground);
       this.groundTexture.update(groundData);
       this.lastGroundBuildMs = performance.now() - groundBuildStartedAt;
+    }
+    const bladeDebugField = bladeDebugFieldForView(debugView);
+    if (bladeDebugField) {
+      const bladeDebugKey = JSON.stringify([
+        bladeDebugField,
+        config.seed,
+        config.blades.spread,
+        config.blades.tintNoiseType,
+        config.blades.tintNoisePatchSize,
+        config.blades.growthNoiseType,
+        config.blades.growthNoisePatchSize,
+        config.blades.growthSyncToGround,
+        config.blades.tiltNoisePatchSize,
+        config.blades.tiltCellJitter,
+        config.blades.tiltTransitionWidth,
+        config.ground,
+      ]);
+      if (bladeDebugKey !== this.bladeDebugKey) {
+        this.bladeDebugKey = bladeDebugKey;
+        this.bladeDebugTexture.update(
+          generateBladeDebugTextureData(bladeDebugField, BLADE_DEBUG_TEXTURE_RESOLUTION, GROUND_WORLD_SIZE, config),
+        );
+      }
     }
     this.plugin.update(config, debugView, referenceMode);
     this.material.albedoTexture = referenceMode ? this.productionAlbedo : this.groundTexture;
@@ -1687,7 +1740,7 @@ export class TerrainLabScene {
     if (this.photoOpMode) this.applyPhotoOpFraming();
   }
 
-  private applyLighting(config: TerrainLabConfigV25): void {
+  private applyLighting(config: TerrainLabConfigV26): void {
     this.ambient.intensity = config.lighting.ambient;
     // Light colors arrive as sRGB hex from the color wells; convert to linear
     // so a picked tint scales the lit result the way the swatch suggests.
@@ -1819,7 +1872,7 @@ export class TerrainLabScene {
 
   private activeCoverBounds(): PhotoOpBounds {
     const bounds: PhotoOpBounds[] = [];
-    if (this.config.stages.bladeCover && this.config.blades.count > 0) {
+    if (this.config.stages.bladeCover && this.config.blades.density > 0) {
       const half = this.config.blades.spread / 2;
       bounds.push({ minimumX: -half, maximumX: half, minimumZ: -half, maximumZ: half });
     }
@@ -2098,7 +2151,7 @@ export class TerrainLabScene {
     const scenarios: TerrainLabProfileScenario[] = [];
     const run = async (
       name: TerrainLabProfileScenario['name'],
-      mutate?: (config: TerrainLabConfigV25) => void,
+      mutate?: (config: TerrainLabConfigV26) => void,
       shadowsEnabled = true,
       advance?: () => void,
     ): Promise<void> => {
@@ -2200,6 +2253,7 @@ export class TerrainLabScene {
     window.removeEventListener('blur', this.onInteractionBlur);
     this.engine.stopRenderLoop();
     this.groundTexture.dispose();
+    this.bladeDebugTexture.dispose();
     this.interactionTrailTexture.dispose();
     this.groundCover.dispose();
     this.bladeCover.dispose();

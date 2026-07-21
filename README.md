@@ -1,6 +1,6 @@
 # Terrain Laboratory
 
-An independent Svelte and Babylon.js client for authoring and profiling Wollosseum's procedural terrain and foliage. The project contains its own source textures, reference assets, tests, and build configuration; it does not import the game client, simulation, multiplayer, HUD, or audio code.
+An independent Svelte and Babylon.js client for authoring and profiling Wollosseum's procedural terrain, foliage, and meadow soundscape. The project contains its own source textures, ElevenLabs-generated audio, reference assets, tests, and build configuration; it does not import the game client, simulation, multiplayer, HUD, or production audio code.
 
 ## Requirements
 
@@ -25,4 +25,4 @@ npm run test:e2e
 
 Playwright's browser binaries must be installed before the end-to-end suite (`npx playwright install chromium`).
 
-The large files under `public/` and `src/assets/terrain/` are runtime inputs copied into this repository so the lab remains self-contained.
+The large files under `public/` and `src/assets/terrain/` are runtime inputs copied into this repository so the lab remains self-contained. Meadow audio lives under `public/audio/meadow/`; browsers keep it silent until the first click or keypress because autoplay without a user gesture is blocked.

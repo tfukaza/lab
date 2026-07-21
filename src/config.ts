@@ -1,3 +1,7 @@
+import type { BladeNoiseType } from './blade-patch-noise.js';
+
+export { BLADE_NOISE_TYPES, type BladeNoiseType } from './blade-patch-noise.js';
+
 export const TERRAIN_STAGE_KEYS = [
   'randomization',
   'fbm',
@@ -24,6 +28,9 @@ export const TERRAIN_DEBUG_VIEWS = [
   'normal',
   'roughness',
   'ao',
+  'bladeTint',
+  'bladeGrowth',
+  'bladeTilt',
 ] as const;
 export type TerrainDebugView = (typeof TERRAIN_DEBUG_VIEWS)[number];
 
@@ -36,8 +43,8 @@ export interface TerrainSurfaceSlot {
   softness: number;
 }
 
-export interface TerrainLabConfigV25 {
-  version: 25;
+export interface TerrainLabConfigV26 {
+  version: 26;
   seed: number;
   stages: Record<TerrainStageKey, boolean>;
   slots: [TerrainSurfaceSlot, TerrainSurfaceSlot, TerrainSurfaceSlot, TerrainSurfaceSlot];
@@ -84,7 +91,7 @@ export interface TerrainLabConfigV25 {
     cropPadding: number;
   };
   blades: {
-    count: number;
+    density: number;
     spread: number;
     groundOffset: number;
     width: number;
@@ -118,6 +125,8 @@ export interface TerrainLabConfigV25 {
     tintNoisePatchSize: number;
     tintNoiseStrength: number;
     tintNoiseColor: string;
+    tintNoiseType: BladeNoiseType;
+    growthNoiseType: BladeNoiseType;
     groundBlend: number;
     rootGroundBlend: number;
     growthSyncToGround: number;
@@ -258,7 +267,7 @@ export const CONTROL_SCHEMA: readonly NumericControl[] = [
   { path: 'cover.alphaCutoff', label: 'Alpha cutoff', group: 'Grass placement', min: 0, max: 1, step: 0.01 },
   { path: 'cover.crossedAngle', label: 'Crossed-card angle', group: 'Grass placement', min: 10, max: 90, step: 1 },
   { path: 'cover.cropPadding', label: 'Atlas crop padding', group: 'Grass placement', min: 0, max: 32, step: 1 },
-  { path: 'blades.count', label: 'Blade count', group: 'Blade cover', min: 0, max: 200000, step: 1000 },
+  { path: 'blades.density', label: 'Blade density', group: 'Blade cover', min: 0, max: 24, step: 0.1 },
   { path: 'blades.spread', label: 'Blade field width', group: 'Blade cover', min: 10, max: 256, step: 1 },
   { path: 'blades.groundOffset', label: 'Blade ground Y', group: 'Blade cover', min: -1, max: 1, step: 0.01 },
   { path: 'blades.width', label: 'Blade base width', group: 'Blade cover', min: 0.05, max: 2, step: 0.01 },
@@ -468,9 +477,9 @@ export const GUIDED_STAGES: readonly { key: TerrainStageKey | 'base'; label: str
   { key: 'leafCover', label: '10 Leaves', description: 'Procedural broadleaf rosettes' },
 ] as const;
 
-export function createDefaultTerrainConfig(): TerrainLabConfigV25 {
+export function createDefaultTerrainConfig(): TerrainLabConfigV26 {
   return {
-    version: 25,
+    version: 26,
     seed: 1337,
     stages: {
       randomization: true,
@@ -524,7 +533,7 @@ export function createDefaultTerrainConfig(): TerrainLabConfigV25 {
       cropPadding: 4,
     },
     blades: {
-      count: 100000,
+      density: 9.2,
       spread: 104,
       groundOffset: 0.02,
       width: 0.29,
@@ -558,6 +567,8 @@ export function createDefaultTerrainConfig(): TerrainLabConfigV25 {
       tintNoisePatchSize: 25,
       tintNoiseStrength: 1.35,
       tintNoiseColor: '#ffde0a',
+      tintNoiseType: 'perlin',
+      growthNoiseType: 'perlin',
       groundBlend: 0.4,
       rootGroundBlend: 0.7,
       growthSyncToGround: 1,
@@ -644,7 +655,7 @@ export function createDefaultTerrainConfig(): TerrainLabConfigV25 {
   };
 }
 
-export function applyGuidedStage(config: TerrainLabConfigV25, selected: TerrainStageKey | 'base'): TerrainLabConfigV25 {
+export function applyGuidedStage(config: TerrainLabConfigV26, selected: TerrainStageKey | 'base'): TerrainLabConfigV26 {
   const next = structuredClone(config);
   const selectedIndex = selected === 'base' ? -1 : TERRAIN_STAGE_KEYS.indexOf(selected);
   for (let index = 0; index < TERRAIN_STAGE_KEYS.length; index++)
@@ -658,17 +669,17 @@ export function applyGuidedStage(config: TerrainLabConfigV25, selected: TerrainS
   return next;
 }
 
-export function getNumericValue(config: TerrainLabConfigV25, path: string): number {
+export function getNumericValue(config: TerrainLabConfigV26, path: string): number {
   let value: unknown = config;
   for (const part of path.split('.')) value = (value as Record<string, unknown>)[part];
   return typeof value === 'number' ? value : 0;
 }
 
 export function setNumericValue(
-  config: TerrainLabConfigV25,
+  config: TerrainLabConfigV26,
   control: NumericControl,
   rawValue: number,
-): TerrainLabConfigV25 {
+): TerrainLabConfigV26 {
   const next = structuredClone(config);
   const parts = control.path.split('.');
   let target = next as unknown as Record<string, unknown>;
@@ -678,13 +689,13 @@ export function setNumericValue(
   return next;
 }
 
-export function estimateTextureSamples(config: TerrainLabConfigV25): number {
+export function estimateTextureSamples(config: TerrainLabConfigV26): number {
   let samples = 1;
   if (config.stages.detailPbr) samples += 3;
   return samples;
 }
 
-export function shaderVariantKey(config: TerrainLabConfigV25, referenceMode = false): string {
+export function shaderVariantKey(config: TerrainLabConfigV26, referenceMode = false): string {
   if (referenceMode) return 'production-reference';
   const stages = TERRAIN_STAGE_KEYS.filter((key) => config.stages[key]).join('+') || 'base';
   const ground = config.ground.enabled ? '+procGround' : '';

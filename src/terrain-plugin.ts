@@ -8,7 +8,7 @@ import type { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer.js';
 import type { Scene } from '@babylonjs/core/scene.js';
 import type { SubMesh } from '@babylonjs/core/Meshes/subMesh.js';
-import { TERRAIN_DEBUG_VIEWS, type TerrainDebugView, type TerrainLabConfigV25, shaderVariantKey } from './config.js';
+import { TERRAIN_DEBUG_VIEWS, type TerrainDebugView, type TerrainLabConfigV26, shaderVariantKey } from './config.js';
 
 interface TerrainLabDefines extends MaterialDefines {
   TERRAIN_LAB_ACTIVE: boolean;
@@ -51,7 +51,7 @@ function hexRgb(value: string): [number, number, number] {
 
 /** Live, lab-only terrain composition injected into Babylon's regular PBR material. */
 export class TerrainLabMaterialPlugin extends MaterialPluginBase {
-  private config: TerrainLabConfigV25;
+  private config: TerrainLabConfigV26;
   private debugView: TerrainDebugView = 'final';
   private referenceMode = false;
   private variant = '';
@@ -60,7 +60,8 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
     private material: PBRMaterial,
     private sharedDetail: Texture,
     private groundTexture: Texture,
-    config: TerrainLabConfigV25,
+    private bladeDebugTexture: Texture,
+    config: TerrainLabConfigV26,
   ) {
     super(
       material,
@@ -89,7 +90,7 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
   }
 
   update(
-    config: TerrainLabConfigV25,
+    config: TerrainLabConfigV26,
     debugView: TerrainDebugView,
     referenceMode: boolean,
   ): void {
@@ -120,15 +121,17 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
   }
 
   override getSamplers(samplers: string[]): void {
-    samplers.push('labDetail', 'labGround');
+    samplers.push('labDetail', 'labGround', 'labBladeDebug');
   }
 
   override getActiveTextures(activeTextures: Texture[]): void {
-    activeTextures.push(this.sharedDetail, this.groundTexture);
+    activeTextures.push(this.sharedDetail, this.groundTexture, this.bladeDebugTexture);
   }
 
   override hasTexture(texture: Texture): boolean {
-    return texture === this.sharedDetail || texture === this.groundTexture;
+    return (
+      texture === this.sharedDetail || texture === this.groundTexture || texture === this.bladeDebugTexture
+    );
   }
 
   override getUniforms(): { externalUniforms?: string[] } {
@@ -145,6 +148,7 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
     if (!effect || this.referenceMode) return;
     effect.setTexture('labDetail', this.sharedDetail);
     effect.setTexture('labGround', this.groundTexture);
+    effect.setTexture('labBladeDebug', this.bladeDebugTexture);
     effect.setFloat('labSeed', this.config.seed);
     effect.setFloat('labDebugView', TERRAIN_DEBUG_VIEWS.indexOf(this.debugView));
     effect.setFloat4(
@@ -190,7 +194,7 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
     return {
       CUSTOM_FRAGMENT_DEFINITIONS: `
 #ifdef TERRAIN_LAB_ACTIVE
-uniform sampler2D labDetail;uniform sampler2D labGround;
+uniform sampler2D labDetail;uniform sampler2D labGround;uniform sampler2D labBladeDebug;
 uniform float labSeed;uniform float labDebugView;
 uniform vec4 labBombingA;uniform vec4 labBombingB;
 uniform vec4 labFbmParams;uniform vec3 labWarpParams;uniform vec2 labBlendParams;
@@ -279,6 +283,9 @@ else if(labDebugView>=4.0&&labDebugView<=7.0){
 else if(labDebugView==9.0){labDebugOutput=normalW*0.5+0.5;labDebugOverride=1.0;}
 else if(labDebugView==10.0){labDebugOutput=vec3(labPbrParams.x);labDebugOverride=1.0;}
 else if(labDebugView==11.0){labDebugOutput=vec3(labPbrParams.y);labDebugOverride=1.0;}
+// Blade noise fields are CPU-baked into labBladeDebug; the raw vAlbedoUV (not
+// the warped labUv) keeps the overlay aligned with actual blade placement.
+else if(labDebugView>=12.0){labDebugOutput=texture2D(labBladeDebug,vAlbedoUV).rgb;labDebugOverride=1.0;}
 #endif`,
       CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: `
 #ifdef TERRAIN_LAB_ACTIVE

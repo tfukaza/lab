@@ -7,7 +7,14 @@ import sharp from 'sharp';
 import { buildBladeVertexData } from '../src/blade-geometry.js';
 import { buildBroadleafVertexData, generateBroadleafGradientData } from '../src/broadleaf-geometry.js';
 import { buildFlowerDiscVertexData } from '../src/flower-geometry.js';
-import { bladeDensityProbability, perlinNoise2D, sampleBladePatch, sampleBladeTiltPatch } from '../src/blade-patch-noise.js';
+import {
+  bladeDensityProbability,
+  fbmNoise2D,
+  perlinNoise2D,
+  sampleBladePatch,
+  sampleBladeTiltPatch,
+  voronoiNoise2D,
+} from '../src/blade-patch-noise.js';
 import { FrameCadenceTracker, passesSixtyHertzCadence } from '../src/frame-cadence.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from '../src/interaction-motion.js';
 import {
@@ -91,10 +98,10 @@ describe('independent terrain laboratory', () => {
     assert.equal(defaults.stages.bladeCover, true);
     assert.equal(defaults.stages.groundCover, false);
     const config = applyGuidedStage(createDefaultTerrainConfig(), 'bladeCover');
-    assert.equal(config.version, 25);
+    assert.equal(config.version, 26);
     assert.equal(config.stages.groundCover, false);
     assert.equal(config.stages.bladeCover, true);
-    assert.equal(config.blades.count, 100000);
+    assert.equal(config.blades.density, 9.2);
     assert.equal(config.blades.spread, 104);
     assert.equal(config.blades.width, 0.29);
     assert.equal(config.blades.topWidth, 0.07);
@@ -216,7 +223,7 @@ describe('independent terrain laboratory', () => {
       },
     );
     for (const path of [
-      'blades.count',
+      'blades.density',
       'blades.spread',
       'blades.width',
       'blades.topWidth',
@@ -267,12 +274,28 @@ describe('independent terrain laboratory', () => {
     assert.match(bladeGeometry, /indices: \[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6\]/);
     assert.match(scene, /thinInstanceSetBuffer\('matrix', matrices\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('instanceColor', instanceColors\.subarray/);
+    assert.match(scene, /thinInstanceSetBuffer\('bladeTintNoise', tintNoiseValues\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('bladeBend', bendAngles\.subarray/);
     assert.match(scene, /baseBend \* heightBendMultiplier \+ bladeBendJitter/);
     const bladeLighting = fs.readFileSync('src/blade-lighting-plugin.ts', 'utf8');
     assert.match(bladeLighting, /bladeBend \* bladeFoldWeight/);
     assert.match(bladeLighting, /positionUpdated - bladeFoldOrigin/);
-    assert.match(bladeLighting, /attributes\.push\('bladeSpecNormal', 'bladeRootGround', 'bladeBend', 'bladeFoldWeight'\)/);
+    assert.match(
+      bladeLighting,
+      /attributes\.push\('bladeSpecNormal', 'bladeRootGround', 'bladeTintNoise', 'bladeBend', 'bladeFoldWeight'\)/,
+    );
+    assert.match(bladeLighting, /clamp\(bladeTintStrength \* bladeTintNoise, 0\.0, 1\.0\)/);
+    assert.match(bladeLighting, /mix\(vColor\.rgb, bladeTintColor, bladeTintInfluence\)/);
+    assert.match(
+      bladeLighting,
+      /bladeRootGroundBlend \* \(1\.0 - smoothstep\(0\.0, 0\.65, bladeHeightRatio\)\)/,
+    );
+    const tintBlendIndex = bladeLighting.indexOf('mix(vColor.rgb, bladeTintColor, bladeTintInfluence)');
+    const rootOcclusionIndex = bladeLighting.indexOf('vColor.rgb *= 1.0 - bladeRootOcclusion');
+    const rootGroundIndex = bladeLighting.indexOf('mix(vColor.rgb, bladeRootGround, bladeRootGroundWeight)');
+    assert.ok(tintBlendIndex >= 0 && tintBlendIndex < rootOcclusionIndex);
+    assert.ok(rootOcclusionIndex < rootGroundIndex);
+    assert.doesNotMatch(scene, /tintLuminance|tintBrightness|tintMultiplier/);
     assert.match(scene, /this\.material = new PBRMaterial\('blade-cover-material'/);
     assert.match(scene, /this\.material\.albedoColor = Color3\.White\(\)/);
     assert.match(scene, /this\.material\.emissiveColor = Color3\.FromHexString\('#52663a'\)/);
@@ -483,6 +506,34 @@ describe('independent terrain laboratory', () => {
     assert.equal(disabled.heightFactor, 1);
     assert.equal(disabled.densityProbability, 1);
 
+    const fractal = fbmNoise2D(0.37, -1.21, 1337);
+    assert.equal(fractal, fbmNoise2D(0.37, -1.21, 1337));
+    assert.notEqual(fractal, fbmNoise2D(0.37, -1.21, 7331));
+    assert.notEqual(fractal, perlinNoise2D(0.37, -1.21, 1337));
+    const cellular = voronoiNoise2D(0.37, -1.21, 1337);
+    assert.equal(cellular, voronoiNoise2D(0.37, -1.21, 1337));
+    assert.notEqual(cellular, voronoiNoise2D(0.37, -1.21, 7331));
+    // Deep inside cells the field plateaus: consecutive samples share one value.
+    let sawCellPlateau = false;
+    let previousCellular = voronoiNoise2D(-6, -1.21, 1337);
+    for (let x = -5.99; x <= 6; x += 0.01) {
+      const currentCellular = voronoiNoise2D(x, -1.21, 1337);
+      if (currentCellular === previousCellular) sawCellPlateau = true;
+      previousCellular = currentCellular;
+    }
+    assert.ok(sawCellPlateau);
+    for (let x = -4; x <= 4; x++) {
+      for (let z = -4; z <= 4; z++) {
+        const fractalSample = fbmNoise2D(x * 0.31, z * 0.27, 91);
+        const cellularSample = voronoiNoise2D(x * 0.31, z * 0.27, 91);
+        assert.ok(fractalSample >= 0 && fractalSample <= 1);
+        assert.ok(cellularSample >= 0 && cellularSample <= 1);
+      }
+    }
+    const typedPatch = sampleBladePatch(12.5, -8.75, 1337, 24, 24, 0.3, 0.65, 4, 'voronoi', 'fractal');
+    assert.notEqual(typedPatch.tint, patch.tint);
+    assert.notEqual(typedPatch.growth, patch.growth);
+
     const tilt = sampleBladeTiltPatch(12.5, -8.75, 1337, 12, 0.5, 0.32);
     assert.deepEqual(tilt, sampleBladeTiltPatch(12.5, -8.75, 1337, 12, 0.5, 0.32));
     assert.notDeepEqual(tilt.rgb, sampleBladeTiltPatch(12.5, -8.75, 7331, 12, 0.5, 0.32).rgb);
@@ -603,7 +654,7 @@ describe('independent terrain laboratory', () => {
     }
   });
 
-  it('does not import the production client, simulation, HUD, multiplayer, or audio', () => {
+  it('does not import the production client, simulation, HUD, multiplayer, or production audio', () => {
     const files = fs.readdirSync('src').filter((file) => /\.(ts|svelte)$/.test(file));
     const source = files.map((file) => fs.readFileSync(path.join('src', file), 'utf8')).join('\n');
     assert.doesNotMatch(source, /src\/client|src\/shared|GameScreen|Renderer3D|battle-audio|Colyseus/);
@@ -623,7 +674,10 @@ describe('independent terrain laboratory', () => {
       assert.match(app, new RegExp(`aria-label="Copy ${section} JSON"`), section);
     }
     assert.match(app, /aria-label={`Copy \${group} JSON`}/);
-    assert.match(app, /controlGroupConfig\('Blade patches', \['blades\.tintNoiseColor'\]\)/);
+    assert.match(
+      app,
+      /controlGroupConfig\('Blade patches', \['blades\.tintNoiseColor', 'blades\.tintNoiseType', 'blades\.growthNoiseType'\]\)/,
+    );
     assert.match(app, /group === 'Blade wind'/);
     assert.match(app, /group === 'Blade interaction'/);
     assert.match(app, /aria-label="Reset crushed grass"/);
