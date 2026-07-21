@@ -766,7 +766,7 @@ export type GrassLayerParams = Omit<
   | 'interactionMaxTiltDegrees'
   | 'interactionGroundClearance'
   | 'growthSyncToGround'
-> & { windInfluence: number };
+> & { windInfluence: number; seed: number };
 
 // Flowers and leaves previously read the grass growth field (and reference
 // grass height) straight from `config.blades`; as independent layers they
@@ -775,6 +775,7 @@ export type FlowerLayerParams = Omit<
   TerrainLabConfigV26['flowers'],
   'bluePetalColor' | 'yellowPetalColor' | 'blueClumpFraction' | 'yellowClumpFraction'
 > & {
+  seed: number;
   grassHeight: number;
   growthHeightVariation: number;
   growthMinimumHeightScale: number;
@@ -783,6 +784,7 @@ export type FlowerLayerParams = Omit<
 };
 
 export type LeafLayerParams = TerrainLabConfigV26['leaves'] & {
+  seed: number;
   growthNoiseType: BladeNoiseType;
   growthNoisePatchSize: number;
 };
@@ -857,7 +859,7 @@ export function migrateTerrainConfigV26(config: TerrainLabConfigV26): TerrainLay
       id: 'grass',
       kind: 'blades',
       enabled: true,
-      params: { ...grassParams, windInfluence: 1 },
+      params: { ...grassParams, windInfluence: 1, seed: source.seed },
       bindings: {
         height: growthBinding,
         density: growthBinding,
@@ -871,6 +873,7 @@ export function migrateTerrainConfigV26(config: TerrainLabConfigV26): TerrainLay
       enabled: true,
       params: {
         ...leaves,
+        seed: source.seed,
         growthNoiseType: blades.growthNoiseType,
         growthNoisePatchSize: blades.growthNoisePatchSize,
       },
@@ -908,6 +911,7 @@ export function migrateTerrainConfigV26(config: TerrainLabConfigV26): TerrainLay
       enabled: true,
       params: {
         ...flowerCommon,
+        seed: source.seed,
         count: variant.count,
         clumpCount: variant.clumps,
         petalColor: variant.petalColor,
@@ -994,13 +998,14 @@ export interface CompiledLeafLayer {
 export type CompiledFoliageLayer = CompiledGrassLayer | CompiledFlowerLayer | CompiledLeafLayer;
 
 export interface CompiledMeadow {
+  /** Terrain bombing + wind phase only; foliage layers carry their own seeds. */
   seed: number;
   stages: Record<TerrainStageKey, boolean>;
   slots: TerrainLabConfigV26['slots'];
   bombing: TerrainLabConfigV26['bombing'];
   fbm: TerrainLabConfigV26['fbm'];
   warp: TerrainLabConfigV26['warp'];
-  ground: TerrainLabConfigV26['ground'];
+  ground: TerrainLabConfigV26['ground'] & { seed: number };
   blend: TerrainLabConfigV26['blend'];
   detail: TerrainLabConfigV26['detail'];
   pbr: TerrainLabConfigV26['pbr'];
@@ -1049,9 +1054,9 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         enabled: layer.enabled,
         params: layer.params,
         fields: {
-          height: fieldExprFromSource(layer.bindings.height, inline, 'growth', source.seed),
-          density: fieldExprFromSource(layer.bindings.density, inline, 'growth', source.seed),
-          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', source.seed),
+          height: fieldExprFromSource(layer.bindings.height, inline, 'growth', layer.params.seed),
+          density: fieldExprFromSource(layer.bindings.density, inline, 'growth', layer.params.seed),
+          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
         },
         groundColor: layer.bindings.groundColor,
       };
@@ -1063,7 +1068,7 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         kind: 'flowers',
         enabled: layer.enabled,
         params: layer.params,
-        fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', source.seed) },
+        fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       };
     }
     return {
@@ -1071,7 +1076,7 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
       kind: 'leaves',
       enabled: layer.enabled,
       params: layer.params,
-      fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', source.seed) },
+      fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       groundColor: layer.bindings.groundColor,
     };
   });
@@ -1082,7 +1087,7 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
     bombing: source.bombing,
     fbm: source.fbm,
     warp: source.warp,
-    ground: source.ground,
+    ground: { ...source.ground, seed: source.seed },
     blend: source.blend,
     detail: source.detail,
     pbr: source.pbr,

@@ -23,14 +23,13 @@ export interface OutputInput {
 }
 
 export interface OutputNodeParams {
-  seed: number;
   inputs: OutputInput[];
 }
 
 export interface NoiseNodeParams {
   noiseType: TerrainLabConfigV26['blades']['tintNoiseType'];
   patchSize: number;
-  seedOffset: number;
+  seed: number;
 }
 
 // Math node operands fall back to these inline constants when unconnected —
@@ -45,7 +44,7 @@ export interface RandomFieldNodeParams {
   seed: number;
 }
 
-export type GroundNodeParams = TerrainLabConfigV26['ground'];
+export type GroundNodeParams = TerrainLabConfigV26['ground'] & { seed: number };
 
 interface GraphNodeBase {
   id: string;
@@ -75,6 +74,8 @@ export interface GraphEdge {
 // plain config (not nodes) in Phase 2. The three foliage stage flags are
 // derived from the graph at compile time and ignored here.
 export interface GraphGlobals {
+  /** Terrain bombing + wind phase; every other seed lives on its node. */
+  seed: number;
   stages: Record<TerrainStageKey, boolean>;
   slots: TerrainLabConfigV26['slots'];
   bombing: TerrainLabConfigV26['bombing'];
@@ -89,8 +90,10 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export interface MeadowGraphV1 {
-  version: 1;
+export const GRAPH_DOC_VERSION = 2;
+
+export interface MeadowGraphDoc {
+  version: typeof GRAPH_DOC_VERSION;
   nextId: number;
   nodes: GraphNode[];
   edges: GraphEdge[];

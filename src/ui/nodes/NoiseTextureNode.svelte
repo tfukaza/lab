@@ -15,10 +15,10 @@ const PREVIEW_WORLD_UNITS = 128;
 
 let previewCanvas: HTMLCanvasElement | null = $state(null);
 
-// Cosmetic thumbnail of the field over ~128 world units (the seed offset is
-// mixed the same way regardless of the global seed, which the preview omits).
+// Exact thumbnail of the field over ~128 world units: the node's seed is
+// absolute, so the preview samples the same values the bake will.
 $effect(() => {
-  const { noiseType, patchSize, seedOffset } = node.params;
+  const { noiseType, patchSize, seed } = node.params;
   const context = previewCanvas?.getContext('2d');
   if (!context) return;
   const image = context.createImageData(PREVIEW_SIZE, PREVIEW_SIZE);
@@ -29,7 +29,7 @@ $effect(() => {
     for (let column = 0; column < PREVIEW_SIZE; column++) {
       const x = column * texelToWorld;
       const z = row * texelToWorld;
-      const value = scalarNoise2D(noiseType, x / safePatch, z / safePatch, 1337 ^ Math.imul(seedOffset | 0, 0x9e3779b1));
+      const value = scalarNoise2D(noiseType, x / safePatch, z / safePatch, seed);
       const byte = Math.round(Math.min(1, Math.max(0, value)) * 255);
       image.data[offset] = byte;
       image.data[offset + 1] = byte;

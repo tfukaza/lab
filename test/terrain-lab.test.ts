@@ -372,7 +372,7 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /petalMesh\.thinInstanceSetBuffer\('color', petalColors, 4, true\)/);
     assert.match(scene, /const petalLinear = Color3\.FromHexString\(flower\.petalColor\)\.toLinearSpace\(\)/);
     assert.match(scene, /growth <= flower\.pocketGrowthThreshold/);
-    assert.match(scene, /const scatterRandom = seeded\(globals\.seed \^ 0xf10e32 \^ layerSalt\)/);
+    assert.match(scene, /const scatterRandom = seeded\(flower\.seed \^ 0xf10e32 \^ layerSalt\)/);
     assert.match(scene, /flower\.grassHeightRatio \+ \(random\(\) \* 2 - 1\) \* flower\.grassHeightRatioVariation/);
     assert.match(scene, /Math\.max\(blade\.growthMinimumHeightScale, scale \* heightFactor\)/);
     assert.match(scene, /this\.shadowGenerator\.addShadowCaster\(mesh\)/);
@@ -427,8 +427,8 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /cover\.setInteractionCenter\(this\.interactionSphere\.position\.x, this\.interactionSphere\.position\.z\)/);
     assert.match(scene, /this\.mesh\.thinInstanceRefreshBoundingInfo\(true\);\s+this\.shadowGenerator\.addShadowCaster\(this\.mesh\)/);
     assert.match(scene, /this\.mesh\.thinInstanceSetBuffer\('color', instanceColors\.subarray/);
-    assert.match(scene, /const colorRandom = seeded\(globals\.seed \^ 0xc01eaf \^ layerSalt\)/);
-    assert.match(scene, /const scatterRandom = seeded\(globals\.seed \^ 0x1eaf252 \^ layerSalt\)/);
+    assert.match(scene, /const colorRandom = seeded\(leaf\.seed \^ 0xc01eaf \^ layerSalt\)/);
+    assert.match(scene, /const scatterRandom = seeded\(leaf\.seed \^ 0x1eaf252 \^ layerSalt\)/);
   });
 
   it('animates root-pinned RGB vector wind entirely in the blade vertex shader', () => {

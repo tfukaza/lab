@@ -6,7 +6,7 @@ import {
 } from '../../generator/config.js';
 import { createDefaultGraph } from './default-graph.js';
 import { clearStoredGraph, loadStoredGraph, saveGraphDebounced } from './persist.js';
-import type { GraphEdge, GraphNode, MeadowGraphV1, NodeKind } from './types.js';
+import type { GraphEdge, GraphNode, MeadowGraphDoc, NodeKind } from './types.js';
 
 // The graph store is the single authority on the document. Snapline objects
 // mirror it (edges are reported back through connector callbacks), and every
@@ -16,8 +16,8 @@ export type GraphChangeClass = 'live' | 'rebuild' | 'layout';
 
 type ChangeListener = (changeClass: GraphChangeClass) => void;
 
-const graphWritable = writable<MeadowGraphV1>(loadStoredGraph() ?? createDefaultGraph());
-export const graph: Readable<MeadowGraphV1> = { subscribe: graphWritable.subscribe };
+const graphWritable = writable<MeadowGraphDoc>(loadStoredGraph() ?? createDefaultGraph());
+export const graph: Readable<MeadowGraphDoc> = { subscribe: graphWritable.subscribe };
 
 const listeners = new Set<ChangeListener>();
 
@@ -26,11 +26,11 @@ export function onGraphChange(listener: ChangeListener): () => void {
   return () => listeners.delete(listener);
 }
 
-export function currentGraph(): MeadowGraphV1 {
+export function currentGraph(): MeadowGraphDoc {
   return get(graphWritable);
 }
 
-function mutate(changeClass: GraphChangeClass, edit: (doc: MeadowGraphV1) => void): void {
+function mutate(changeClass: GraphChangeClass, edit: (doc: MeadowGraphDoc) => void): void {
   graphWritable.update((doc) => {
     const next = structuredClone(doc);
     edit(next);
@@ -82,7 +82,7 @@ export function removeEdgeAt(toNode: string, toPort: string): void {
 
 // The output node always offers one unconnected spare input row; input names
 // are monotonic and never reused (snapline keys connectors by name).
-function ensureSpareOutputInput(doc: MeadowGraphV1): void {
+function ensureSpareOutputInput(doc: MeadowGraphDoc): void {
   const output = doc.nodes.find((node) => node.kind === 'output');
   if (!output || output.kind !== 'output') return;
   const connected = new Set(
@@ -125,13 +125,6 @@ export function setNodeParam(
   });
 }
 
-export function setOutputSeed(seed: number): void {
-  mutate('rebuild', (doc) => {
-    const output = doc.nodes.find((node) => node.kind === 'output');
-    if (output && output.kind === 'output') output.params.seed = seed;
-  });
-}
-
 /** Palette: spawn a node of the given kind with the default meadow's params. */
 export function addNode(kind: Exclude<NodeKind, 'output'>): void {
   mutate('rebuild', (doc) => {
@@ -152,13 +145,13 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
       const params = defaults.layers.find((layer) => layer.kind === 'leaves')!.params;
       node = { id, kind, x, y, label: `Leaf ${doc.nextId}`, enabled: true, params: structuredClone(params) };
     } else if (kind === 'noise-texture') {
-      node = { id, kind, x, y, label: `Noise ${doc.nextId}`, params: { noiseType: 'perlin', patchSize: 24, seedOffset: 1 } };
+      node = { id, kind, x, y, label: `Noise ${doc.nextId}`, params: { noiseType: 'perlin', patchSize: 24, seed: 1337 } };
     } else if (kind === 'math') {
       node = { id, kind, x, y, label: `Math ${doc.nextId}`, params: { op: 'multiply', a: 1, b: 1 } };
     } else if (kind === 'random-field') {
       node = { id, kind, x, y, label: `Random ${doc.nextId}`, params: { seed: 1337 } };
     } else {
-      node = { id, kind, x, y, label: 'Ground texture', params: structuredClone(defaults.ground) };
+      node = { id, kind, x, y, label: 'Ground texture', params: { ...structuredClone(defaults.ground), seed: defaults.seed } };
     }
     doc.nodes.push(node);
   });

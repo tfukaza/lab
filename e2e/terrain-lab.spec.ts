@@ -94,7 +94,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(1);
+  expect(payload.graph.version).toBe(2);
   expect(payload.graph.nodes).toHaveLength(7);
   expect(payload.graph.edges).toHaveLength(13);
   const copied = payload.compiled;

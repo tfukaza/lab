@@ -75,6 +75,7 @@ function fromControlGroup(group: string, prefix: string, section: string, exclud
 }
 
 const GRASS_SCHEMA: readonly ParamDescriptor[] = [
+  numeric('seed', 'Layer seed', 'Blade cover', 0, 9999, 1),
   ...fromControlGroup('Blade cover', 'blades', 'Blade cover'),
   color('rootColor', 'Root color', 'Blade cover'),
   color('tipColor', 'Tip color', 'Blade cover'),
@@ -89,6 +90,7 @@ const GRASS_SCHEMA: readonly ParamDescriptor[] = [
 );
 
 const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
+  numeric('seed', 'Layer seed', 'Flower cover', 0, 9999, 1),
   ...fromControlGroup('Flower cover', 'flowers', 'Flower cover', ['blueClumpFraction', 'yellowClumpFraction']),
   color('petalColor', 'Petal color', 'Flower cover'),
   color('centerColor', 'Center color', 'Flower cover'),
@@ -100,6 +102,7 @@ const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
 ];
 
 const LEAF_SCHEMA: readonly ParamDescriptor[] = [
+  numeric('seed', 'Layer seed', 'Broadleaf cover', 0, 9999, 1),
   ...fromControlGroup('Broadleaf cover', 'leaves', 'Broadleaf cover'),
   color('edgeColor', 'Edge color', 'Broadleaf cover'),
   color('bodyColor', 'Body color', 'Broadleaf cover'),
@@ -109,6 +112,7 @@ const LEAF_SCHEMA: readonly ParamDescriptor[] = [
 ];
 
 const GROUND_SCHEMA: readonly ParamDescriptor[] = [
+  numeric('seed', 'Ground seed', 'Ground', 0, 9999, 1),
   {
     key: 'enabled',
     label: 'Procedural ground',
@@ -128,7 +132,7 @@ const GROUND_SCHEMA: readonly ParamDescriptor[] = [
 const NOISE_SCHEMA: readonly ParamDescriptor[] = [
   noiseTypeSelect('noiseType', 'Noise type', 'Noise'),
   numeric('patchSize', 'Patch size', 'Noise', 4, 128, 1),
-  numeric('seedOffset', 'Seed offset', 'Noise', 0, 9999, 1),
+  numeric('seed', 'Seed', 'Noise', 0, 4294967295, 1),
 ];
 
 const MATH_SCHEMA: readonly ParamDescriptor[] = [

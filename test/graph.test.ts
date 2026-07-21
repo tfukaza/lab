@@ -4,11 +4,12 @@ import { createDefaultCompiledMeadow, createDefaultTerrainLayersConfig } from '.
 import { NOISE_FIELD_SEED_SALT, NOISE_NODE_SEED_MIX } from '../src/generator/blade-patch-noise.js';
 import { compileGraph } from '../src/ui/graph/compile.js';
 import { createDefaultGraph } from '../src/ui/graph/default-graph.js';
+import { migrateStoredGraph } from '../src/ui/graph/migrate.js';
 import { paramSchemaFor } from '../src/ui/graph/param-schema.js';
 import { validateGraph } from '../src/ui/graph/persist.js';
-import type { GraphNode, LayerNodeKind, MeadowGraphV1 } from '../src/ui/graph/types.js';
+import type { GraphNode, LayerNodeKind, MeadowGraphDoc } from '../src/ui/graph/types.js';
 
-function outputNode(doc: MeadowGraphV1): Extract<GraphNode, { kind: 'output' }> {
+function outputNode(doc: MeadowGraphDoc): Extract<GraphNode, { kind: 'output' }> {
   const node = doc.nodes.find((candidate) => candidate.kind === 'output');
   assert.ok(node && node.kind === 'output');
   return node;
@@ -63,7 +64,7 @@ describe('meadow node graph', () => {
       x: 40,
       y: 40,
       label: 'Noise',
-      params: { noiseType: 'voronoi', patchSize: 17, seedOffset: 3 },
+      params: { noiseType: 'voronoi', patchSize: 17, seed: 4242 },
     });
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
     doc.edges.push({ id: 'e-test', from: { node: 'noise-1', port: 'field-out' }, to: { node: 'grass', port: 'density' } });
@@ -71,12 +72,7 @@ describe('meadow node graph', () => {
     assert.deepEqual(issues, []);
     const grass = compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(grass && grass.kind === 'blades');
-    assert.deepEqual(grass.fields.density, {
-      kind: 'noise',
-      type: 'voronoi',
-      patchSize: 17,
-      seed: (1337 ^ NOISE_FIELD_SEED_SALT ^ Math.imul(3, NOISE_NODE_SEED_MIX)) >>> 0,
-    });
+    assert.deepEqual(grass.fields.density, { kind: 'noise', type: 'voronoi', patchSize: 17, seed: 4242 });
     assert.deepEqual(grass.fields.height, { kind: 'ground' });
   });
 
@@ -136,7 +132,7 @@ describe('meadow node graph', () => {
       ['grass-layer', defaults.layers.find((layer) => layer.kind === 'blades')!.params],
       ['flower-layer', defaults.layers.find((layer) => layer.kind === 'flowers')!.params],
       ['leaf-layer', defaults.layers.find((layer) => layer.kind === 'leaves')!.params],
-      ['ground-texture', defaults.ground],
+      ['ground-texture', { ...defaults.ground, seed: defaults.seed }],
     ];
     for (const [kind, params] of templates) {
       const schema = paramSchemaFor(kind);
@@ -152,13 +148,50 @@ describe('meadow node graph', () => {
       paramSchemaFor('noise-texture')
         .map((descriptor) => descriptor.key)
         .sort(),
-      ['noiseType', 'patchSize', 'seedOffset'],
+      ['noiseType', 'patchSize', 'seed'],
     );
     // The scheduling flags matter: at least one live grass param (uniform
     // push) and the density param must be rebuild-class.
     const grass = paramSchemaFor('grass-layer');
     assert.equal(grass.find((descriptor) => descriptor.key === 'roughness')?.rebuild, false);
     assert.equal(grass.find((descriptor) => descriptor.key === 'density')?.rebuild, true);
+  });
+
+  it('migrates v1 documents: seeds fan out and noise fields keep their appearance', () => {
+    // Build a faithful v1 document: global seed on the output node, noise
+    // nodes with seedOffset, no per-layer seeds.
+    const v1 = JSON.parse(JSON.stringify(createDefaultGraph())) as Record<string, unknown>;
+    v1.version = 1;
+    const nodes = v1.nodes as { kind: string; params: Record<string, unknown> }[];
+    for (const node of nodes) {
+      if (node.kind === 'output') node.params.seed = 2024;
+      if (['grass-layer', 'flower-layer', 'leaf-layer', 'ground-texture'].includes(node.kind)) delete node.params.seed;
+    }
+    nodes.push({
+      kind: 'noise-texture',
+      params: { noiseType: 'perlin', patchSize: 30, seedOffset: 5 },
+      ...{ id: 'noise-v1', x: 0, y: 0, label: 'Noise' },
+    } as never);
+    delete (v1.globals as Record<string, unknown>).seed;
+
+    const migrated = validateGraph(migrateStoredGraph(v1));
+    assert.ok(migrated);
+    assert.equal(migrated.version, 2);
+    assert.equal(migrated.globals.seed, 2024);
+    const output = outputNode(migrated);
+    assert.ok(!('seed' in output.params));
+    for (const node of migrated.nodes) {
+      if (node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer')
+        assert.equal(node.params.seed, 2024);
+      if (node.kind === 'ground-texture') assert.equal(node.params.seed, 2024);
+      if (node.kind === 'noise-texture')
+        // The v1 compiler derived (globalSeed ^ SALT ^ imul(offset, MIX));
+        // migration bakes that effective seed so the field looks identical.
+        assert.equal(
+          node.params.seed,
+          (2024 ^ NOISE_FIELD_SEED_SALT ^ Math.imul(5, NOISE_NODE_SEED_MIX)) >>> 0,
+        );
+    }
   });
 
   it('survives a serialization roundtrip and rejects corrupt documents', () => {
@@ -169,10 +202,10 @@ describe('meadow node graph', () => {
 
     assert.equal(validateGraph(null), null);
     assert.equal(validateGraph({ version: 2 }), null);
-    const duplicateIds = JSON.parse(JSON.stringify(doc)) as MeadowGraphV1;
+    const duplicateIds = JSON.parse(JSON.stringify(doc)) as MeadowGraphDoc;
     duplicateIds.nodes[1]!.id = duplicateIds.nodes[0]!.id;
     assert.equal(validateGraph(duplicateIds), null);
-    const danglingEdge = JSON.parse(JSON.stringify(doc)) as MeadowGraphV1;
+    const danglingEdge = JSON.parse(JSON.stringify(doc)) as MeadowGraphDoc;
     danglingEdge.edges.push({ id: 'e-x', from: { node: 'missing', port: 'layer-out' }, to: { node: 'output', port: 'in-1' } });
     assert.equal(validateGraph(danglingEdge), null);
   });

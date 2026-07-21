@@ -418,7 +418,7 @@ class LabFlowerCover {
         flowerInteraction,
         globals.seed,
       );
-    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.fields, globals.ground]);
+    const key = JSON.stringify([enabled, layer.params, layer.fields, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -441,10 +441,10 @@ class LabFlowerCover {
     );
 
     const layerSalt = hashLayerId(this.layerId);
-    const random = seeded(globals.seed ^ 0xf10e3 ^ layerSalt);
-    const pocketRandom = seeded(globals.seed ^ 0xf10e31 ^ layerSalt);
-    const scatterRandom = seeded(globals.seed ^ 0xf10e32 ^ layerSalt);
-    const placementModeRandom = seeded(globals.seed ^ 0xf10e33 ^ layerSalt);
+    const random = seeded(flower.seed ^ 0xf10e3 ^ layerSalt);
+    const pocketRandom = seeded(flower.seed ^ 0xf10e31 ^ layerSalt);
+    const scatterRandom = seeded(flower.seed ^ 0xf10e32 ^ layerSalt);
+    const placementModeRandom = seeded(flower.seed ^ 0xf10e33 ^ layerSalt);
     const clumpCount = Math.max(1, Math.min(flower.count, Math.round(flower.clumpCount)));
     const fieldRadius = Math.max(0, flower.spread * 0.5 - flower.clumpRadius);
     const clumpCenters: Vector3[] = [];
@@ -676,7 +676,7 @@ class LabBroadleafCover {
       globals.seed,
     );
 
-    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.fields, layer.groundColor, globals.ground]);
+    const key = JSON.stringify([enabled, layer.params, layer.fields, layer.groundColor, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -692,11 +692,11 @@ class LabBroadleafCover {
     this.mesh.alwaysSelectAsActiveMesh = true;
 
     const layerSalt = hashLayerId(this.layerId);
-    const random = seeded(globals.seed ^ 0x1eaf25 ^ layerSalt);
-    const colorRandom = seeded(globals.seed ^ 0xc01eaf ^ layerSalt);
-    const pocketRandom = seeded(globals.seed ^ 0x1eaf251 ^ layerSalt);
-    const scatterRandom = seeded(globals.seed ^ 0x1eaf252 ^ layerSalt);
-    const placementModeRandom = seeded(globals.seed ^ 0x1eaf253 ^ layerSalt);
+    const random = seeded(leaf.seed ^ 0x1eaf25 ^ layerSalt);
+    const colorRandom = seeded(leaf.seed ^ 0xc01eaf ^ layerSalt);
+    const pocketRandom = seeded(leaf.seed ^ 0x1eaf251 ^ layerSalt);
+    const scatterRandom = seeded(leaf.seed ^ 0x1eaf252 ^ layerSalt);
+    const placementModeRandom = seeded(leaf.seed ^ 0x1eaf253 ^ layerSalt);
     const clumpCount = Math.max(0, Math.round(leaf.clumpCount));
     const minPlants = Math.max(1, Math.min(8, Math.round(leaf.minPlantsPerClump)));
     const maxPlants = Math.max(minPlants, Math.min(8, Math.round(leaf.maxPlantsPerClump)));
@@ -950,7 +950,7 @@ class LabBladeCover {
     // roughness, view facing, and the wind/interaction globals stay live.
     const key = JSON.stringify([
       enabled,
-      globals.seed,
+      blade.seed,
       blade.density,
       blade.spread,
       blade.groundOffset,
@@ -1020,8 +1020,8 @@ class LabBladeCover {
     this.mesh.alwaysSelectAsActiveMesh = true;
 
     const layerSalt = hashLayerId(this.layerId);
-    const random = seeded(globals.seed ^ 0xb1ade ^ layerSalt);
-    const bendRandom = seeded(globals.seed ^ 0xb3ed ^ layerSalt);
+    const random = seeded(blade.seed ^ 0xb1ade ^ layerSalt);
+    const bendRandom = seeded(blade.seed ^ 0xb3ed ^ layerSalt);
     const side = Math.ceil(Math.sqrt(count));
     const cell = spread / side;
     const matrices = new Float32Array(count * 16);
@@ -1081,7 +1081,7 @@ class LabBladeCover {
       const tiltPatch = sampleBladeTiltPatch(
         x,
         z,
-        globals.seed,
+        blade.seed,
         blade.tiltNoisePatchSize,
         blade.tiltCellJitter,
         blade.tiltTransitionWidth,
@@ -1312,12 +1312,12 @@ export class TerrainLabScene {
     this.productionAlbedo = this.loadTexture(TERRAIN_REFERENCE_ASSETS.productionAlbedo, true);
     this.productionNormal = this.loadTexture(TERRAIN_REFERENCE_ASSETS.productionNormal, false);
     this.productionOrm = this.loadTexture(TERRAIN_REFERENCE_ASSETS.productionOrm, false);
-    this.groundKey = JSON.stringify([initialConfig.seed, initialConfig.ground]);
+    this.groundKey = JSON.stringify([initialConfig.ground]);
     const groundBuildStartedAt = performance.now();
     const initialGroundData = generateGroundTextureData(
       GROUND_TEXTURE_RESOLUTION,
       GROUND_WORLD_SIZE,
-      initialConfig.seed,
+      initialConfig.ground.seed,
       initialConfig.ground,
     );
     this.lastGroundBuildMs = performance.now() - groundBuildStartedAt;
@@ -1644,11 +1644,11 @@ export class TerrainLabScene {
     this.config = structuredClone(config);
     this.debugView = debugView;
     this.referenceMode = referenceMode;
-    const groundKey = JSON.stringify([config.seed, config.ground]);
+    const groundKey = JSON.stringify([config.ground]);
     if (groundKey !== this.groundKey) {
       this.groundKey = groundKey;
       const groundBuildStartedAt = performance.now();
-      const groundData = generateGroundTextureData(GROUND_TEXTURE_RESOLUTION, GROUND_WORLD_SIZE, config.seed, config.ground);
+      const groundData = generateGroundTextureData(GROUND_TEXTURE_RESOLUTION, GROUND_WORLD_SIZE, config.ground.seed, config.ground);
       this.groundTexture.update(groundData);
       this.lastGroundBuildMs = performance.now() - groundBuildStartedAt;
     }
@@ -1660,8 +1660,8 @@ export class TerrainLabScene {
       );
       const bladeDebugKey = JSON.stringify([
         bladeDebugField,
-        config.seed,
         debugLayer?.id,
+        debugLayer?.params.seed,
         debugLayer?.params.spread,
         debugLayer?.params.tintNoiseType,
         debugLayer?.params.tintNoisePatchSize,
@@ -1681,7 +1681,6 @@ export class TerrainLabScene {
             BLADE_DEBUG_TEXTURE_RESOLUTION,
             GROUND_WORLD_SIZE,
             debugLayer ?? null,
-            config.seed,
             config.ground,
           ),
         );
@@ -1714,7 +1713,7 @@ export class TerrainLabScene {
     // covers are keyed by layer id so an unchanged layer keeps its instance
     // (and its buildKey cache), a removed layer disposes its cover, and a new
     // layer creates one.
-    const groundSampler = createGroundColorSampler(config.seed, config.ground);
+    const groundSampler = createGroundColorSampler(config.ground.seed, config.ground);
     const globals: FoliageGlobals = {
       seed: config.seed,
       wind: config.wind,

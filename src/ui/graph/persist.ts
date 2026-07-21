@@ -1,4 +1,5 @@
-import type { GraphNode, MeadowGraphV1 } from './types.js';
+import { migrateStoredGraph } from './migrate.js';
+import { GRAPH_DOC_VERSION, type GraphNode, type MeadowGraphDoc } from './types.js';
 
 const STORAGE_KEY = 'terrain-lab:graph:v1';
 
@@ -15,10 +16,10 @@ function isValidNode(node: unknown): node is GraphNode {
   );
 }
 
-export function validateGraph(candidate: unknown): MeadowGraphV1 | null {
+export function validateGraph(candidate: unknown): MeadowGraphDoc | null {
   if (typeof candidate !== 'object' || candidate === null) return null;
-  const doc = candidate as Partial<MeadowGraphV1>;
-  if (doc.version !== 1) return null;
+  const doc = candidate as Partial<MeadowGraphDoc>;
+  if (doc.version !== GRAPH_DOC_VERSION) return null;
   if (typeof doc.nextId !== 'number') return null;
   if (!Array.isArray(doc.nodes) || !doc.nodes.every(isValidNode)) return null;
   if (!Array.isArray(doc.edges)) return null;
@@ -31,15 +32,15 @@ export function validateGraph(candidate: unknown): MeadowGraphV1 | null {
     if (typeof edge !== 'object' || edge === null) return null;
     if (!ids.has(edge.from?.node) || !ids.has(edge.to?.node)) return null;
   }
-  return doc as MeadowGraphV1;
+  return doc as MeadowGraphDoc;
 }
 
-export function loadStoredGraph(): MeadowGraphV1 | null {
+export function loadStoredGraph(): MeadowGraphDoc | null {
   if (typeof localStorage === 'undefined') return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return validateGraph(JSON.parse(raw));
+    return validateGraph(migrateStoredGraph(JSON.parse(raw)));
   } catch {
     return null;
   }
@@ -47,7 +48,7 @@ export function loadStoredGraph(): MeadowGraphV1 | null {
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function saveGraphDebounced(doc: MeadowGraphV1): void {
+export function saveGraphDebounced(doc: MeadowGraphDoc): void {
   if (typeof localStorage === 'undefined') return;
   if (saveTimer !== null) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {

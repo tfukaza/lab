@@ -3,14 +3,8 @@ import {
   type CompiledMeadow,
   type FieldExpr,
 } from '../../generator/config.js';
-import {
-  GROWTH_SEED_SALT,
-  NOISE_FIELD_SEED_SALT,
-  NOISE_NODE_SEED_MIX,
-  TINT_SEED_SALT,
-  type BladeNoiseType,
-} from '../../generator/blade-patch-noise.js';
-import type { GraphEdge, GraphNode, MeadowGraphV1 } from './types.js';
+import { GROWTH_SEED_SALT, TINT_SEED_SALT, type BladeNoiseType } from '../../generator/blade-patch-noise.js';
+import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
 
 export interface CompileResult {
   compiled: CompiledMeadow;
@@ -32,7 +26,7 @@ const ENGINE_KIND_FOR_LAYER = {
  * Layer ids are the graph node ids, so the engine reuses cover instances
  * (and their buildKey caches) across recompiles as long as the node survives.
  */
-export function compileGraph(doc: MeadowGraphV1): CompileResult {
+export function compileGraph(doc: MeadowGraphDoc): CompileResult {
   const issues: string[] = [];
   const nodesById = new Map<string, GraphNode>(doc.nodes.map((node) => [node.id, node]));
   const edgesByTarget = new Map<string, GraphEdge>();
@@ -44,7 +38,6 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
 
   const output = doc.nodes.find((node) => node.kind === 'output');
   if (!output || output.kind !== 'output') issues.push('graph has no output node; the meadow renders no layers');
-  const seed = output && output.kind === 'output' ? output.params.seed : 1337;
 
   const ground = doc.nodes.find((node) => node.kind === 'ground-texture');
   const groundParams =
@@ -65,13 +58,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
       issues.push(`field cycle through ${node.id}; using a constant instead`);
       return { kind: 'constant', value: 0.5 };
     }
-    if (node.kind === 'noise-texture') {
-      return noiseExpr(
-        node.params.noiseType,
-        node.params.patchSize,
-        seed ^ NOISE_FIELD_SEED_SALT ^ Math.imul(node.params.seedOffset | 0, NOISE_NODE_SEED_MIX),
-      );
-    }
+    if (node.kind === 'noise-texture') return noiseExpr(node.params.noiseType, node.params.patchSize, node.params.seed);
     if (node.kind === 'random-field') return { kind: 'random', seed: node.params.seed >>> 0 };
     if (node.kind === 'ground-texture' && port === 'patches-out') return { kind: 'ground' };
     if (node.kind === 'math') {
@@ -126,7 +113,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
         const growthFallback = noiseExpr(
           node.params.growthNoiseType,
           node.params.growthNoisePatchSize,
-          seed ^ GROWTH_SEED_SALT,
+          node.params.seed ^ GROWTH_SEED_SALT,
         );
         layers.push({
           id: node.id,
@@ -139,7 +126,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
             tint: resolveFieldInput(
               node.id,
               'tint',
-              noiseExpr(node.params.tintNoiseType, node.params.tintNoisePatchSize, seed ^ TINT_SEED_SALT),
+              noiseExpr(node.params.tintNoiseType, node.params.tintNoisePatchSize, node.params.seed ^ TINT_SEED_SALT),
             ),
           },
           groundColor: hasColorEdge(node.id, 'groundColor'),
@@ -148,7 +135,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
         const growthFallback = noiseExpr(
           node.params.growthNoiseType,
           node.params.growthNoisePatchSize,
-          seed ^ GROWTH_SEED_SALT,
+          node.params.seed ^ GROWTH_SEED_SALT,
         );
         if (node.kind === 'flower-layer') {
           layers.push({
@@ -178,7 +165,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
 
   return {
     compiled: {
-      seed,
+      seed: globals.seed,
       stages: {
         ...globals.stages,
         // The foliage stage flags are derived from the graph itself so the
@@ -208,6 +195,7 @@ export function compileGraph(doc: MeadowGraphV1): CompileResult {
 // Ground settings used when the (singleton) ground node has been deleted:
 // the default palette with the procedural ground switched off.
 const fallbackGround = {
+  seed: 1337,
   enabled: true,
   baseColor: '#2f542b',
   highlightColor: '#648d50',

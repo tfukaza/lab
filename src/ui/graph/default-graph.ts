@@ -1,5 +1,5 @@
 import { createDefaultTerrainLayersConfig } from '../../generator/config.js';
-import type { GraphEdge, GraphNode, MeadowGraphV1 } from './types.js';
+import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
 
 const LAYER_KIND_FOR_ENGINE = { blades: 'grass-layer', flowers: 'flower-layer', leaves: 'leaf-layer' } as const;
 
@@ -16,7 +16,7 @@ function layerLabel(id: string): string {
  * layer, and the three per-color flower layers, all combined by the output
  * node. Compiling this graph must equal createDefaultTerrainLayersConfig().
  */
-export function createDefaultGraph(): MeadowGraphV1 {
+export function createDefaultGraph(): MeadowGraphDoc {
   const compiled = createDefaultTerrainLayersConfig();
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
@@ -25,7 +25,14 @@ export function createDefaultGraph(): MeadowGraphV1 {
 
   // Positions assume collapsed param sections; the canvas pans and zooms for
   // anything wider. Layer order below is grass, leaf, then the flower colors.
-  nodes.push({ id: 'ground', kind: 'ground-texture', x: 30, y: 40, label: 'Ground texture', params: compiled.ground });
+  nodes.push({
+    id: 'ground',
+    kind: 'ground-texture',
+    x: 30,
+    y: 40,
+    label: 'Ground texture',
+    params: { ...compiled.ground, seed: compiled.seed },
+  });
 
   const layerColumn = [
     { x: 300, y: 40 },
@@ -76,15 +83,16 @@ export function createDefaultGraph(): MeadowGraphV1 {
     x: 570,
     y: 40,
     label: 'Output',
-    params: { seed: compiled.seed, inputs },
+    params: { inputs },
   });
 
   return {
-    version: 1,
+    version: 2,
     nextId: nextId + inputs.length,
     nodes,
     edges,
     globals: {
+      seed: compiled.seed,
       stages: compiled.stages,
       slots: compiled.slots,
       bombing: compiled.bombing,

@@ -27,8 +27,7 @@ export function generateBladeDebugTextureData(
   resolution: number,
   worldSize: number,
   layer: CompiledGrassLayer | null,
-  seed: number,
-  ground: TerrainLabConfigV26['ground'],
+  ground: TerrainLabConfigV26['ground'] & { seed: number },
 ): Uint8Array {
   const data = new Uint8Array(resolution * resolution * 4);
   if (!layer) {
@@ -42,7 +41,7 @@ export function generateBladeDebugTextureData(
   }
   const blades = layer.params;
   const expr = field === 'growth' ? layer.fields.height : layer.fields.tint;
-  const groundSampler = field !== 'tilt' && fieldExprUsesGround(expr) ? createGroundColorSampler(seed, ground) : null;
+  const groundSampler = field !== 'tilt' && fieldExprUsesGround(expr) ? createGroundColorSampler(ground.seed, ground) : null;
   const sampleExpr =
     field === 'tilt'
       ? null
@@ -61,7 +60,7 @@ export function generateBladeDebugTextureData(
         [red, green, blue] = sampleBladeTiltPatch(
           x,
           z,
-          seed,
+          blades.seed,
           blades.tiltNoisePatchSize,
           blades.tiltCellJitter,
           blades.tiltTransitionWidth,
