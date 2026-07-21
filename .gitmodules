@@ -1,0 +1,4 @@
+[submodule "SnapEngineJS"]
+	path = SnapEngineJS
+	url = https://github.com/tfukaza/SnapEngineJS.git
+	branch = pilot/terrain-lab

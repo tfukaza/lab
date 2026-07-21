@@ -6,7 +6,7 @@ An independent Svelte and Babylon.js client for authoring and profiling Wollosse
 
 - Node.js 20 or newer
 - npm
-- A sibling checkout of [SnapEngineJS](../SnapEngineJS) on the `pilot/terrain-lab` branch: the node-graph editor (Snap Line) is a private, source-only package aliased from `../SnapEngineJS` in `vite.config.ts`
+- The [SnapEngineJS](https://github.com/tfukaza/SnapEngineJS) submodule (`git submodule update --init` after cloning): the node-graph editor (Snap Line) is a private, source-only package aliased from `SnapEngineJS/` in `vite.config.ts`. The submodule tracks the `pilot/terrain-lab` branch — commit and push Snap Line changes from inside `SnapEngineJS/` to that branch (run its `npm run test:snapline` and `test:snapline-camera` suites first — they need an `npm install` inside the submodule), then commit the updated submodule pointer here
 
 ## Development
 

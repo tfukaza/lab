@@ -3,10 +3,11 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 // Snap Line (and the snap-engine packages it depends on) are private,
-// source-only workspace packages piloted from the sibling checkout on the
-// pilot/terrain-lab branch. They are aliased to their TypeScript sources and
-// compiled by this app's build, mirroring SnapEngineJS/demo/svelte.
-const snapEngineRoot = path.resolve(__dirname, '../SnapEngineJS');
+// source-only workspace packages piloted from the SnapEngineJS submodule on
+// the pilot/terrain-lab branch (run `git submodule update --init` after
+// cloning). They are aliased to their TypeScript sources and compiled by this
+// app's build, mirroring SnapEngineJS/demo/svelte.
+const snapEngineRoot = path.resolve(__dirname, 'SnapEngineJS');
 
 export default defineConfig({
   plugins: [svelte()],
