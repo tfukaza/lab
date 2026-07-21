@@ -180,12 +180,37 @@ test('node widgets edit parameters without fighting node drag or port types', as
     .not.toBe(bladesBefore);
   // The connected math operand reads as driven.
   await expect(mathNode.getByRole('spinbutton', { name: 'A', exact: true })).toBeDisabled();
-  // The export carries the composed expression tree.
+  // A ramp node drives the material's root color from the ground patches:
+  // the canonical "noise decides the color where the blade stands" wiring.
+  await page.getByRole('button', { name: '+ Ramp', exact: true }).click();
+  const rampNode = nodes.filter({ has: page.getByRole('heading', { name: /^Ramp \d/ }) }).first();
+  await expect(rampNode).toBeVisible();
+  const rampHeader = await centerOf(rampNode.locator('header'));
+  await dragFromTo(page, rampHeader, { x: rampHeader.x + 170, y: rampHeader.y + 250 });
+  const materialNode = nodes.filter({ has: page.getByRole('heading', { name: 'Blade material' }) }).first();
+  // The math node's composed field drives the ramp factor (fan-out: it also
+  // feeds grass density).
+  await dragFromTo(
+    page,
+    await centerOf(mathNode.locator("[data-snapline-name='field-out']")),
+    await centerOf(rampNode.locator("[data-snapline-name='factor']")),
+  );
+  await dragFromTo(
+    page,
+    await centerOf(rampNode.locator("[data-snapline-name='color-out']")),
+    await centerOf(materialNode.locator("[data-snapline-name='rootColor']")),
+  );
+
+  // The export carries the composed expression trees.
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
   const payload = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as {
     formatVersion: number;
     compiled: {
-      layers: { id: string; fields: Record<string, { kind: string; a?: { kind: string }; b?: { kind: string } }> }[];
+      layers: {
+        id: string;
+        fields: Record<string, { kind: string; a?: { kind: string }; b?: { kind: string } }>;
+        material?: { rootColorExpr: { kind: string; factor?: { kind: string } } };
+      }[];
     };
   };
   expect(payload.formatVersion).toBe(2);
@@ -194,6 +219,12 @@ test('node widgets edit parameters without fighting node drag or port types', as
   expect(grassLayer!.fields.density!.a!.kind).toBe('noise');
   expect(grassLayer!.fields.density!.b!.kind).toBe('constant');
   expect(grassLayer!.fields.height!.kind).toBe('ground');
+  expect(grassLayer!.material!.rootColorExpr.kind).toBe('ramp');
+  expect(grassLayer!.material!.rootColorExpr.factor!.kind).toBe('math');
+  // The one-fill regression guard: flower and leaf counts survive the new
+  // multiplicative color attributes.
+  await expect(lab).toHaveAttribute('data-flower-instances', '280');
+  expect(Number(await lab.getAttribute('data-leaf-instances'))).toBeGreaterThanOrEqual(144);
 
   expect(consoleErrors).toEqual([]);
 });
@@ -219,7 +250,7 @@ test('canvas pans and zooms while nodes stay deletable and connectable', async (
   // Background drag pans the canvas: nodes shift on screen.
   const grassNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();
   const before = await grassNode.boundingBox();
-  await dragFromTo(page, { x: 655, y: 180 }, { x: 760, y: 300 });
+  await dragFromTo(page, { x: 655, y: 290 }, { x: 760, y: 410 });
   const after = await grassNode.boundingBox();
   expect(after!.x - before!.x).toBeGreaterThan(60);
   expect(after!.y - before!.y).toBeGreaterThan(60);

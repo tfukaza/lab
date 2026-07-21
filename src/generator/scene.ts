@@ -34,7 +34,7 @@ import { buildBroadleafVertexData, generateBroadleafGradientData } from './broad
 import { buildFlowerDiscVertexData } from './flower-geometry.js';
 import { BladeLightingPlugin } from './blade-lighting-plugin.js';
 import { bladeDensityProbability, sampleBladeTiltPatch } from './blade-patch-noise.js';
-import { compileFieldExpr, type FieldExprContext } from './field-expr.js';
+import { compileColorExpr, compileFieldExpr, type FieldExprContext } from './field-expr.js';
 import { createGroundColorSampler, generateGroundTextureData, type GroundColorSampler } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
@@ -206,16 +206,6 @@ const DEFAULT_ORIGAMI_BLADE = {
   normalFlatten: 0.77,
 } as const;
 
-// The mesh gradient bakes constant colors; ramp-driven colors arrive with the
-// per-instance color attributes (phase 3 commit D) and fall back to the
-// material's inline swatches here until then.
-function rootColorHex(material: CompiledGrassLayer['material']): string {
-  return material.rootColorExpr.kind === 'constant' ? material.rootColorExpr.color : material.rootColor;
-}
-
-function tipColorHex(material: CompiledGrassLayer['material']): string {
-  return material.tipColorExpr.kind === 'constant' ? material.tipColorExpr.color : material.tipColor;
-}
 
 // Per-apply bundle of the genuinely global systems every foliage layer shares:
 // the seed, the wind field, the interaction sphere, and the procedural ground
@@ -551,11 +541,16 @@ class LabFlowerCover {
     centerMesh.thinInstanceAdd(matrices);
     // The lighting plugin declares these per-instance attributes; flowers use
     // neither root-ground blending nor the static origami fold, so bind zeros.
+    // The root/tip gradient attributes MULTIPLY into vColor, so they must be
+    // ONE-filled here — zeros would render every petal black.
     const rootGroundZeros = new Float32Array(flower.count * 3);
+    const gradientOnes = new Float32Array(flower.count * 3).fill(1);
     const tintNoiseZeros = new Float32Array(flower.count);
     const bendZeros = new Float32Array(flower.count);
     for (const mesh of [petalMesh, centerMesh]) {
       mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundZeros, 3, true);
+      mesh.thinInstanceSetBuffer('bladeRootColor', gradientOnes, 3, true);
+      mesh.thinInstanceSetBuffer('bladeTipColor', gradientOnes, 3, true);
       mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseZeros, 1, true);
       mesh.thinInstanceSetBuffer('bladeBend', bendZeros, 1, true);
     }
@@ -845,6 +840,9 @@ class LabBroadleafCover {
     this.mesh.thinInstanceSetBuffer('matrix', matrices.subarray(0, writtenLeaves * 16), 16, true);
     this.mesh.thinInstanceSetBuffer('color', instanceColors.subarray(0, writtenLeaves * 4), 4, true);
     this.mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundColors.subarray(0, writtenLeaves * 3), 3, true);
+    // Multiplicative gradient attributes: ONE-filled (zeros would blacken).
+    this.mesh.thinInstanceSetBuffer('bladeRootColor', new Float32Array(writtenLeaves * 3).fill(1), 3, true);
+    this.mesh.thinInstanceSetBuffer('bladeTipColor', new Float32Array(writtenLeaves * 3).fill(1), 3, true);
     this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, writtenLeaves), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, writtenLeaves), 1, true);
     // The visible pass is forced active, but the shadow render target still
@@ -1016,12 +1014,14 @@ class LabBladeCover {
     if (count < requestedCount) {
       console.warn(`[terrain-lab] blade candidates capped at ${MAX_BLADE_CANDIDATES} (requested ${requestedCount})`);
     }
+    // Mesh vertex colors are white: the root->tip gradient is a per-instance
+    // attribute pair so ramp-driven colors can vary blade by blade.
     this.mesh = this.createBladeMesh(
       model.width,
       model.topWidth,
       model.height,
-      rootColorHex(material),
-      tipColorHex(material),
+      '#ffffff',
+      '#ffffff',
       model.normalCurveDegrees,
       model.normalFlatten,
       model.tipDropRatio,
@@ -1039,6 +1039,8 @@ class LabBladeCover {
     const matrices = new Float32Array(count * 16);
     const instanceColors = new Float32Array(count * 4);
     const rootGroundColors = new Float32Array(count * 3);
+    const rootColors = new Float32Array(count * 3);
+    const tipColors = new Float32Array(count * 3);
     const tintNoiseValues = new Float32Array(count);
     const bendAngles = new Float32Array(count);
     const matrix = Matrix.Identity();
@@ -1054,21 +1056,16 @@ class LabBladeCover {
     // Tint is composed afterward in the shader so it can reach the selected
     // swatch at the tip instead of being muted by this ground match.
     const groundBlend = material.groundColor ? Math.max(0, Math.min(1, material.groundBlend)) : 0;
-    const rootLinear = Color3.FromHexString(rootColorHex(material)).toLinearSpace();
-    const tipLinear = Color3.FromHexString(tipColorHex(material)).toLinearSpace();
     const rootVisible = 1 - Math.max(0, Math.min(1, material.rootOcclusion));
-    const midColor = {
-      r: Math.max(0.001, (rootLinear.r * rootVisible + tipLinear.r) / 2),
-      g: Math.max(0.001, (rootLinear.g * rootVisible + tipLinear.g) / 2),
-      b: Math.max(0.001, (rootLinear.b * rootVisible + tipLinear.b) / 2),
-    };
-    // Field expressions compile to closures once, outside the candidate loop.
-    // Height and density often share one tree, so the duplicate sample is
-    // skipped via canonical-key equality.
+    // Field and color expressions compile to closures once, outside the
+    // candidate loop. Height and density often share one tree, so the
+    // duplicate sample is skipped via canonical-key equality.
     const sampleHeight = compileFieldExpr(layer.fields.height, globals.fieldContext);
     const densityMatchesHeight = JSON.stringify(layer.fields.density) === JSON.stringify(layer.fields.height);
     const sampleDensity = densityMatchesHeight ? null : compileFieldExpr(layer.fields.density, globals.fieldContext);
     const sampleTint = compileFieldExpr(material.tint, globals.fieldContext);
+    const sampleRootColor = compileColorExpr(material.rootColorExpr, globals.fieldContext);
+    const sampleTipColor = compileColorExpr(material.tipColorExpr, globals.fieldContext);
     let accepted = 0;
     for (let index = 0; index < count; index++) {
       const column = index % side,
@@ -1118,13 +1115,28 @@ class LabBladeCover {
       bendAngles[accepted] = Math.max(0, Math.min(Math.PI / 3, baseBend * heightBendMultiplier + bladeBendJitter));
       const colorOffset = accepted * 4;
       const ground = globals.groundSampler.sample(x, z);
+      const rootColor = sampleRootColor(x, z);
+      const tipColor = sampleTipColor(x, z);
+      const colorTriplet = accepted * 3;
+      rootColors[colorTriplet] = rootColor.r;
+      rootColors[colorTriplet + 1] = rootColor.g;
+      rootColors[colorTriplet + 2] = rootColor.b;
+      tipColors[colorTriplet] = tipColor.r;
+      tipColors[colorTriplet + 1] = tipColor.g;
+      tipColors[colorTriplet + 2] = tipColor.b;
       let multiplierR = 1;
       let multiplierG = 1;
       let multiplierB = 1;
       if (groundBlend > 0) {
-        const groundR = Math.max(0.25, Math.min(2, ground.r / midColor.r));
-        const groundG = Math.max(0.25, Math.min(2, ground.g / midColor.g));
-        const groundB = Math.max(0.25, Math.min(2, ground.b / midColor.b));
+        // The ground multiplier normalizes against this instance's average
+        // visible color so blended blades reproduce the ground rather than
+        // doubling it.
+        const midR = Math.max(0.001, (rootColor.r * rootVisible + tipColor.r) / 2);
+        const midG = Math.max(0.001, (rootColor.g * rootVisible + tipColor.g) / 2);
+        const midB = Math.max(0.001, (rootColor.b * rootVisible + tipColor.b) / 2);
+        const groundR = Math.max(0.25, Math.min(2, ground.r / midR));
+        const groundG = Math.max(0.25, Math.min(2, ground.g / midG));
+        const groundB = Math.max(0.25, Math.min(2, ground.b / midB));
         multiplierR += (groundR - multiplierR) * groundBlend;
         multiplierG += (groundG - multiplierG) * groundBlend;
         multiplierB += (groundB - multiplierB) * groundBlend;
@@ -1143,6 +1155,8 @@ class LabBladeCover {
     this.mesh.thinInstanceSetBuffer('matrix', matrices.subarray(0, accepted * 16), 16, true);
     this.mesh.thinInstanceSetBuffer('instanceColor', instanceColors.subarray(0, accepted * 4), 4, true);
     this.mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundColors.subarray(0, accepted * 3), 3, true);
+    this.mesh.thinInstanceSetBuffer('bladeRootColor', rootColors.subarray(0, accepted * 3), 3, true);
+    this.mesh.thinInstanceSetBuffer('bladeTipColor', tipColors.subarray(0, accepted * 3), 3, true);
     this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, accepted), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, accepted), 1, true);
     this.instanceCount = accepted;

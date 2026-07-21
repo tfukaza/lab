@@ -117,6 +117,52 @@ describe('meadow node graph', () => {
     assert.equal(cyclicGrass.fields.density.kind, 'math');
   });
 
+  it('resolves a ramp node into a color expression with a field-driven factor', () => {
+    const doc = createDefaultGraph();
+    doc.nodes.push({
+      id: 'ramp-1',
+      kind: 'color-ramp',
+      x: 0,
+      y: 0,
+      label: 'Ramp',
+      params: {
+        stops: [
+          { t: 0, color: '#101010' },
+          { t: 1, color: '#e0e0e0' },
+        ],
+        factor: 0.25,
+      },
+    });
+    doc.edges.push(
+      { id: 'e-r1', from: { node: 'ground', port: 'patches-out' }, to: { node: 'ramp-1', port: 'factor' } },
+      { id: 'e-r2', from: { node: 'ramp-1', port: 'color-out' }, to: { node: 'grass-mat', port: 'rootColor' } },
+    );
+    const { compiled, issues } = compileGraph(doc);
+    assert.deepEqual(issues, []);
+    const grass = compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(grass && grass.kind === 'blades');
+    assert.deepEqual(grass.material.rootColorExpr, {
+      kind: 'ramp',
+      stops: [
+        { t: 0, color: '#101010' },
+        { t: 1, color: '#e0e0e0' },
+      ],
+      factor: { kind: 'ground' },
+    });
+    // Tip color stays the inline swatch.
+    assert.deepEqual(grass.material.tipColorExpr, { kind: 'constant', color: '#91b86f' });
+
+    // Unconnected factor degenerates to the inline constant.
+    doc.edges = doc.edges.filter((edge) => edge.id !== 'e-r1');
+    const flat = compileGraph(doc);
+    const flatGrass = flat.compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(flatGrass && flatGrass.kind === 'blades');
+    assert.deepEqual(
+      flatGrass.material.rootColorExpr.kind === 'ramp' && flatGrass.material.rootColorExpr.factor,
+      { kind: 'constant', value: 0.25 },
+    );
+  });
+
   it('treats a missing ground-color edge as groundColor: false on the material', () => {
     const doc = createDefaultGraph();
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass-mat' && edge.to.port === 'groundColor'));

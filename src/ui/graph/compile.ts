@@ -109,8 +109,13 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
     const edge = edgesByTarget.get(`${nodeId}:${port}`);
     if (!edge) return { kind: 'constant', color: fallback };
     const source = nodesById.get(edge.from.node);
-    // The color-ramp node arrives with phase 3 commit D; until a compatible
-    // source exists, any connection degrades to the inline swatch.
+    if (source?.kind === 'color-ramp') {
+      return {
+        kind: 'ramp',
+        stops: structuredClone(source.params.stops),
+        factor: resolveFieldInput(source.id, 'factor', { kind: 'constant', value: source.params.factor }),
+      };
+    }
     issues.push(`edge ${edge.id} into ${nodeId}:${port} has no compatible color source (${source?.kind ?? 'missing'})`);
     return { kind: 'constant', color: fallback };
   };

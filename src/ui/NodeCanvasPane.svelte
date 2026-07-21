@@ -4,6 +4,7 @@ import { Select } from '@snap-engine/snapline-svelte';
 import { onMount, tick } from 'svelte';
 import { addNode, currentGraph, graph } from './graph/store.js';
 import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
+import ColorRampNode from './nodes/ColorRampNode.svelte';
 import BladeModelNode from './nodes/BladeModelNode.svelte';
 import GroundTextureNode from './nodes/GroundTextureNode.svelte';
 import LayerNode from './nodes/LayerNode.svelte';
@@ -55,6 +56,8 @@ onMount(() => {
             <BladeModelNode {node} />
           {:else if node.kind === 'blade-material'}
             <BladeMaterialNode {node} />
+          {:else if node.kind === 'color-ramp'}
+            <ColorRampNode {node} />
           {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
             <LayerNode {node} />
           {/if}
@@ -71,6 +74,7 @@ onMount(() => {
     <button onclick={() => addNode('noise-texture')}>+ Noise</button>
     <button onclick={() => addNode('math')}>+ Math</button>
     <button onclick={() => addNode('random-field')}>+ Random</button>
+    <button onclick={() => addNode('color-ramp')}>+ Ramp</button>
     <button onclick={() => addNode('blade-model')}>+ Blade model</button>
     <button onclick={() => addNode('blade-material')}>+ Material</button>
     <button disabled={hasGround} onclick={() => addNode('ground-texture')}>+ Ground</button>
@@ -110,6 +114,9 @@ onMount(() => {
     right: 12px;
     z-index: 1100;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 300px;
     gap: 6px;
     padding: 6px;
     border: 1px solid #3c4737;

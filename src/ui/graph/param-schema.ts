@@ -205,6 +205,10 @@ const MATH_SCHEMA: readonly ParamDescriptor[] = [
 
 const RANDOM_FIELD_SCHEMA: readonly ParamDescriptor[] = [numeric('seed', 'Seed', 'Random', 0, 9999, 1)];
 
+// The ramp's stops render through a dedicated gradient editor; only the
+// inline factor is a plain widget row.
+const COLOR_RAMP_SCHEMA: readonly ParamDescriptor[] = [numeric('factor', 'Factor', 'Ramp', 0, 1, 0.01)];
+
 type SchemaKind =
   | LayerNodeKind
   | 'ground-texture'
@@ -212,7 +216,8 @@ type SchemaKind =
   | 'math'
   | 'random-field'
   | 'blade-model'
-  | 'blade-material';
+  | 'blade-material'
+  | 'color-ramp';
 
 const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'grass-layer': GRASS_SCHEMA,
@@ -224,6 +229,7 @@ const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'random-field': RANDOM_FIELD_SCHEMA,
   'blade-model': BLADE_MODEL_SCHEMA,
   'blade-material': BLADE_MATERIAL_SCHEMA,
+  'color-ramp': COLOR_RAMP_SCHEMA,
 };
 
 export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
@@ -241,6 +247,7 @@ export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   growth: ['growthNoiseType', 'growthNoisePatchSize'],
   rootColor: ['rootColor'],
   tipColor: ['tipColor'],
+  factor: ['factor'],
   a: ['a'],
   b: ['b'],
 };

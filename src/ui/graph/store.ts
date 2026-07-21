@@ -112,6 +112,35 @@ export function setKindLadder(selected: TerrainStageKey | 'base'): void {
   });
 }
 
+/** Ramp gradients are structured params; these keep edits store-driven. */
+export function setRampStop(id: string, index: number, stop: { t: number; color: string }): void {
+  mutate('rebuild', (doc) => {
+    const node = doc.nodes.find((candidate) => candidate.id === id);
+    if (!node || node.kind !== 'color-ramp') return;
+    if (index < 0 || index >= node.params.stops.length) return;
+    node.params.stops[index] = { t: Math.max(0, Math.min(1, stop.t)), color: stop.color };
+  });
+}
+
+export function addRampStop(id: string): void {
+  mutate('rebuild', (doc) => {
+    const node = doc.nodes.find((candidate) => candidate.id === id);
+    if (!node || node.kind !== 'color-ramp') return;
+    const stops = [...node.params.stops].sort((left, right) => left.t - right.t);
+    const last = stops[stops.length - 1];
+    node.params.stops.push({ t: Math.min(1, (last?.t ?? 0.5) + 0.25), color: last?.color ?? '#ffffff' });
+  });
+}
+
+export function removeRampStop(id: string, index: number): void {
+  mutate('rebuild', (doc) => {
+    const node = doc.nodes.find((candidate) => candidate.id === id);
+    if (!node || node.kind !== 'color-ramp') return;
+    if (node.params.stops.length <= 2) return; // a ramp keeps at least two stops
+    node.params.stops.splice(index, 1);
+  });
+}
+
 export function setNodeParam(
   id: string,
   key: string,
@@ -153,6 +182,21 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
     } else if (kind === 'blade-model') {
       const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
       node = { id, kind, x, y, label: `Blade model ${doc.nextId}`, params: structuredClone(grass.models[0]!.params) };
+    } else if (kind === 'color-ramp') {
+      node = {
+        id,
+        kind,
+        x,
+        y,
+        label: `Ramp ${doc.nextId}`,
+        params: {
+          stops: [
+            { t: 0, color: '#587f49' },
+            { t: 1, color: '#91b86f' },
+          ],
+          factor: 0.5,
+        },
+      };
     } else if (kind === 'blade-material') {
       const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
       const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = grass.material;

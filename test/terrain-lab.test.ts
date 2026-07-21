@@ -286,7 +286,7 @@ describe('independent terrain laboratory', () => {
     assert.match(bladeLighting, /positionUpdated - bladeFoldOrigin/);
     assert.match(
       bladeLighting,
-      /attributes\.push\('bladeSpecNormal', 'bladeRootGround', 'bladeTintNoise', 'bladeBend', 'bladeFoldWeight'\)/,
+      /attributes\.push\(\s*'bladeSpecNormal',\s*'bladeRootGround',\s*'bladeRootColor',\s*'bladeTipColor',\s*'bladeTintNoise',\s*'bladeBend',\s*'bladeFoldWeight',\s*\)/,
     );
     assert.match(bladeLighting, /clamp\(bladeTintStrength \* bladeTintNoise, 0\.0, 1\.0\)/);
     assert.match(bladeLighting, /mix\(vColor\.rgb, bladeTintColor, bladeTintInfluence\)/);

@@ -79,6 +79,8 @@ uniform vec3 bladeTintColor;
 uniform float bladeTintStrength;
 attribute vec3 bladeSpecNormal;
 attribute vec3 bladeRootGround;
+attribute vec3 bladeRootColor;
+attribute vec3 bladeTipColor;
 attribute float bladeTintNoise;
 attribute float bladeBend;
 attribute float bladeFoldWeight;
@@ -314,6 +316,9 @@ vBladeGlintWeight = mix(
   float bladeOcclusionScale = 1.0;
   #ifdef INSTANCES
   bladeOcclusionScale = clamp(length(world1.xyz), 0.0, 1.0);
+  // Per-instance root->tip gradient: mesh vertex colors are white, so this
+  // multiply composes with Babylon's instanceColor (the ground multiplier).
+  vColor.rgb *= mix(bladeRootColor, bladeTipColor, bladeHeightRatio);
   float bladeTintInfluence = clamp(bladeTintStrength * bladeTintNoise, 0.0, 1.0);
   vColor.rgb = mix(vColor.rgb, bladeTintColor, bladeTintInfluence);
   #endif
@@ -514,7 +519,15 @@ export class BladeLightingPlugin extends MaterialPluginBase {
   }
 
   override getAttributes(attributes: string[], _scene: Scene, _mesh: AbstractMesh): void {
-    attributes.push('bladeSpecNormal', 'bladeRootGround', 'bladeTintNoise', 'bladeBend', 'bladeFoldWeight');
+    attributes.push(
+      'bladeSpecNormal',
+      'bladeRootGround',
+      'bladeRootColor',
+      'bladeTipColor',
+      'bladeTintNoise',
+      'bladeBend',
+      'bladeFoldWeight',
+    );
   }
 
   override getSamplers(samplers: string[]): void {

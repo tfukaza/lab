@@ -1,5 +1,6 @@
 import type {
   BladeMaterialParams,
+  ColorStop,
   FieldMathOp,
   FlowerLayerParams,
   GrassPlacementParams,
@@ -26,7 +27,8 @@ export type NodeKind =
   | 'math'
   | 'random-field'
   | 'blade-model'
-  | 'blade-material';
+  | 'blade-material'
+  | 'color-ramp';
 
 export interface OutputInput {
   id: string;
@@ -54,6 +56,13 @@ export interface RandomFieldNodeParams {
   seed: number;
 }
 
+// The ramp degenerates to a flat color (the gradient sampled at the inline
+// factor) when its factor port is unconnected.
+export interface ColorRampNodeParams {
+  stops: ColorStop[];
+  factor: number;
+}
+
 export type GroundNodeParams = TerrainLabConfigV26['ground'] & { seed: number };
 
 interface GraphNodeBase {
@@ -73,7 +82,8 @@ export type GraphNode =
   | (GraphNodeBase & { kind: 'math'; params: MathNodeParams })
   | (GraphNodeBase & { kind: 'random-field'; params: RandomFieldNodeParams })
   | (GraphNodeBase & { kind: 'blade-model'; params: OrigamiBladeParams })
-  | (GraphNodeBase & { kind: 'blade-material'; params: BladeMaterialParams });
+  | (GraphNodeBase & { kind: 'blade-material'; params: BladeMaterialParams })
+  | (GraphNodeBase & { kind: 'color-ramp'; params: ColorRampNodeParams });
 
 export interface GraphEdge {
   id: string;
@@ -149,6 +159,8 @@ export const GROUND_OUTPUT_PORTS: readonly PortSpec[] = [
 ];
 export const MODEL_OUTPUT_PORT: PortSpec = { name: 'model-out', type: 'model', direction: 'out', label: 'Model' };
 export const MATERIAL_OUTPUT_PORT: PortSpec = { name: 'material-out', type: 'material', direction: 'out', label: 'Material' };
+export const RAMP_OUTPUT_PORT: PortSpec = { name: 'color-out', type: 'color', direction: 'out', label: 'Color' };
+export const RAMP_FACTOR_PORT: PortSpec = { name: 'factor', type: 'field', direction: 'in', label: 'Factor' };
 export const MATERIAL_INPUT_PORTS: readonly PortSpec[] = [
   { name: 'rootColor', type: 'color', direction: 'in', label: 'Root color' },
   { name: 'tipColor', type: 'color', direction: 'in', label: 'Tip color' },
