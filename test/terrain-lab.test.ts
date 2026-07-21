@@ -662,32 +662,22 @@ describe('independent terrain laboratory', () => {
     assert.doesNotMatch(source, /src\/client|src\/shared|GameScreen|Renderer3D|battle-audio|Colyseus/);
   });
 
-  it('offers scoped JSON copying from every terrain inspector section', () => {
+  // TODO(phase2): restore a scoped-JSON-copying test once the inspector
+  // controls return as graph nodes on the node canvas.
+
+  it('splits the workspace between the terrain viewport and the node canvas', () => {
     const app = fs.readFileSync('src/ui/App.svelte', 'utf8');
-    for (const section of [
-      'Foliage layers',
-      'Blade cover',
-      'Blade patches',
-      'Flower cover',
-      'Broadleaf cover',
-      'Lighting presets',
-      'Configuration',
-    ]) {
-      assert.match(app, new RegExp(`aria-label="Copy ${section} JSON"`), section);
-    }
-    assert.match(app, /aria-label={`Copy \${group} JSON`}/);
-    assert.match(
-      app,
-      /controlGroupConfig\('Blade patches', \['blades\.tintNoiseColor', 'blades\.tintNoiseType', 'blades\.growthNoiseType'\]\)/,
-    );
-    assert.match(app, /group === 'Blade wind'/);
-    assert.match(app, /group === 'Blade interaction'/);
-    assert.match(app, /aria-label="Reset crushed grass"/);
+    const nodeCanvas = fs.readFileSync('src/ui/NodeCanvasPane.svelte', 'utf8');
+    assert.match(app, /data-split={splitOrientation}/);
+    assert.match(app, /<ViewportPane/);
+    assert.match(app, /<NodeCanvasPane \/>/);
+    assert.match(nodeCanvas, /@snap-engine\/snapline-svelte/);
+    assert.equal(nodeCanvas.match(/<PlaceholderNode/g)?.length, 2);
   });
 
   it('offers an ordered ladder of terrain camera angles with a true overhead preset', () => {
     const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
-    const app = fs.readFileSync('src/ui/App.svelte', 'utf8');
+    const app = fs.readFileSync('src/ui/ViewportPane.svelte', 'utf8');
     assert.match(scene, /CAMERA_PRESETS = \['top', 'high', 'rts', 'close', 'low', 'grazing'\] as const/);
     assert.match(scene, /top: \[-Math\.PI \/ 2, 0\.001, 140\]/);
     assert.match(scene, /high: \[-Math\.PI \/ 2, 0\.4, 165\]/);

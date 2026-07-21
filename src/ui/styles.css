@@ -117,7 +117,7 @@ button.primary {
   z-index: 20;
   top: 145px;
   left: 16px;
-  right: 436px;
+  right: 16px;
   padding: 10px 14px;
   color: #ffe7df;
   border: 1px solid #9f5140;
@@ -126,8 +126,13 @@ button.primary {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
   min-height: 0;
+}
+.workspace[data-split='vertical'] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.workspace[data-split='horizontal'] {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
 }
 .viewport {
   position: relative;
@@ -260,164 +265,8 @@ button.primary {
   white-space: pre-wrap;
 }
 
-.inspector {
-  overflow-y: auto;
-  border-left: 1px solid #30392c;
-  background: #171b16;
-  scrollbar-color: #56634c #171b16;
-}
-.inspector details {
-  border-bottom: 1px solid #30392c;
-}
-.inspector summary {
-  cursor: pointer;
-  padding: 12px 14px;
-  color: #dce3d2;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.section-copy {
-  float: right;
-  margin: -6px 0;
-  padding: 5px 8px;
-  color: #bfcbb4;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.toggle-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 0 12px 12px;
-}
-.toggle-grid button {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-transform: capitalize;
-  white-space: nowrap;
-}
-.audio-status {
-  align-self: center;
-  color: #91a785;
-  font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-}
-.slot-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 0 12px 10px;
-}
-.slot-tabs button {
-  overflow: hidden;
-  padding: 7px 4px;
-}
-.slot-tabs small {
-  display: block;
-  overflow: hidden;
-  color: #92a08a;
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.slot-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 0 12px 12px;
-}
-.slot-controls label {
-  display: grid;
-  grid-template-columns: 1fr 72px;
-  align-items: center;
-  gap: 6px;
-  color: #aeb9a5;
-  font-size: 11px;
-}
-.slot-controls input {
-  min-width: 0;
-  width: 100%;
-  padding: 5px;
-}
-.slot-controls input[type="color"] {
-  height: 30px;
-  padding: 2px;
-}
-.texture-browser {
-  padding: 0 12px 14px;
-}
-.texture-browser h3 {
-  margin: 10px 0 5px;
-  color: #8fa17e;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.texture-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-.texture-grid button {
-  overflow: hidden;
-  padding: 3px;
-  text-align: left;
-}
-.texture-grid img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.7;
-  border-radius: 3px;
-  object-fit: cover;
-}
-.texture-grid span {
-  display: block;
-  overflow: hidden;
-  padding: 4px 2px 2px;
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.preset-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 0 12px 12px;
-}
-.control-list {
-  display: grid;
-  gap: 9px;
-  padding: 0 12px 14px;
-}
-.number-control {
-  display: grid;
-  grid-template-columns: 118px minmax(80px, 1fr) 68px;
-  gap: 7px;
-  align-items: center;
-  color: #aeb9a5;
-  font-size: 11px;
-}
-.number-control input[type="range"] {
-  width: 100%;
-  accent-color: #9eb976;
-}
-.number-control input[type="number"] {
-  width: 100%;
-  padding: 4px;
-}
-.note {
-  margin: 0;
-  padding: 0 12px 8px;
-  color: #909d88;
-  font-size: 11px;
-}
+/* TODO(phase2): inspector sidebar styles removed with the node-canvas pilot;
+   see git history for the control-list/slot-controls/number-control rules. */
 pre {
   max-height: 360px;
   margin: 0 12px 14px;
@@ -438,9 +287,6 @@ pre {
   .terrain-lab {
     grid-template-rows: 58px 68px minmax(0, 1fr);
   }
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
   .lab-header {
     padding: 6px 10px;
   }
@@ -452,8 +298,5 @@ pre {
   }
   .diagnostics {
     width: 168px;
-  }
-  .number-control {
-    grid-template-columns: 102px minmax(60px, 1fr) 60px;
   }
 }

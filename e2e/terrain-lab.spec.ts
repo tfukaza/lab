@@ -51,156 +51,24 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-photo-op', 'false');
 
   await page.getByRole('button', { name: 'close', exact: true }).click();
-  const bladeDensity = page.getByRole('spinbutton', { name: 'Blade density' });
-  await bladeDensity.fill('0.09');
-  await bladeDensity.dispatchEvent('change');
-  await expect(bladeDensity).toHaveValue('0.09');
-  await page.getByRole('button', { name: /Blades/ }).click();
-  await expect(page.locator('.terrain-lab')).toHaveAttribute('data-cover-instances', '0');
-  // Poll on the upper bound: the pre-edit count also exceeds 50, so waiting on
-  // the lower bound alone can pass against a stale diagnostics attribute.
-  await expect
-    .poll(async () => Number(await page.locator('.terrain-lab').getAttribute('data-blade-instances')), {
-      timeout: 20_000,
-    })
-    .toBeLessThan(1000);
-  expect(Number(await page.locator('.terrain-lab').getAttribute('data-blade-instances'))).toBeGreaterThan(50);
-  const bladeInstancesBeforeWindTuning = await page.locator('.terrain-lab').getAttribute('data-blade-instances');
-  await page.getByRole('spinbutton', { name: 'Maximum wind tilt' }).fill('20');
-  await page.getByRole('spinbutton', { name: 'Maximum wind tilt' }).dispatchEvent('change');
-  await expect(page.locator('.terrain-lab')).toHaveAttribute('data-blade-instances', bladeInstancesBeforeWindTuning!);
+  // TODO(phase2): the inspector sidebar was removed with the node-canvas
+  // pilot. Restore the blade-density edit, wind-tilt rebuild check, and the
+  // per-section Copy JSON assertions once those controls return as graph
+  // nodes.
   await page.getByRole('button', { name: /Flowers/ }).click();
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-flower-instances', '280');
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-shader-variant', /flowerCover/);
-  const copyFlowers = page.getByRole('button', { name: 'Copy Flower cover JSON' });
-  await copyFlowers.click();
-  await expect(copyFlowers).toHaveText('Copied');
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
-    flowers: {
-      count: 280,
-      clumpCount: 20,
-      clumpRadius: 4.5,
-      spread: 96,
-      grassHeightRatio: 0.8,
-      grassHeightRatioVariation: 0.25,
-      windInfluence: 1.04,
-      radius: 0.48,
-      centerRadius: 0.17,
-      centerLift: 0.025,
-      scaleVariation: 0.3,
-      tiltDegrees: 10,
-      petalNormalStrength: 0.85,
-      centerNormalStrength: 1.4,
-      roughness: 0.68,
-      blueClumpFraction: 0.06,
-      yellowClumpFraction: 0.25,
-      pocketClumpFraction: 0.55,
-      pocketGrowthThreshold: 0.42,
-      petalColor: '#f4f1dd',
-      bluePetalColor: '#2f6dff',
-      yellowPetalColor: '#ffd84a',
-      centerColor: '#a97651',
-    },
-  });
   await page.getByRole('button', { name: /Leaves/ }).click();
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-shader-variant', /leafCover/);
   const leafInstances = Number(await page.locator('.terrain-lab').getAttribute('data-leaf-instances'));
   expect(leafInstances).toBeGreaterThanOrEqual(144);
   expect(leafInstances).toBeLessThanOrEqual(640);
-  const copyLeaves = page.getByRole('button', { name: 'Copy Broadleaf cover JSON' });
-  await copyLeaves.click();
-  await expect(copyLeaves).toHaveText('Copied');
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
-    leaves: {
-      clumpCount: 16,
-      minPlantsPerClump: 3,
-      maxPlantsPerClump: 8,
-      minLeavesPerPlant: 3,
-      maxLeavesPerPlant: 5,
-      spread: 96,
-      clumpRadius: 5,
-      plantSpacing: 1.75,
-      shortGrassThreshold: 0.42,
-      pocketClumpFraction: 0.65,
-      groundOffset: 0.03,
-      length: 2.4,
-      width: 1.1,
-      rise: 0.72,
-      scaleVariation: 0.22,
-      colorVariation: 0.4,
-      yawJitterDegrees: 15,
-      seamStrength: 0.75,
-      curveStrength: 0.55,
-      roughness: 0.66,
-      rootGroundBlend: 0.65,
-      windInfluence: 0.55,
-      edgeColor: '#6b9654',
-      bodyColor: '#7faa62',
-      centerColor: '#acca7a',
-    },
-  });
   await page.getByRole('button', { name: 'rts', exact: true }).click();
 
   await page.getByLabel('Debug view').selectOption('weight1');
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-reference', 'false');
   await page.getByRole('button', { name: 'Baked production reference' }).click();
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-shader-variant', 'production-reference');
-
-  const copyBladePatches = page.getByRole('button', { name: 'Copy Blade patches JSON' });
-  await copyBladePatches.click();
-  await expect(copyBladePatches).toHaveText('Copied');
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
-    blades: {
-      tiltNoisePatchSize: 12,
-      tiltCellJitter: 0.5,
-      tiltTransitionWidth: 0.32,
-      tiltNoiseStrength: 0.1,
-      tiltVariationDegrees: 7,
-      tiltDirectionJitterDegrees: 90,
-      bendHeightInfluence: 0.7,
-      bendJitterDegrees: 8,
-      tintNoisePatchSize: 25,
-      tintNoiseStrength: 1.35,
-      groundBlend: 0.4,
-      rootGroundBlend: 0.7,
-      growthSyncToGround: 1,
-      growthNoisePatchSize: 21,
-      growthHeightVariation: 1.2,
-      growthMinimumHeightScale: 0.6,
-      growthDensityVariation: 1,
-      growthDensityExponent: 1.75,
-      tintNoiseColor: '#ffde0a',
-      tintNoiseType: 'perlin',
-      growthNoiseType: 'perlin',
-    },
-  });
-
-  const copyBladeInteraction = page.getByRole('button', { name: 'Copy Blade interaction JSON' });
-  await copyBladeInteraction.click();
-  await expect(copyBladeInteraction).toHaveText('Copied');
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
-    blades: {
-      interactionSphereRadius: 6,
-      interactionPushStrength: 0.85,
-      interactionSquashStrength: 0.9,
-      interactionMaxTiltDegrees: 38,
-      interactionGroundClearance: 0.04,
-    },
-  });
-
-  const copyBladeWind = page.getByRole('button', { name: 'Copy Blade wind JSON' });
-  await copyBladeWind.click();
-  await expect(copyBladeWind).toHaveText('Copied');
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({
-    blades: {
-      windNoisePatchSize: 14,
-      windTiltDegrees: 20,
-      windSpeed: 11,
-      windAzimuth: 99,
-      windDirectionBias: 0.75,
-      windBendExponent: 1.9,
-    },
-  });
 
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
@@ -294,7 +162,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     growthDensityVariation: 1,
     growthDensityExponent: 1.75,
     windNoisePatchSize: 14,
-    windTiltDegrees: 20,
+    windTiltDegrees: 18,
     windSpeed: 11,
     windAzimuth: 99,
     windDirectionBias: 0.75,
@@ -357,32 +225,7 @@ test('meadow soundscape activates, mixes, and exports independently', async ({ c
   await page.getByRole('heading', { name: 'Terrain Laboratory' }).click();
   await expect(lab).toHaveAttribute('data-audio-status', 'playing', { timeout: 15_000 });
 
-  const time = page.getByRole('spinbutton', { name: 'Time of day' });
-  await time.fill('23');
-  await time.dispatchEvent('change');
-  await expect(lab).toHaveAttribute('data-audio-time', '23');
-
-  const windTilt = page.getByRole('spinbutton', { name: 'Maximum wind tilt' });
-  await windTilt.fill('0');
-  await windTilt.dispatchEvent('change');
-  await expect(lab).toHaveAttribute('data-wind-audio-active', 'false');
-
-  const copySound = page.getByRole('button', { name: 'Copy Meadow soundscape JSON' });
-  await copySound.click();
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toMatchObject({
-    version: 1,
-    enabled: true,
-    timeOfDayHours: 23,
-    masterVolume: 0.65,
-    ambienceVolume: 0.42,
-    windVolume: 0.7,
-    grassVolume: 0.42,
-    leavesVolume: 0.36,
-    insectsVolume: 0.12,
-    wildlifeVolume: 0.24,
-    rareEventsVolume: 0.22,
-  });
-
-  await page.getByRole('button', { name: 'Meadow sound', exact: true }).click();
-  await expect(lab).toHaveAttribute('data-audio-status', 'muted');
+  // TODO(phase2): the soundscape mixer lived in the removed inspector sidebar.
+  // Restore the time-of-day, wind-coupling, JSON-export, and mute assertions
+  // once the mixer returns as graph nodes.
 });
