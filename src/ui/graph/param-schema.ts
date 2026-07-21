@@ -18,22 +18,6 @@ export interface ParamDescriptor {
   section: string;
 }
 
-// Grass params whose edits are pure uniform pushes (everything else in the
-// blade buildKey re-bakes instances). Transcribed from LabBladeCover.update.
-const GRASS_LIVE_KEYS = new Set([
-  'viewFacing',
-  'rootOcclusion',
-  'roughness',
-  'specularIntensity',
-  'glintSpread',
-  'glintTipBias',
-  'sideLightEvenness',
-  'diffuseDirectionality',
-  'rootGroundBlend',
-  'tintNoiseStrength',
-  'windInfluence',
-]);
-
 const numeric = (
   key: string,
   label: string,
