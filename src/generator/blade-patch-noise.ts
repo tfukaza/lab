@@ -27,6 +27,35 @@ export interface BladeTiltPatchSample {
   strength: number;
 }
 
+/**
+ * Where a bakeable layer field (height, density, tint, growth) gets its
+ * scalar values: the layer's own inline noise settings, an independent noise
+ * source (a noise-texture node), or the procedural ground patch field.
+ */
+export type FieldSource =
+  | { kind: 'inline' }
+  | { kind: 'noise'; type: BladeNoiseType; patchSize: number; seedOffset: number }
+  | { kind: 'ground' };
+
+const NOISE_FIELD_SEED_SALT = 0x5eedf17d;
+
+export function sampleField(
+  source: FieldSource,
+  x: number,
+  z: number,
+  seed: number,
+  inline: (x: number, z: number) => number,
+  groundPatches: (x: number, z: number) => number,
+): number {
+  if (source.kind === 'ground') return groundPatches(x, z);
+  if (source.kind === 'noise') {
+    const safePatchSize = Math.max(0.001, source.patchSize);
+    const sourceSeed = seed ^ NOISE_FIELD_SEED_SALT ^ Math.imul(source.seedOffset | 0, 0x9e3779b1);
+    return scalarNoise2D(source.type, x / safePatchSize, z / safePatchSize, sourceSeed);
+  }
+  return inline(x, z);
+}
+
 const TINT_SEED_SALT = 0x6d2b79f5;
 const GROWTH_SEED_SALT = 0x1b873593;
 const TILT_CELL_X_SEED_SALT = 0x4cf5ad43;

@@ -2,10 +2,10 @@
 import { onMount } from 'svelte';
 import {
   applyGuidedStage,
-  createDefaultTerrainConfig,
+  createDefaultTerrainLayersConfig,
   GUIDED_STAGES,
   type TerrainDebugView,
-  type TerrainLabConfigV26,
+  type TerrainLayersConfigV27,
   type TerrainStageKey,
 } from '../generator/config.js';
 import {
@@ -59,7 +59,7 @@ const emptyDiagnostics: TerrainLabDiagnostics = {
 let canvas: HTMLCanvasElement;
 let renderer: TerrainLabScene | null = null;
 let soundscape: MeadowSoundscape | null = null;
-let config = createDefaultTerrainConfig();
+let config = createDefaultTerrainLayersConfig();
 let soundConfig = createDefaultMeadowSoundConfig();
 let soundStatus: MeadowSoundStatus = 'locked';
 let debugView: TerrainDebugView = 'final';
@@ -132,17 +132,23 @@ onMount(() => {
   };
 });
 
-function soundEnvironment(value: TerrainLabConfigV26): MeadowEnvironmentState {
+function soundEnvironment(value: TerrainLayersConfigV27): MeadowEnvironmentState {
+  const hasEnabled = (kind: 'blades' | 'leaves'): boolean =>
+    value.layers.some((layer) => layer.kind === kind && layer.enabled);
+  let leafWindInfluence = 0;
+  for (const layer of value.layers)
+    if (layer.kind === 'leaves' && layer.enabled)
+      leafWindInfluence = Math.max(leafWindInfluence, layer.params.windInfluence);
   return {
-    windTiltDegrees: value.blades.windTiltDegrees,
-    windSpeed: value.blades.windSpeed,
-    bladeCover: value.stages.bladeCover,
-    leafCover: value.stages.leafCover,
-    leafWindInfluence: value.leaves.windInfluence,
+    windTiltDegrees: value.wind.tiltDegrees,
+    windSpeed: value.wind.speed,
+    bladeCover: value.stages.bladeCover && hasEnabled('blades'),
+    leafCover: value.stages.leafCover && hasEnabled('leaves'),
+    leafWindInfluence,
   };
 }
 
-function apply(next: TerrainLabConfigV26, keepReference = false): void {
+function apply(next: TerrainLayersConfigV27, keepReference = false): void {
   config = next;
   if (!keepReference) referenceMode = false;
   renderer?.apply(config, debugView, referenceMode);
@@ -176,7 +182,7 @@ function resetAll(): void {
   autoFlyby = false;
   debugView = 'final';
   guidedStage = null;
-  apply(createDefaultTerrainConfig());
+  apply(createDefaultTerrainLayersConfig());
   applySound(createDefaultMeadowSoundConfig());
   void soundscape?.activate();
 }

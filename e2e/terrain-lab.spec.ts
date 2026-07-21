@@ -78,63 +78,42 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     cover: { count: number; width: number; groundOffset: number };
     ground: { baseColor: string; highlightColor: string; accentColor: string; accentStrength: number };
     lighting: { ambient: number; skylight: number };
-    blades: {
-      tintNoisePatchSize: number;
-      tiltNoisePatchSize: number;
-      tiltCellJitter: number;
-      tiltTransitionWidth: number;
-      tiltNoiseStrength: number;
-      tiltVariationDegrees: number;
-      tiltDirectionJitterDegrees: number;
-      tintNoiseStrength: number;
-      tintNoiseColor: string;
-      rootColor: string;
-      tipColor: string;
-      rootGroundBlend: number;
-      growthNoisePatchSize: number;
-      growthHeightVariation: number;
-      growthMinimumHeightScale: number;
-      growthDensityVariation: number;
-      growthDensityExponent: number;
-      windNoisePatchSize: number;
-      windTiltDegrees: number;
-      windSpeed: number;
-      windAzimuth: number;
-      windDirectionBias: number;
-      windBendExponent: number;
-      interactionSphereRadius: number;
-      interactionPushStrength: number;
-      interactionSquashStrength: number;
-      interactionMaxTiltDegrees: number;
-      interactionGroundClearance: number;
-      glintTipBias: number;
-      sideLightEvenness: number;
-    };
-    flowers: {
-      count: number;
-      clumpCount: number;
-      radius: number;
-      petalColor: string;
-      bluePetalColor: string;
-      yellowPetalColor: string;
-      centerColor: string;
-      grassHeightRatioVariation: number;
-      windInfluence: number;
-    };
-    leaves: {
-      clumpCount: number;
-      maxPlantsPerClump: number;
-      maxLeavesPerPlant: number;
-      shortGrassThreshold: number;
-      edgeColor: string;
-      bodyColor: string;
-      centerColor: string;
-    };
+    wind: Record<string, number>;
+    interaction: Record<string, number>;
+    layers: {
+      id: string;
+      kind: string;
+      enabled: boolean;
+      params: Record<string, unknown>;
+      bindings: Record<string, unknown>;
+    }[];
   };
-  expect(copied.version).toBe(26);
+  expect(copied.version).toBe(27);
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
-  expect(copied.blades).toMatchObject({
+  expect(copied.wind).toEqual({
+    noisePatchSize: 14,
+    tiltDegrees: 18,
+    speed: 11,
+    azimuth: 99,
+    directionBias: 0.75,
+    bendExponent: 1.9,
+  });
+  expect(copied.interaction).toEqual({
+    sphereRadius: 6,
+    pushStrength: 0.85,
+    squashStrength: 0.9,
+    maxTiltDegrees: 38,
+    groundClearance: 0.04,
+  });
+  expect(copied.layers.map((layer) => [layer.id, layer.kind, layer.enabled])).toEqual([
+    ['grass', 'blades', true],
+    ['leaf', 'leaves', true],
+    ['flower-white', 'flowers', true],
+    ['flower-yellow', 'flowers', true],
+    ['flower-blue', 'flowers', true],
+  ]);
+  expect(copied.layers[0]!.params).toMatchObject({
     width: 0.29,
     topWidth: 0.07,
     rootOcclusion: 0.88,
@@ -144,12 +123,6 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     glintTipBias: 0.85,
     sideLightEvenness: 1,
     tiltDegrees: 35,
-    tiltNoisePatchSize: 12,
-    tiltCellJitter: 0.5,
-    tiltTransitionWidth: 0.32,
-    tiltNoiseStrength: 0.1,
-    tiltVariationDegrees: 7,
-    tiltDirectionJitterDegrees: 90,
     tintNoisePatchSize: 25,
     tintNoiseStrength: 1.35,
     tintNoiseColor: '#ffde0a',
@@ -157,34 +130,15 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     tipColor: '#91b86f',
     rootGroundBlend: 0.7,
     growthNoisePatchSize: 21,
-    growthHeightVariation: 1.2,
-    growthMinimumHeightScale: 0.6,
-    growthDensityVariation: 1,
-    growthDensityExponent: 1.75,
-    windNoisePatchSize: 14,
-    windTiltDegrees: 18,
-    windSpeed: 11,
-    windAzimuth: 99,
-    windDirectionBias: 0.75,
-    windBendExponent: 1.9,
-    interactionSphereRadius: 6,
-    interactionPushStrength: 0.85,
-    interactionSquashStrength: 0.9,
-    interactionMaxTiltDegrees: 38,
-    interactionGroundClearance: 0.04,
+    windInfluence: 1,
   });
-  expect(copied.flowers).toMatchObject({
-    count: 280,
-    clumpCount: 20,
-    radius: 0.48,
-    petalColor: '#f4f1dd',
-    bluePetalColor: '#2f6dff',
-    yellowPetalColor: '#ffd84a',
-    centerColor: '#a97651',
-    grassHeightRatioVariation: 0.25,
-    windInfluence: 1.04,
+  expect(copied.layers[0]!.bindings).toEqual({
+    height: { kind: 'ground' },
+    density: { kind: 'ground' },
+    tint: { kind: 'inline' },
+    groundColor: true,
   });
-  expect(copied.leaves).toMatchObject({
+  expect(copied.layers[1]!.params).toMatchObject({
     clumpCount: 16,
     maxPlantsPerClump: 8,
     maxLeavesPerPlant: 5,
@@ -193,6 +147,15 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     bodyColor: '#7faa62',
     centerColor: '#acca7a',
   });
+  expect(
+    copied.layers
+      .filter((layer) => layer.kind === 'flowers')
+      .map((layer) => [layer.params.count, layer.params.clumpCount, layer.params.petalColor]),
+  ).toEqual([
+    [196, 14, '#f4f1dd'],
+    [70, 5, '#ffd84a'],
+    [14, 1, '#2f6dff'],
+  ]);
   expect(copied.ground).toMatchObject({
     baseColor: '#2f542b',
     highlightColor: '#648d50',

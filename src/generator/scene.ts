@@ -36,13 +36,25 @@ import { BladeLightingPlugin } from './blade-lighting-plugin.js';
 import {
   bladeDensityProbability,
   sampleBladeGrowthNoise,
-  sampleBladePatch,
+  sampleBladeTintNoise,
   sampleBladeTiltPatch,
+  sampleField,
 } from './blade-patch-noise.js';
-import { createGroundColorSampler, generateGroundTextureData } from './ground-color.js';
+import { createGroundColorSampler, generateGroundTextureData, type GroundColorSampler } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
-import { estimateTextureSamples, shaderVariantKey, type TerrainDebugView, type TerrainLabConfigV26 } from './config.js';
+import {
+  estimateTextureSamples,
+  shaderVariantKey,
+  type FlowerLayer,
+  type GrassLayer,
+  type InteractionSettings,
+  type LeafLayer,
+  type TerrainDebugView,
+  type TerrainLabConfigV26,
+  type TerrainLayersConfigV27,
+  type WindSettings,
+} from './config.js';
 import { TerrainLabMaterialPlugin } from './terrain-plugin.js';
 import { FrameCadenceTracker, passesSixtyHertzCadence } from './frame-cadence.js';
 
@@ -173,6 +185,32 @@ function seeded(seed: number): () => number {
   };
 }
 
+// FNV-1a over the layer id gives each foliage layer its own deterministic RNG
+// stream, so two layers of the same kind never place instances identically.
+function hashLayerId(id: string): number {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < id.length; index++) {
+    hash ^= id.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function setAllBladeViewFacing(config: TerrainLayersConfigV27, viewFacing: number): void {
+  for (const layer of config.layers) if (layer.kind === 'blades') layer.params.viewFacing = viewFacing;
+}
+
+// Per-apply bundle of the genuinely global systems every foliage layer shares:
+// the seed, the wind field, the interaction sphere, and the procedural ground
+// (one sampler instance reused across all layers instead of one per cover).
+interface FoliageGlobals {
+  seed: number;
+  wind: WindSettings;
+  interaction: InteractionSettings;
+  ground: TerrainLabConfigV26['ground'];
+  groundSampler: GroundColorSampler;
+}
+
 // Alpha bounds measured from the low-resolution 4x2 ground-cover atlas. Cropping the
 // transparent cell margins makes width/height controls describe visible art
 // and lets the bottom of every card sit on the terrain instead of floating.
@@ -210,7 +248,7 @@ class LabGroundCover {
     this.atlas.hasAlpha = true;
   }
 
-  update(config: TerrainLabConfigV26): void {
+  update(config: Pick<TerrainLayersConfigV27, 'stages' | 'seed' | 'cover'>): void {
     const key = JSON.stringify([config.stages.groundCover, config.seed, config.cover]);
     if (key === this.buildKey) return;
     this.buildKey = key;
@@ -330,36 +368,38 @@ class LabFlowerCover {
     private scene: Scene,
     private shadowGenerator: ShadowGenerator,
     interactionTrail: Texture,
+    private layerId: string,
   ) {
-    this.petalMaterial = this.createMaterial('flower-petal-material');
-    this.centerMaterial = this.createMaterial('flower-center-material');
+    this.petalMaterial = this.createMaterial(`flower-petal-material:${layerId}`);
+    this.centerMaterial = this.createMaterial(`flower-center-material:${layerId}`);
     // Stem mode: flower heads float at the top of an invisible stem, so wind
     // and crush deformation pivot around the ground point beneath each head.
     this.petalPlugin = new BladeLightingPlugin(this.petalMaterial, 1, 0, 0, interactionTrail, true);
     this.centerPlugin = new BladeLightingPlugin(this.centerMaterial, 1, 0, 0, interactionTrail, true);
   }
 
-  update(config: TerrainLabConfigV26): void {
-    // Per-instance vertex colors select white, blue, or yellow clumps without
-    // splitting the petals into additional materials or draw sources.
+  update(layer: FlowerLayer, enabled: boolean, globals: FoliageGlobals): void {
+    const flower = layer.params;
+    // Petal color rides the per-instance vertex-color buffer (one solid color
+    // per layer) so the shader path is shared with the old interleaved cover.
     this.petalMaterial.albedoColor = Color3.White();
-    this.centerMaterial.albedoColor = Color3.FromHexString(config.flowers.centerColor);
-    this.petalMaterial.roughness = config.flowers.roughness;
-    this.centerMaterial.roughness = config.flowers.roughness;
+    this.centerMaterial.albedoColor = Color3.FromHexString(flower.centerColor);
+    this.petalMaterial.roughness = flower.roughness;
+    this.centerMaterial.roughness = flower.roughness;
     const flowerWind = {
-      noisePatchSize: config.blades.windNoisePatchSize,
-      tiltDegrees: config.blades.windTiltDegrees * config.flowers.windInfluence,
-      speed: config.blades.windSpeed,
-      azimuth: config.blades.windAzimuth,
-      directionBias: config.blades.windDirectionBias,
-      bendExponent: config.blades.windBendExponent,
+      noisePatchSize: globals.wind.noisePatchSize,
+      tiltDegrees: globals.wind.tiltDegrees * flower.windInfluence,
+      speed: globals.wind.speed,
+      azimuth: globals.wind.azimuth,
+      directionBias: globals.wind.directionBias,
+      bendExponent: globals.wind.bendExponent,
     };
     const flowerInteraction = {
-      radius: config.blades.interactionSphereRadius,
-      pushStrength: config.blades.interactionPushStrength,
-      squashStrength: config.blades.interactionSquashStrength,
-      maxTiltDegrees: config.blades.interactionMaxTiltDegrees,
-      groundClearance: config.blades.interactionGroundClearance,
+      radius: globals.interaction.sphereRadius,
+      pushStrength: globals.interaction.pushStrength,
+      squashStrength: globals.interaction.squashStrength,
+      maxTiltDegrees: globals.interaction.maxTiltDegrees,
+      groundClearance: globals.interaction.groundClearance,
     };
     for (const plugin of [this.petalPlugin, this.centerPlugin])
       plugin.update(
@@ -379,17 +419,15 @@ class LabFlowerCover {
         0,
         flowerWind,
         flowerInteraction,
-        config.seed,
+        globals.seed,
       );
-    const key = JSON.stringify([config.stages.flowerCover, config.seed, config.flowers]);
+    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.bindings, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
-    if (!config.stages.flowerCover || config.flowers.count <= 0) return;
-
-    const flower = config.flowers;
+    if (!enabled || flower.count <= 0) return;
     const petalMesh = this.createDiscMesh(
-      'flower-petals',
+      `flower-petals:${this.layerId}`,
       flower.radius,
       0,
       flower.petalNormalStrength,
@@ -397,7 +435,7 @@ class LabFlowerCover {
       this.petalMaterial,
     );
     const centerMesh = this.createDiscMesh(
-      'flower-centers',
+      `flower-centers:${this.layerId}`,
       Math.min(flower.radius, flower.centerRadius),
       flower.centerLift,
       flower.centerNormalStrength,
@@ -405,45 +443,25 @@ class LabFlowerCover {
       this.centerMaterial,
     );
 
-    const random = seeded(config.seed ^ 0xf10e3);
-    const pocketRandom = seeded(config.seed ^ 0xf10e31);
-    const scatterRandom = seeded(config.seed ^ 0xf10e32);
-    const placementModeRandom = seeded(config.seed ^ 0xf10e33);
+    const layerSalt = hashLayerId(this.layerId);
+    const random = seeded(globals.seed ^ 0xf10e3 ^ layerSalt);
+    const pocketRandom = seeded(globals.seed ^ 0xf10e31 ^ layerSalt);
+    const scatterRandom = seeded(globals.seed ^ 0xf10e32 ^ layerSalt);
+    const placementModeRandom = seeded(globals.seed ^ 0xf10e33 ^ layerSalt);
     const clumpCount = Math.max(1, Math.min(flower.count, Math.round(flower.clumpCount)));
     const fieldRadius = Math.max(0, flower.spread * 0.5 - flower.clumpRadius);
     const clumpCenters: Vector3[] = [];
-    const primaryPetal = Color3.FromHexString(flower.petalColor).toLinearSpace();
-    const bluePetal = Color3.FromHexString(flower.bluePetalColor).toLinearSpace();
-    const yellowPetal = Color3.FromHexString(flower.yellowPetalColor).toLinearSpace();
-    const blueClumps = Math.min(clumpCount, Math.round(clumpCount * Math.max(0, flower.blueClumpFraction)));
-    const yellowClumps = Math.min(
-      clumpCount - blueClumps,
-      Math.round(clumpCount * Math.max(0, flower.yellowClumpFraction)),
-    );
-    const clumpPetalColors: Color3[] = [
-      ...Array<Color3>(blueClumps).fill(bluePetal),
-      ...Array<Color3>(yellowClumps).fill(yellowPetal),
-      ...Array<Color3>(clumpCount - blueClumps - yellowClumps).fill(primaryPetal),
-    ];
-    const colorRandom = seeded(config.seed ^ 0xc01045);
-    for (let index = clumpPetalColors.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(colorRandom() * (index + 1));
-      [clumpPetalColors[index], clumpPetalColors[swapIndex]] = [
-        clumpPetalColors[swapIndex]!,
-        clumpPetalColors[index]!,
-      ];
-    }
-    const groundSampler = createGroundColorSampler(config.seed, config.ground);
+    const petalLinear = Color3.FromHexString(flower.petalColor).toLinearSpace();
     const sampleGrowth = (x: number, z: number): number =>
-      config.blades.growthSyncToGround >= 0.5
-        ? groundSampler.samplePatches(x, z)
-        : sampleBladeGrowthNoise(
-            x,
-            z,
-            config.seed,
-            config.blades.growthNoisePatchSize,
-            config.blades.growthNoiseType,
-          );
+      sampleField(
+        layer.bindings.growth,
+        x,
+        z,
+        globals.seed,
+        (inlineX, inlineZ) =>
+          sampleBladeGrowthNoise(inlineX, inlineZ, globals.seed, flower.growthNoisePatchSize, flower.growthNoiseType),
+        (groundX, groundZ) => globals.groundSampler.samplePatches(groundX, groundZ),
+      );
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, flower.pocketClumpFraction)));
     const pocketModes = [
       ...Array<boolean>(pocketClumps).fill(true),
@@ -489,14 +507,14 @@ class LabFlowerCover {
       const z = center.z + Math.sin(angle) * distance;
       const growth = sampleGrowth(x, z);
       const localGrassScale = Math.max(
-        config.blades.growthMinimumHeightScale,
-        Math.max(0.12, 1 + config.blades.growthHeightVariation * (growth * 2 - 1)),
+        flower.growthMinimumHeightScale,
+        Math.max(0.12, 1 + flower.growthHeightVariation * (growth * 2 - 1)),
       );
       const heightRatio = Math.max(
         0.05,
         flower.grassHeightRatio + (random() * 2 - 1) * flower.grassHeightRatioVariation,
       );
-      const flowerY = config.blades.height * localGrassScale * heightRatio;
+      const flowerY = flower.grassHeight * localGrassScale * heightRatio;
       const rotation = Quaternion.FromEulerAngles(
         (random() * 2 - 1) * maximumTilt,
         random() * Math.PI * 2,
@@ -509,11 +527,10 @@ class LabFlowerCover {
           new Vector3(x, flowerY, z),
         ),
       );
-      const petalColor = clumpPetalColors[clumpIndex]!;
       const colorOffset = index * 4;
-      petalColors[colorOffset] = petalColor.r;
-      petalColors[colorOffset + 1] = petalColor.g;
-      petalColors[colorOffset + 2] = petalColor.b;
+      petalColors[colorOffset] = petalLinear.r;
+      petalColors[colorOffset + 1] = petalLinear.g;
+      petalColors[colorOffset + 2] = petalLinear.b;
       petalColors[colorOffset + 3] = 1;
     }
 
@@ -609,6 +626,7 @@ class LabBroadleafCover {
     private scene: Scene,
     private shadowGenerator: ShadowGenerator,
     interactionTrail: Texture,
+    private layerId: string,
   ) {
     this.gradientTexture = new RawTexture(
       new Uint8Array(32 * 64 * 4),
@@ -623,7 +641,7 @@ class LabBroadleafCover {
     this.gradientTexture.wrapU = Texture.CLAMP_ADDRESSMODE;
     this.gradientTexture.wrapV = Texture.CLAMP_ADDRESSMODE;
     this.gradientTexture.gammaSpace = true;
-    this.material = new PBRMaterial('broadleaf-cover-material', scene);
+    this.material = new PBRMaterial(`broadleaf-cover-material:${layerId}`, scene);
     this.material.albedoColor = Color3.White();
     this.material.albedoTexture = this.gradientTexture;
     this.material.metallic = 0;
@@ -634,8 +652,8 @@ class LabBroadleafCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.6, 0, 0.45, interactionTrail);
   }
 
-  update(config: TerrainLabConfigV26): void {
-    const leaf = config.leaves;
+  update(layer: LeafLayer, enabled: boolean, globals: FoliageGlobals): void {
+    const leaf = layer.params;
     this.material.roughness = leaf.roughness;
     this.lightingPlugin.update(
       0.6,
@@ -649,43 +667,35 @@ class LabBroadleafCover {
       leaf.width,
       leaf.width,
       0,
-      leaf.rootGroundBlend,
+      layer.bindings.groundColor ? leaf.rootGroundBlend : 0,
       { r: 1, g: 1, b: 1 },
       0,
       {
-        noisePatchSize: config.blades.windNoisePatchSize,
-        tiltDegrees: config.blades.windTiltDegrees * leaf.windInfluence,
-        speed: config.blades.windSpeed,
-        azimuth: config.blades.windAzimuth,
-        directionBias: config.blades.windDirectionBias,
-        bendExponent: config.blades.windBendExponent,
+        noisePatchSize: globals.wind.noisePatchSize,
+        tiltDegrees: globals.wind.tiltDegrees * leaf.windInfluence,
+        speed: globals.wind.speed,
+        azimuth: globals.wind.azimuth,
+        directionBias: globals.wind.directionBias,
+        bendExponent: globals.wind.bendExponent,
       },
       {
-        radius: config.blades.interactionSphereRadius,
-        pushStrength: config.blades.interactionPushStrength,
-        squashStrength: config.blades.interactionSquashStrength,
-        maxTiltDegrees: config.blades.interactionMaxTiltDegrees,
-        groundClearance: config.blades.interactionGroundClearance,
+        radius: globals.interaction.sphereRadius,
+        pushStrength: globals.interaction.pushStrength,
+        squashStrength: globals.interaction.squashStrength,
+        maxTiltDegrees: globals.interaction.maxTiltDegrees,
+        groundClearance: globals.interaction.groundClearance,
       },
-      config.seed,
+      globals.seed,
     );
 
-    const key = JSON.stringify([
-      config.stages.leafCover,
-      config.seed,
-      leaf,
-      config.ground,
-      config.blades.growthSyncToGround,
-      config.blades.growthNoisePatchSize,
-      config.blades.growthNoiseType,
-    ]);
+    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.bindings, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
     this.gradientTexture.update(
       generateBroadleafGradientData(32, 64, leaf.edgeColor, leaf.bodyColor, leaf.centerColor),
     );
-    if (!config.stages.leafCover || leaf.clumpCount <= 0) return;
+    if (!enabled || leaf.clumpCount <= 0) return;
 
     this.mesh = this.createMesh(leaf);
     this.mesh.material = this.material;
@@ -693,11 +703,12 @@ class LabBroadleafCover {
     this.mesh.doNotSyncBoundingInfo = true;
     this.mesh.alwaysSelectAsActiveMesh = true;
 
-    const random = seeded(config.seed ^ 0x1eaf25);
-    const colorRandom = seeded(config.seed ^ 0xc01eaf);
-    const pocketRandom = seeded(config.seed ^ 0x1eaf251);
-    const scatterRandom = seeded(config.seed ^ 0x1eaf252);
-    const placementModeRandom = seeded(config.seed ^ 0x1eaf253);
+    const layerSalt = hashLayerId(this.layerId);
+    const random = seeded(globals.seed ^ 0x1eaf25 ^ layerSalt);
+    const colorRandom = seeded(globals.seed ^ 0xc01eaf ^ layerSalt);
+    const pocketRandom = seeded(globals.seed ^ 0x1eaf251 ^ layerSalt);
+    const scatterRandom = seeded(globals.seed ^ 0x1eaf252 ^ layerSalt);
+    const placementModeRandom = seeded(globals.seed ^ 0x1eaf253 ^ layerSalt);
     const clumpCount = Math.max(0, Math.round(leaf.clumpCount));
     const minPlants = Math.max(1, Math.min(8, Math.round(leaf.minPlantsPerClump)));
     const maxPlants = Math.max(minPlants, Math.min(8, Math.round(leaf.maxPlantsPerClump)));
@@ -709,17 +720,16 @@ class LabBroadleafCover {
     const rootGroundColors = new Float32Array(maximumLeaves * 3);
     const tintNoiseValues = new Float32Array(maximumLeaves);
     const bendAngles = new Float32Array(maximumLeaves);
-    const groundSampler = createGroundColorSampler(config.seed, config.ground);
     const sampleGrowth = (x: number, z: number): number =>
-      config.blades.growthSyncToGround >= 0.5
-        ? groundSampler.samplePatches(x, z)
-        : sampleBladeGrowthNoise(
-            x,
-            z,
-            config.seed,
-            config.blades.growthNoisePatchSize,
-            config.blades.growthNoiseType,
-          );
+      sampleField(
+        layer.bindings.growth,
+        x,
+        z,
+        globals.seed,
+        (inlineX, inlineZ) =>
+          sampleBladeGrowthNoise(inlineX, inlineZ, globals.seed, leaf.growthNoisePatchSize, leaf.growthNoiseType),
+        (groundX, groundZ) => globals.groundSampler.samplePatches(groundX, groundZ),
+      );
     const fieldRadius = Math.max(0, leaf.spread * 0.5 - leaf.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, leaf.pocketClumpFraction)));
@@ -817,7 +827,7 @@ class LabBroadleafCover {
           position.copyFrom(plant);
           Matrix.ComposeToRef(scaleVector, rotation, position, matrix);
           matrix.copyToArray(matrices, writtenLeaves * 16);
-          const ground = groundSampler.sample(plant.x, plant.z);
+          const ground = globals.groundSampler.sample(plant.x, plant.z);
           const rootOffset = writtenLeaves * 3;
           rootGroundColors[rootOffset] = ground.r;
           rootGroundColors[rootOffset + 1] = ground.g;
@@ -856,7 +866,7 @@ class LabBroadleafCover {
 
   private createMesh(settings: TerrainLabConfigV26['leaves']): Mesh {
     const leaf = buildBroadleafVertexData(settings);
-    const mesh = new Mesh('broadleaf-cover', this.scene);
+    const mesh = new Mesh(`broadleaf-cover:${this.layerId}`, this.scene);
     const data = new VertexData();
     data.positions = leaf.positions;
     data.normals = leaf.normals;
@@ -900,8 +910,9 @@ class LabBladeCover {
   constructor(
     private scene: Scene,
     interactionTrail: Texture,
+    private layerId: string,
   ) {
-    this.material = new PBRMaterial('blade-cover-material', scene);
+    this.material = new PBRMaterial(`blade-cover-material:${layerId}`, scene);
     // Vertex colors carry the adjustable root-to-tip gradient; white albedo
     // keeps the material from tinting that authored gradient a second time.
     this.material.albedoColor = Color3.White();
@@ -917,48 +928,50 @@ class LabBladeCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.08, 0.6, 0.25, interactionTrail);
   }
 
-  update(config: TerrainLabConfigV26): void {
-    this.material.roughness = config.blades.roughness;
-    this.material.specularIntensity = config.blades.specularIntensity;
+  update(layer: GrassLayer, enabled: boolean, globals: FoliageGlobals): void {
+    const blade = layer.params;
+    this.material.roughness = blade.roughness;
+    this.material.specularIntensity = blade.specularIntensity;
     this.material.environmentIntensity = 0;
     this.lightingPlugin.update(
-      config.blades.diffuseDirectionality,
-      config.blades.viewFacing,
-      config.blades.glintSpread,
-      Color3.FromHexString(config.blades.glintColor).toLinearSpace(),
-      config.blades.glintTipBias,
-      config.blades.sideLightEvenness,
-      config.blades.rootOcclusion,
-      config.blades.height,
-      config.blades.width,
-      config.blades.topWidth,
-      config.blades.tipDropRatio,
-      config.blades.rootGroundBlend,
-      Color3.FromHexString(config.blades.tintNoiseColor).toLinearSpace(),
-      config.blades.tintNoiseStrength,
+      blade.diffuseDirectionality,
+      blade.viewFacing,
+      blade.glintSpread,
+      Color3.FromHexString(blade.glintColor).toLinearSpace(),
+      blade.glintTipBias,
+      blade.sideLightEvenness,
+      blade.rootOcclusion,
+      blade.height,
+      blade.width,
+      blade.topWidth,
+      blade.tipDropRatio,
+      layer.bindings.groundColor ? blade.rootGroundBlend : 0,
+      Color3.FromHexString(blade.tintNoiseColor).toLinearSpace(),
+      blade.tintNoiseStrength,
       {
-        noisePatchSize: config.blades.windNoisePatchSize,
-        tiltDegrees: config.blades.windTiltDegrees,
-        speed: config.blades.windSpeed,
-        azimuth: config.blades.windAzimuth,
-        directionBias: config.blades.windDirectionBias,
-        bendExponent: config.blades.windBendExponent,
+        noisePatchSize: globals.wind.noisePatchSize,
+        tiltDegrees: globals.wind.tiltDegrees * blade.windInfluence,
+        speed: globals.wind.speed,
+        azimuth: globals.wind.azimuth,
+        directionBias: globals.wind.directionBias,
+        bendExponent: globals.wind.bendExponent,
       },
       {
-        radius: config.blades.interactionSphereRadius,
-        pushStrength: config.blades.interactionPushStrength,
-        squashStrength: config.blades.interactionSquashStrength,
-        maxTiltDegrees: config.blades.interactionMaxTiltDegrees,
-        groundClearance: config.blades.interactionGroundClearance,
+        radius: globals.interaction.sphereRadius,
+        pushStrength: globals.interaction.pushStrength,
+        squashStrength: globals.interaction.squashStrength,
+        maxTiltDegrees: globals.interaction.maxTiltDegrees,
+        groundClearance: globals.interaction.groundClearance,
       },
-      config.seed,
+      globals.seed,
     );
     // Shader-only blade settings update uniforms above without paying to
     // regenerate the static geometry, placement matrices, or patch colors.
-    const blade = config.blades;
+    // The key lists only rebuild-class params so tint color/strength, glint,
+    // roughness, view facing, and the wind/interaction globals stay live.
     const key = JSON.stringify([
-      config.stages.bladeCover,
-      config.seed,
+      enabled,
+      globals.seed,
       blade.density,
       blade.spread,
       blade.groundOffset,
@@ -990,23 +1003,23 @@ class LabBladeCover {
       blade.growthDensityVariation,
       blade.growthDensityExponent,
       blade.groundBlend,
-      blade.growthSyncToGround,
-      config.ground,
+      layer.bindings,
+      globals.ground,
     ]);
     if (key === this.buildKey) return;
     const buildStartedAt = performance.now();
     this.buildKey = key;
     this.clear();
-    if (!config.stages.bladeCover || config.blades.density <= 0) {
+    if (!enabled || blade.density <= 0) {
       this.lastBuildMs = performance.now() - buildStartedAt;
       return;
     }
 
-    const { spread, groundOffset, width, topWidth, height, scaleVariation, tiltDegrees } = config.blades;
+    const { spread, groundOffset, width, topWidth, height, scaleVariation, tiltDegrees } = blade;
     // Density (blades per square world unit) sets the candidate count; patch
     // noise thinning below may reject candidates, so the accepted count can
     // land under density * area.
-    const requestedCount = Math.round(config.blades.density * spread * spread);
+    const requestedCount = Math.round(blade.density * spread * spread);
     const count = Math.min(requestedCount, MAX_BLADE_CANDIDATES);
     if (count < requestedCount) {
       console.warn(`[terrain-lab] blade candidates capped at ${MAX_BLADE_CANDIDATES} (requested ${requestedCount})`);
@@ -1015,19 +1028,20 @@ class LabBladeCover {
       width,
       topWidth,
       height,
-      config.blades.rootColor,
-      config.blades.tipColor,
-      config.blades.normalCurveDegrees,
-      config.blades.normalFlatten,
-      config.blades.tipDropRatio,
+      blade.rootColor,
+      blade.tipColor,
+      blade.normalCurveDegrees,
+      blade.normalFlatten,
+      blade.tipDropRatio,
     );
     this.mesh.material = this.material;
     this.mesh.receiveShadows = true;
     this.mesh.doNotSyncBoundingInfo = true;
     this.mesh.alwaysSelectAsActiveMesh = true;
 
-    const random = seeded(config.seed ^ 0xb1ade);
-    const bendRandom = seeded(config.seed ^ 0xb3ed);
+    const layerSalt = hashLayerId(this.layerId);
+    const random = seeded(globals.seed ^ 0xb1ade ^ layerSalt);
+    const bendRandom = seeded(globals.seed ^ 0xb3ed ^ layerSalt);
     const side = Math.ceil(Math.sqrt(count));
     const cell = spread / side;
     const matrices = new Float32Array(count * 16);
@@ -1040,23 +1054,32 @@ class LabBladeCover {
     const position = new Vector3();
     const rotation = Quaternion.Identity();
     const baseTilt = (tiltDegrees * Math.PI) / 180;
-    const tiltVariation = (config.blades.tiltVariationDegrees * Math.PI) / 180;
-    const directionJitter = (config.blades.tiltDirectionJitterDegrees * Math.PI) / 180;
-    const baseBend = (config.blades.bendDegrees * Math.PI) / 180;
-    const bendJitter = (config.blades.bendJitterDegrees * Math.PI) / 180;
+    const tiltVariation = (blade.tiltVariationDegrees * Math.PI) / 180;
+    const directionJitter = (blade.tiltDirectionJitterDegrees * Math.PI) / 180;
+    const baseBend = (blade.bendDegrees * Math.PI) / 180;
+    const bendJitter = (blade.bendJitterDegrees * Math.PI) / 180;
     // Instance color carries only the optional whole-blade ground multiplier.
     // Tint is composed afterward in the shader so it can reach the selected
     // swatch at the tip instead of being muted by this ground match.
-    const groundBlend = Math.max(0, Math.min(1, config.blades.groundBlend));
-    const groundSampler = createGroundColorSampler(config.seed, config.ground);
-    const rootLinear = Color3.FromHexString(config.blades.rootColor).toLinearSpace();
-    const tipLinear = Color3.FromHexString(config.blades.tipColor).toLinearSpace();
-    const rootVisible = 1 - Math.max(0, Math.min(1, config.blades.rootOcclusion));
+    const groundBlend = layer.bindings.groundColor ? Math.max(0, Math.min(1, blade.groundBlend)) : 0;
+    const rootLinear = Color3.FromHexString(blade.rootColor).toLinearSpace();
+    const tipLinear = Color3.FromHexString(blade.tipColor).toLinearSpace();
+    const rootVisible = 1 - Math.max(0, Math.min(1, blade.rootOcclusion));
     const midColor = {
       r: Math.max(0.001, (rootLinear.r * rootVisible + tipLinear.r) / 2),
       g: Math.max(0.001, (rootLinear.g * rootVisible + tipLinear.g) / 2),
       b: Math.max(0.001, (rootLinear.b * rootVisible + tipLinear.b) / 2),
     };
+    // Height, density, and tint are independently bindable fields; each falls
+    // back to this layer's inline noise settings when unconnected. Height and
+    // density often share one source, so the duplicate sample is skipped.
+    const inlineGrowth = (sampleX: number, sampleZ: number): number =>
+      sampleBladeGrowthNoise(sampleX, sampleZ, globals.seed, blade.growthNoisePatchSize, blade.growthNoiseType);
+    const inlineTint = (sampleX: number, sampleZ: number): number =>
+      sampleBladeTintNoise(sampleX, sampleZ, globals.seed, blade.tintNoisePatchSize, blade.tintNoiseType);
+    const groundPatches = (sampleX: number, sampleZ: number): number =>
+      globals.groundSampler.samplePatches(sampleX, sampleZ);
+    const densityMatchesHeight = JSON.stringify(layer.bindings.density) === JSON.stringify(layer.bindings.height);
     let accepted = 0;
     for (let index = 0; index < count; index++) {
       const column = index % side,
@@ -1070,40 +1093,24 @@ class LabBladeCover {
       const bladeBendJitter = (bendRandom() * 2 - 1) * bendJitter;
       const x = -spread / 2 + (column + 0.5) * cell + jitterX;
       const z = -spread / 2 + (row + 0.5) * cell + jitterZ;
-      const patch = sampleBladePatch(
-        x,
-        z,
-        config.seed,
-        config.blades.tintNoisePatchSize,
-        config.blades.growthNoisePatchSize,
-        config.blades.growthHeightVariation,
-        config.blades.growthDensityVariation,
-        config.blades.growthDensityExponent,
-        config.blades.tintNoiseType,
-        config.blades.growthNoiseType,
+      const heightGrowth = sampleField(layer.bindings.height, x, z, globals.seed, inlineGrowth, groundPatches);
+      const densityGrowth = densityMatchesHeight
+        ? heightGrowth
+        : sampleField(layer.bindings.density, x, z, globals.seed, inlineGrowth, groundPatches);
+      const heightFactor = Math.max(0.12, 1 + blade.growthHeightVariation * (heightGrowth * 2 - 1));
+      const densityProbability = bladeDensityProbability(
+        densityGrowth,
+        blade.growthDensityVariation,
+        blade.growthDensityExponent,
       );
       const tiltPatch = sampleBladeTiltPatch(
         x,
         z,
-        config.seed,
-        config.blades.tiltNoisePatchSize,
-        config.blades.tiltCellJitter,
-        config.blades.tiltTransitionWidth,
+        globals.seed,
+        blade.tiltNoisePatchSize,
+        blade.tiltCellJitter,
+        blade.tiltTransitionWidth,
       );
-      // Syncing growth to the ground swaps the independent growth field for
-      // the exact patch noise that colors the ground, so height and density
-      // follow the same patches the eye sees in the terrain.
-      let heightFactor = patch.heightFactor;
-      let densityProbability = patch.densityProbability;
-      if (config.blades.growthSyncToGround >= 0.5) {
-        const growth = groundSampler.samplePatches(x, z);
-        heightFactor = Math.max(0.12, 1 + config.blades.growthHeightVariation * (growth * 2 - 1));
-        densityProbability = bladeDensityProbability(
-          growth,
-          config.blades.growthDensityVariation,
-          config.blades.growthDensityExponent,
-        );
-      }
       if (densityRoll > densityProbability) continue;
       // Discrete RG from the cellular clump field orients the flat blade and
       // its +Z wilt direction together. B varies the shared clump lean around
@@ -1111,19 +1118,19 @@ class LabBladeCover {
       // cell interiors without turning their irregular boundaries back into
       // one continuously flowing vector field.
       const yaw = Math.atan2(tiltPatch.directionX, tiltPatch.directionZ) + bladeDirectionJitter;
-      const clumpTiltFactor = 1 + (tiltPatch.strength * 2 - 1) * config.blades.tiltNoiseStrength;
+      const clumpTiltFactor = 1 + (tiltPatch.strength * 2 - 1) * blade.tiltNoiseStrength;
       const lean = Math.max(0, Math.min(Math.PI * 0.49, baseTilt * clumpTiltFactor + bladeTiltJitter));
       Quaternion.RotationYawPitchRollToRef(yaw, lean, 0, rotation);
-      const retainedHeightScale = Math.max(config.blades.growthMinimumHeightScale, scale * heightFactor);
+      const retainedHeightScale = Math.max(blade.growthMinimumHeightScale, scale * heightFactor);
       scaleVector.set(scale, retainedHeightScale, scale);
       position.set(x, groundOffset, z);
       Matrix.ComposeToRef(scaleVector, rotation, position, matrix);
       matrix.copyToArray(matrices, accepted * 16);
       const relativeHeight = Math.max(0, Math.min(2, retainedHeightScale));
-      const heightBendMultiplier = 1 + (relativeHeight - 1) * config.blades.bendHeightInfluence;
+      const heightBendMultiplier = 1 + (relativeHeight - 1) * blade.bendHeightInfluence;
       bendAngles[accepted] = Math.max(0, Math.min(Math.PI / 3, baseBend * heightBendMultiplier + bladeBendJitter));
       const colorOffset = accepted * 4;
-      const ground = groundSampler.sample(x, z);
+      const ground = globals.groundSampler.sample(x, z);
       let multiplierR = 1;
       let multiplierG = 1;
       let multiplierB = 1;
@@ -1139,7 +1146,7 @@ class LabBladeCover {
       instanceColors[colorOffset + 1] = multiplierG;
       instanceColors[colorOffset + 2] = multiplierB;
       instanceColors[colorOffset + 3] = 1;
-      tintNoiseValues[accepted] = patch.tint;
+      tintNoiseValues[accepted] = sampleField(layer.bindings.tint, x, z, globals.seed, inlineTint, groundPatches);
       const rootOffset = accepted * 3;
       rootGroundColors[rootOffset] = ground.r;
       rootGroundColors[rootOffset + 1] = ground.g;
@@ -1183,7 +1190,7 @@ class LabBladeCover {
       normalFlatten,
       tipDropRatio,
     });
-    const mesh = new Mesh('blade-cover-origami', this.scene);
+    const mesh = new Mesh(`blade-cover-origami:${this.layerId}`, this.scene);
     const data = new VertexData();
     data.positions = blade.positions;
     data.normals = blade.normals;
@@ -1237,15 +1244,13 @@ export class TerrainLabScene {
   private sceneInstrumentation: SceneInstrumentation;
   private engineInstrumentation: EngineInstrumentation;
   private groundCover: LabGroundCover;
-  private bladeCover: LabBladeCover;
-  private flowerCover: LabFlowerCover;
-  private broadleafCover: LabBroadleafCover;
+  private foliage = new Map<string, LabBladeCover | LabFlowerCover | LabBroadleafCover>();
   private textures = new Map<string, Texture>();
   private productionAlbedo: Texture;
   private productionNormal: Texture;
   private productionOrm: Texture;
   private sharedDetail: Texture;
-  private config: TerrainLabConfigV26;
+  private config: TerrainLayersConfigV27;
   private debugView: TerrainDebugView = 'final';
   private referenceMode = false;
   private photoOpMode = false;
@@ -1281,7 +1286,7 @@ export class TerrainLabScene {
 
   constructor(
     private canvas: HTMLCanvasElement,
-    initialConfig: TerrainLabConfigV26,
+    initialConfig: TerrainLayersConfigV27,
     private onError: (message: string) => void,
   ) {
     this.config = structuredClone(initialConfig);
@@ -1418,8 +1423,8 @@ export class TerrainLabScene {
       { diameter: 2, segments: 24 },
       this.scene,
     );
-    this.interactionSphere.position.set(46, initialConfig.blades.interactionSphereRadius, -46);
-    this.interactionSphere.scaling.setAll(initialConfig.blades.interactionSphereRadius);
+    this.interactionSphere.position.set(46, initialConfig.interaction.sphereRadius, -46);
+    this.interactionSphere.scaling.setAll(initialConfig.interaction.sphereRadius);
     this.interactionSphere.material = probeMaterial;
     this.interactionSphere.isPickable = true;
     this.interactionSphere.receiveShadows = true;
@@ -1440,15 +1445,6 @@ export class TerrainLabScene {
     this.interactionTrailTexture.wrapV = Texture.CLAMP_ADDRESSMODE;
 
     this.groundCover = new LabGroundCover(this.scene);
-    this.bladeCover = new LabBladeCover(this.scene, this.interactionTrailTexture);
-    this.flowerCover = new LabFlowerCover(this.scene, this.shadowGenerator, this.interactionTrailTexture);
-    this.broadleafCover = new LabBroadleafCover(this.scene, this.shadowGenerator, this.interactionTrailTexture);
-    this.bladeCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
-    this.flowerCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
-    this.broadleafCover.setInteractionCenter(
-      this.interactionSphere.position.x,
-      this.interactionSphere.position.z,
-    );
     const sphereDrag = new PointerDragBehavior({ dragPlaneNormal: Vector3.Up() });
     sphereDrag.dragButtons = [0];
     sphereDrag.useObjectOrientationForDragging = false;
@@ -1479,9 +1475,7 @@ export class TerrainLabScene {
       this.previousFrameAt = now;
       const deltaSeconds = this.engine.getDeltaTime() / 1000;
       this.advanceAutoFlyby(deltaSeconds);
-      this.bladeCover.advanceWind(deltaSeconds);
-      this.flowerCover.advanceWind(deltaSeconds);
-      this.broadleafCover.advanceWind(deltaSeconds);
+      for (const cover of this.foliage.values()) cover.advanceWind(deltaSeconds);
       this.advanceInteractionSphere(deltaSeconds);
       this.scene.render();
     });
@@ -1508,7 +1502,7 @@ export class TerrainLabScene {
   }
 
   private moveInteractionSphere(deltaX: number, deltaZ: number): void {
-    const radius = this.config.blades.interactionSphereRadius;
+    const radius = this.config.interaction.sphereRadius;
     const previousX = this.lastInteractionSphereX;
     const previousZ = this.lastInteractionSphereZ;
     const edge = 128 - radius;
@@ -1531,9 +1525,8 @@ export class TerrainLabScene {
     }
     this.lastInteractionSphereX = this.interactionSphere.position.x;
     this.lastInteractionSphereZ = this.interactionSphere.position.z;
-    this.bladeCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
-    this.flowerCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
-    this.broadleafCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
+    for (const cover of this.foliage.values())
+      cover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
   }
 
   private clearInteractionTrailData(): void {
@@ -1672,7 +1665,7 @@ export class TerrainLabScene {
     for (const mesh of renderMeshes) mesh.computeWorldMatrix(true);
   }
 
-  apply(config: TerrainLabConfigV26, debugView: TerrainDebugView, referenceMode: boolean): void {
+  apply(config: TerrainLayersConfigV27, debugView: TerrainDebugView, referenceMode: boolean): void {
     this.config = structuredClone(config);
     this.debugView = debugView;
     this.referenceMode = referenceMode;
@@ -1686,24 +1679,36 @@ export class TerrainLabScene {
     }
     const bladeDebugField = bladeDebugFieldForView(debugView);
     if (bladeDebugField) {
+      // The debug overlay visualizes the first enabled grass layer's fields.
+      const debugLayer = config.layers.find(
+        (candidate): candidate is GrassLayer => candidate.kind === 'blades' && candidate.enabled,
+      );
       const bladeDebugKey = JSON.stringify([
         bladeDebugField,
         config.seed,
-        config.blades.spread,
-        config.blades.tintNoiseType,
-        config.blades.tintNoisePatchSize,
-        config.blades.growthNoiseType,
-        config.blades.growthNoisePatchSize,
-        config.blades.growthSyncToGround,
-        config.blades.tiltNoisePatchSize,
-        config.blades.tiltCellJitter,
-        config.blades.tiltTransitionWidth,
+        debugLayer?.id,
+        debugLayer?.params.spread,
+        debugLayer?.params.tintNoiseType,
+        debugLayer?.params.tintNoisePatchSize,
+        debugLayer?.params.growthNoiseType,
+        debugLayer?.params.growthNoisePatchSize,
+        debugLayer?.params.tiltNoisePatchSize,
+        debugLayer?.params.tiltCellJitter,
+        debugLayer?.params.tiltTransitionWidth,
+        debugLayer?.bindings,
         config.ground,
       ]);
       if (bladeDebugKey !== this.bladeDebugKey) {
         this.bladeDebugKey = bladeDebugKey;
         this.bladeDebugTexture.update(
-          generateBladeDebugTextureData(bladeDebugField, BLADE_DEBUG_TEXTURE_RESOLUTION, GROUND_WORLD_SIZE, config),
+          generateBladeDebugTextureData(
+            bladeDebugField,
+            BLADE_DEBUG_TEXTURE_RESOLUTION,
+            GROUND_WORLD_SIZE,
+            debugLayer ?? null,
+            config.seed,
+            config.ground,
+          ),
         );
       }
     }
@@ -1725,22 +1730,75 @@ export class TerrainLabScene {
     this.material.detailMap.bumpLevel = config.detail.bump;
     this.material.detailMap.roughnessBlendLevel = config.detail.roughness;
     this.applyLighting(config);
-    const sphereRadius = config.blades.interactionSphereRadius;
+    const sphereRadius = config.interaction.sphereRadius;
     this.interactionSphere.scaling.setAll(sphereRadius);
     this.interactionSphere.position.y = sphereRadius;
-    this.bladeCover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
-    this.broadleafCover.setInteractionCenter(
-      this.interactionSphere.position.x,
-      this.interactionSphere.position.z,
-    );
     this.groundCover.update(referenceMode ? { ...config, stages: { ...config.stages, groundCover: false } } : config);
-    this.bladeCover.update(referenceMode ? { ...config, stages: { ...config.stages, bladeCover: false } } : config);
-    this.flowerCover.update(referenceMode ? { ...config, stages: { ...config.stages, flowerCover: false } } : config);
-    this.broadleafCover.update(referenceMode ? { ...config, stages: { ...config.stages, leafCover: false } } : config);
+
+    // Reconcile the foliage-layer covers against the config's layer list:
+    // covers are keyed by layer id so an unchanged layer keeps its instance
+    // (and its buildKey cache), a removed layer disposes its cover, and a new
+    // layer creates one.
+    const globals: FoliageGlobals = {
+      seed: config.seed,
+      wind: config.wind,
+      interaction: config.interaction,
+      ground: config.ground,
+      groundSampler: createGroundColorSampler(config.seed, config.ground),
+    };
+    const liveLayerIds = new Set<string>();
+    for (const layer of config.layers) {
+      liveLayerIds.add(layer.id);
+      let cover = this.foliage.get(layer.id);
+      const kindMatches =
+        (layer.kind === 'blades' && cover instanceof LabBladeCover) ||
+        (layer.kind === 'flowers' && cover instanceof LabFlowerCover) ||
+        (layer.kind === 'leaves' && cover instanceof LabBroadleafCover);
+      if (cover && !kindMatches) {
+        cover.dispose();
+        cover = undefined;
+        this.foliage.delete(layer.id);
+      }
+      if (layer.kind === 'blades') {
+        const bladeCover =
+          cover instanceof LabBladeCover ? cover : new LabBladeCover(this.scene, this.interactionTrailTexture, layer.id);
+        this.registerFoliageCover(layer.id, bladeCover, cover === undefined);
+        bladeCover.update(layer, layer.enabled && config.stages.bladeCover && !referenceMode, globals);
+      } else if (layer.kind === 'flowers') {
+        const flowerCover =
+          cover instanceof LabFlowerCover
+            ? cover
+            : new LabFlowerCover(this.scene, this.shadowGenerator, this.interactionTrailTexture, layer.id);
+        this.registerFoliageCover(layer.id, flowerCover, cover === undefined);
+        flowerCover.update(layer, layer.enabled && config.stages.flowerCover && !referenceMode, globals);
+      } else {
+        const leafCover =
+          cover instanceof LabBroadleafCover
+            ? cover
+            : new LabBroadleafCover(this.scene, this.shadowGenerator, this.interactionTrailTexture, layer.id);
+        this.registerFoliageCover(layer.id, leafCover, cover === undefined);
+        leafCover.update(layer, layer.enabled && config.stages.leafCover && !referenceMode, globals);
+      }
+    }
+    for (const [id, cover] of this.foliage) {
+      if (liveLayerIds.has(id)) continue;
+      cover.dispose();
+      this.foliage.delete(id);
+    }
     if (this.photoOpMode) this.applyPhotoOpFraming();
   }
 
-  private applyLighting(config: TerrainLabConfigV26): void {
+  private registerFoliageCover(
+    id: string,
+    cover: LabBladeCover | LabFlowerCover | LabBroadleafCover,
+    isNew: boolean,
+  ): void {
+    if (!isNew) return;
+    this.foliage.set(id, cover);
+    cover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
+  }
+
+  private applyLighting(config: Pick<TerrainLayersConfigV27, 'lighting' | 'ground'>): void {
     this.ambient.intensity = config.lighting.ambient;
     // Light colors arrive as sRGB hex from the color wells; convert to linear
     // so a picked tint scales the lit result the way the swatch suggests.
@@ -1872,10 +1930,6 @@ export class TerrainLabScene {
 
   private activeCoverBounds(): PhotoOpBounds {
     const bounds: PhotoOpBounds[] = [];
-    if (this.config.stages.bladeCover && this.config.blades.density > 0) {
-      const half = this.config.blades.spread / 2;
-      bounds.push({ minimumX: -half, maximumX: half, minimumZ: -half, maximumZ: half });
-    }
     if (this.config.stages.groundCover && this.config.cover.count > 0) {
       const half = this.config.cover.spread / 2;
       bounds.push({
@@ -1885,12 +1939,13 @@ export class TerrainLabScene {
         maximumZ: this.config.cover.offsetZ + half,
       });
     }
-    if (this.config.stages.flowerCover && this.config.flowers.count > 0) {
-      const half = this.config.flowers.spread / 2;
-      bounds.push({ minimumX: -half, maximumX: half, minimumZ: -half, maximumZ: half });
-    }
-    if (this.config.stages.leafCover && this.config.leaves.clumpCount > 0) {
-      const half = this.config.leaves.spread / 2;
+    const stageForKind = { blades: 'bladeCover', flowers: 'flowerCover', leaves: 'leafCover' } as const;
+    for (const layer of this.config.layers) {
+      if (!layer.enabled || !this.config.stages[stageForKind[layer.kind]]) continue;
+      if (layer.kind === 'blades' && layer.params.density <= 0) continue;
+      if (layer.kind === 'flowers' && layer.params.count <= 0) continue;
+      if (layer.kind === 'leaves' && layer.params.clumpCount <= 0) continue;
+      const half = layer.params.spread / 2;
       bounds.push({ minimumX: -half, maximumX: half, minimumZ: -half, maximumZ: half });
     }
     if (bounds.length === 0) return { minimumX: -128, maximumX: 128, minimumZ: -128, maximumZ: 128 };
@@ -1923,7 +1978,7 @@ export class TerrainLabScene {
     );
     this.terrain.updateVerticesData(VertexBuffer.UVKind, croppedUvs);
 
-    const sphereRadius = this.config.blades.interactionSphereRadius;
+    const sphereRadius = this.config.interaction.sphereRadius;
     const compositionMinimumX = Math.min(bounds.minimumX, this.interactionSphere.position.x - sphereRadius, -6);
     const compositionMaximumX = Math.max(bounds.maximumX, this.interactionSphere.position.x + sphereRadius, 6);
     const compositionMinimumZ = Math.min(bounds.minimumZ, this.interactionSphere.position.z - sphereRadius, -6);
@@ -1948,8 +2003,29 @@ export class TerrainLabScene {
     this.terrain.updateVerticesData(VertexBuffer.UVKind, this.terrainBaseUvs);
   }
 
+  // Diagnostics report per-kind sums across all foliage layers, so the
+  // data-* attributes keep their meaning as layers multiply.
+  private foliageCounts(): { blades: number; flowers: number; leaves: number; bladeBuildMs: number } {
+    let blades = 0;
+    let flowers = 0;
+    let leaves = 0;
+    let bladeBuildMs = 0;
+    for (const cover of this.foliage.values()) {
+      if (cover instanceof LabBladeCover) {
+        blades += cover.instanceCount;
+        bladeBuildMs += cover.lastBuildMs;
+      } else if (cover instanceof LabFlowerCover) {
+        flowers += cover.instanceCount;
+      } else {
+        leaves += cover.instanceCount;
+      }
+    }
+    return { blades, flowers, leaves, bladeBuildMs };
+  }
+
   getDiagnostics(): TerrainLabDiagnostics {
     const cadence = this.frameCadence.snapshot();
+    const foliage = this.foliageCounts();
     return {
       fps: this.engine.getFps(),
       frameMs: this.sceneInstrumentation.frameTimeCounter.lastSecAverage,
@@ -1965,9 +2041,9 @@ export class TerrainLabScene {
       shaderVariant: shaderVariantKey(this.config, this.referenceMode),
       textureSamples: this.referenceMode ? 4 : estimateTextureSamples(this.config),
       groundCoverInstances: this.groundCover.instanceCount,
-      bladeCoverInstances: this.bladeCover.instanceCount,
-      flowerCoverInstances: this.flowerCover.instanceCount,
-      leafCoverInstances: this.broadleafCover.instanceCount,
+      bladeCoverInstances: foliage.blades,
+      flowerCoverInstances: foliage.flowers,
+      leafCoverInstances: foliage.leaves,
       shaderCompileMs: this.engineInstrumentation.shaderCompilationTimeCounter.current,
       ready: this.relicReady && this.stopSignReady && this.scene.isReady() && this.material.isReady(this.terrain),
     };
@@ -2107,6 +2183,7 @@ export class TerrainLabScene {
       const snapshot = cadence.snapshot();
       const gpuSnapshot = gpuCadence.snapshot();
       const glInfo = this.engine.getGlInfo();
+      const soakFoliage = this.foliageCounts();
       return {
         capturedAt: new Date().toISOString(),
         renderer: glInfo.renderer,
@@ -2114,9 +2191,9 @@ export class TerrainLabScene {
         hardwareScaling: this.engine.getHardwareScalingLevel(),
         durationMs: rounded(durationMs),
         warmupMs: rounded(warmupMs),
-        bladeInstances: this.bladeCover.instanceCount,
-        flowerInstances: this.flowerCover.instanceCount,
-        leafInstances: this.broadleafCover.instanceCount,
+        bladeInstances: soakFoliage.blades,
+        flowerInstances: soakFoliage.flowers,
+        leafInstances: soakFoliage.leaves,
         samples: snapshot.samples,
         frameP95Ms: rounded(snapshot.frameP95Ms),
         frameP99Ms: rounded(snapshot.frameP99Ms),
@@ -2151,7 +2228,7 @@ export class TerrainLabScene {
     const scenarios: TerrainLabProfileScenario[] = [];
     const run = async (
       name: TerrainLabProfileScenario['name'],
-      mutate?: (config: TerrainLabConfigV26) => void,
+      mutate?: (config: TerrainLayersConfigV27) => void,
       shadowsEnabled = true,
       advance?: () => void,
     ): Promise<void> => {
@@ -2190,7 +2267,7 @@ export class TerrainLabScene {
       let cameraZoomNoFacingFrame = 0;
       await run(
         'camera-zoom-no-facing',
-        (config) => (config.blades.viewFacing = 0),
+        (config) => setAllBladeViewFacing(config, 0),
         true,
         () => {
           cameraZoomNoFacingFrame++;
@@ -2203,9 +2280,9 @@ export class TerrainLabScene {
       this.camera.beta = cameraBeta;
       this.camera.radius = cameraRadius;
       await run('no-shadows', undefined, false);
-      await run('no-view-facing', (config) => (config.blades.viewFacing = 0));
-      await run('no-wind', (config) => (config.blades.windTiltDegrees = 0));
-      await run('no-interaction', (config) => (config.blades.interactionSphereRadius = 0));
+      await run('no-view-facing', (config) => setAllBladeViewFacing(config, 0));
+      await run('no-wind', (config) => (config.wind.tiltDegrees = 0));
+      await run('no-interaction', (config) => (config.interaction.sphereRadius = 0));
       await run('no-blades', (config) => (config.stages.bladeCover = false));
       await run('no-flowers', (config) => (config.stages.flowerCover = false));
       await run('no-leaves', (config) => (config.stages.leafCover = false));
@@ -2226,15 +2303,16 @@ export class TerrainLabScene {
       scenario.savedGpuP95Ms = rounded(baseline.gpuP95Ms - scenario.gpuP95Ms);
     }
     const glInfo = this.engine.getGlInfo();
+    const suiteFoliage = this.foliageCounts();
     return {
       capturedAt: new Date().toISOString(),
       renderer: glInfo.renderer,
       resolution: `${this.engine.getRenderWidth()}x${this.engine.getRenderHeight()}`,
       hardwareScaling: this.engine.getHardwareScalingLevel(),
-      bladeInstances: this.bladeCover.instanceCount,
-      flowerInstances: this.flowerCover.instanceCount,
-      leafInstances: this.broadleafCover.instanceCount,
-      bladeBuildMs: rounded(this.bladeCover.lastBuildMs),
+      bladeInstances: suiteFoliage.blades,
+      flowerInstances: suiteFoliage.flowers,
+      leafInstances: suiteFoliage.leaves,
+      bladeBuildMs: rounded(suiteFoliage.bladeBuildMs),
       groundBuildMs: rounded(this.lastGroundBuildMs),
       target60:
         baseline.framesOver33Ms === 0 &&
@@ -2256,9 +2334,8 @@ export class TerrainLabScene {
     this.bladeDebugTexture.dispose();
     this.interactionTrailTexture.dispose();
     this.groundCover.dispose();
-    this.bladeCover.dispose();
-    this.flowerCover.dispose();
-    this.broadleafCover.dispose();
+    for (const cover of this.foliage.values()) cover.dispose();
+    this.foliage.clear();
     this.shadowGenerator.dispose();
     this.sceneInstrumentation.dispose();
     this.engineInstrumentation.dispose();

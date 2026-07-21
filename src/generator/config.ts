@@ -1,6 +1,6 @@
-import type { BladeNoiseType } from './blade-patch-noise.js';
+import type { BladeNoiseType, FieldSource } from './blade-patch-noise.js';
 
-export { BLADE_NOISE_TYPES, type BladeNoiseType } from './blade-patch-noise.js';
+export { BLADE_NOISE_TYPES, type BladeNoiseType, type FieldSource } from './blade-patch-noise.js';
 
 export const TERRAIN_STAGE_KEYS = [
   'randomization',
@@ -655,7 +655,10 @@ export function createDefaultTerrainConfig(): TerrainLabConfigV26 {
   };
 }
 
-export function applyGuidedStage(config: TerrainLabConfigV26, selected: TerrainStageKey | 'base'): TerrainLabConfigV26 {
+export function applyGuidedStage<T extends { stages: Record<TerrainStageKey, boolean> }>(
+  config: T,
+  selected: TerrainStageKey | 'base',
+): T {
   const next = structuredClone(config);
   const selectedIndex = selected === 'base' ? -1 : TERRAIN_STAGE_KEYS.indexOf(selected);
   for (let index = 0; index < TERRAIN_STAGE_KEYS.length; index++)
@@ -689,15 +692,249 @@ export function setNumericValue(
   return next;
 }
 
-export function estimateTextureSamples(config: TerrainLabConfigV26): number {
+export function estimateTextureSamples(config: { stages: Record<TerrainStageKey, boolean> }): number {
   let samples = 1;
   if (config.stages.detailPbr) samples += 3;
   return samples;
 }
 
-export function shaderVariantKey(config: TerrainLabConfigV26, referenceMode = false): string {
+export function shaderVariantKey(
+  config: { stages: Record<TerrainStageKey, boolean>; ground: { enabled: boolean }; fbm: { octaves: number } },
+  referenceMode = false,
+): string {
   if (referenceMode) return 'production-reference';
   const stages = TERRAIN_STAGE_KEYS.filter((key) => config.stages[key]).join('+') || 'base';
   const ground = config.ground.enabled ? '+procGround' : '';
   return `${stages}${ground}:o${config.stages.fbm ? config.fbm.octaves : 0}`;
+}
+
+// ---------------------------------------------------------------------------
+// V27: the node-graph era. Foliage becomes a list of layers (N instances per
+// cover kind), wind and interaction move out of `blades.*` into globals, and
+// bakeable fields (height/density/tint/growth) carry a FieldSource binding so
+// noise-texture and ground-texture nodes can drive them per layer. V26 stays
+// as the defaults source and migration input.
+// ---------------------------------------------------------------------------
+
+export interface WindSettings {
+  noisePatchSize: number;
+  tiltDegrees: number;
+  speed: number;
+  azimuth: number;
+  directionBias: number;
+  bendExponent: number;
+}
+
+export interface InteractionSettings {
+  sphereRadius: number;
+  pushStrength: number;
+  squashStrength: number;
+  maxTiltDegrees: number;
+  groundClearance: number;
+}
+
+export type GrassLayerParams = Omit<
+  TerrainLabConfigV26['blades'],
+  | 'windNoisePatchSize'
+  | 'windTiltDegrees'
+  | 'windSpeed'
+  | 'windAzimuth'
+  | 'windDirectionBias'
+  | 'windBendExponent'
+  | 'interactionSphereRadius'
+  | 'interactionPushStrength'
+  | 'interactionSquashStrength'
+  | 'interactionMaxTiltDegrees'
+  | 'interactionGroundClearance'
+  | 'growthSyncToGround'
+> & { windInfluence: number };
+
+// Flowers and leaves previously read the grass growth field (and reference
+// grass height) straight from `config.blades`; as independent layers they
+// carry their own inline fallbacks for those cross-section reads.
+export type FlowerLayerParams = Omit<
+  TerrainLabConfigV26['flowers'],
+  'bluePetalColor' | 'yellowPetalColor' | 'blueClumpFraction' | 'yellowClumpFraction'
+> & {
+  grassHeight: number;
+  growthHeightVariation: number;
+  growthMinimumHeightScale: number;
+  growthNoiseType: BladeNoiseType;
+  growthNoisePatchSize: number;
+};
+
+export type LeafLayerParams = TerrainLabConfigV26['leaves'] & {
+  growthNoiseType: BladeNoiseType;
+  growthNoisePatchSize: number;
+};
+
+export interface GrassLayer {
+  id: string;
+  kind: 'blades';
+  enabled: boolean;
+  params: GrassLayerParams;
+  bindings: { height: FieldSource; density: FieldSource; tint: FieldSource; groundColor: boolean };
+}
+
+export interface FlowerLayer {
+  id: string;
+  kind: 'flowers';
+  enabled: boolean;
+  params: FlowerLayerParams;
+  bindings: { growth: FieldSource };
+}
+
+export interface LeafLayer {
+  id: string;
+  kind: 'leaves';
+  enabled: boolean;
+  params: LeafLayerParams;
+  bindings: { growth: FieldSource; groundColor: boolean };
+}
+
+export type FoliageLayer = GrassLayer | FlowerLayer | LeafLayer;
+
+export interface TerrainLayersConfigV27 {
+  version: 27;
+  seed: number;
+  stages: Record<TerrainStageKey, boolean>;
+  slots: TerrainLabConfigV26['slots'];
+  bombing: TerrainLabConfigV26['bombing'];
+  fbm: TerrainLabConfigV26['fbm'];
+  warp: TerrainLabConfigV26['warp'];
+  ground: TerrainLabConfigV26['ground'];
+  blend: TerrainLabConfigV26['blend'];
+  detail: TerrainLabConfigV26['detail'];
+  pbr: TerrainLabConfigV26['pbr'];
+  cover: TerrainLabConfigV26['cover'];
+  wind: WindSettings;
+  interaction: InteractionSettings;
+  lighting: TerrainLabConfigV26['lighting'];
+  layers: FoliageLayer[];
+}
+
+export function migrateTerrainConfigV26(config: TerrainLabConfigV26): TerrainLayersConfigV27 {
+  const source = structuredClone(config);
+  const { blades, flowers, leaves } = source;
+  const growthBinding: FieldSource = blades.growthSyncToGround >= 0.5 ? { kind: 'ground' } : { kind: 'inline' };
+  const {
+    windNoisePatchSize,
+    windTiltDegrees,
+    windSpeed,
+    windAzimuth,
+    windDirectionBias,
+    windBendExponent,
+    interactionSphereRadius,
+    interactionPushStrength,
+    interactionSquashStrength,
+    interactionMaxTiltDegrees,
+    interactionGroundClearance,
+    growthSyncToGround: _growthSyncToGround,
+    ...grassParams
+  } = blades;
+
+  const layers: FoliageLayer[] = [
+    {
+      id: 'grass',
+      kind: 'blades',
+      enabled: true,
+      params: { ...grassParams, windInfluence: 1 },
+      bindings: {
+        height: growthBinding,
+        density: growthBinding,
+        tint: { kind: 'inline' },
+        groundColor: blades.groundBlend > 0 || blades.rootGroundBlend > 0,
+      },
+    },
+    {
+      id: 'leaf',
+      kind: 'leaves',
+      enabled: true,
+      params: {
+        ...leaves,
+        growthNoiseType: blades.growthNoiseType,
+        growthNoisePatchSize: blades.growthNoisePatchSize,
+      },
+      bindings: { growth: growthBinding, groundColor: leaves.rootGroundBlend > 0 },
+    },
+  ];
+
+  // The V26 single flower cover interleaves white/blue/yellow clumps by
+  // fraction (mirroring the old scene shuffle math); each color becomes its
+  // own layer with the white layer absorbing rounding so counts sum exactly.
+  const {
+    bluePetalColor,
+    yellowPetalColor,
+    blueClumpFraction,
+    yellowClumpFraction,
+    ...flowerCommon
+  } = flowers;
+  const clumpCount = Math.max(1, Math.min(flowers.count, Math.round(flowers.clumpCount)));
+  const blueClumps = Math.min(clumpCount, Math.round(clumpCount * Math.max(0, blueClumpFraction)));
+  const yellowClumps = Math.min(clumpCount - blueClumps, Math.round(clumpCount * Math.max(0, yellowClumpFraction)));
+  const whiteClumps = clumpCount - blueClumps - yellowClumps;
+  const blueCount = Math.round((flowers.count * blueClumps) / clumpCount);
+  const yellowCount = Math.round((flowers.count * yellowClumps) / clumpCount);
+  const whiteCount = flowers.count - blueCount - yellowCount;
+  const flowerVariants: readonly { id: string; petalColor: string; count: number; clumps: number }[] = [
+    { id: 'flower-white', petalColor: flowers.petalColor, count: whiteCount, clumps: whiteClumps },
+    { id: 'flower-yellow', petalColor: yellowPetalColor, count: yellowCount, clumps: yellowClumps },
+    { id: 'flower-blue', petalColor: bluePetalColor, count: blueCount, clumps: blueClumps },
+  ];
+  for (const variant of flowerVariants) {
+    if (variant.clumps <= 0 || variant.count <= 0) continue;
+    layers.push({
+      id: variant.id,
+      kind: 'flowers',
+      enabled: true,
+      params: {
+        ...flowerCommon,
+        count: variant.count,
+        clumpCount: variant.clumps,
+        petalColor: variant.petalColor,
+        grassHeight: blades.height,
+        growthHeightVariation: blades.growthHeightVariation,
+        growthMinimumHeightScale: blades.growthMinimumHeightScale,
+        growthNoiseType: blades.growthNoiseType,
+        growthNoisePatchSize: blades.growthNoisePatchSize,
+      },
+      bindings: { growth: growthBinding },
+    });
+  }
+
+  return {
+    version: 27,
+    seed: source.seed,
+    stages: source.stages,
+    slots: source.slots,
+    bombing: source.bombing,
+    fbm: source.fbm,
+    warp: source.warp,
+    ground: source.ground,
+    blend: source.blend,
+    detail: source.detail,
+    pbr: source.pbr,
+    cover: source.cover,
+    wind: {
+      noisePatchSize: windNoisePatchSize,
+      tiltDegrees: windTiltDegrees,
+      speed: windSpeed,
+      azimuth: windAzimuth,
+      directionBias: windDirectionBias,
+      bendExponent: windBendExponent,
+    },
+    interaction: {
+      sphereRadius: interactionSphereRadius,
+      pushStrength: interactionPushStrength,
+      squashStrength: interactionSquashStrength,
+      maxTiltDegrees: interactionMaxTiltDegrees,
+      groundClearance: interactionGroundClearance,
+    },
+    lighting: source.lighting,
+    layers,
+  };
+}
+
+export function createDefaultTerrainLayersConfig(): TerrainLayersConfigV27 {
+  return migrateTerrainConfigV26(createDefaultTerrainConfig());
 }

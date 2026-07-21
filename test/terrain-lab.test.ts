@@ -21,9 +21,13 @@ import {
   applyGuidedStage,
   CONTROL_SCHEMA,
   createDefaultTerrainConfig,
+  createDefaultTerrainLayersConfig,
   estimateTextureSamples,
+  migrateTerrainConfigV26,
   shaderVariantKey,
   TERRAIN_STAGE_KEYS,
+  type FlowerLayer,
+  type GrassLayer,
 } from '../src/generator/config.js';
 
 describe('independent terrain laboratory', () => {
@@ -296,12 +300,12 @@ describe('independent terrain laboratory', () => {
     assert.ok(tintBlendIndex >= 0 && tintBlendIndex < rootOcclusionIndex);
     assert.ok(rootOcclusionIndex < rootGroundIndex);
     assert.doesNotMatch(scene, /tintLuminance|tintBrightness|tintMultiplier/);
-    assert.match(scene, /this\.material = new PBRMaterial\('blade-cover-material'/);
+    assert.match(scene, /this\.material = new PBRMaterial\(`blade-cover-material:\$\{layerId\}`/);
     assert.match(scene, /this\.material\.albedoColor = Color3\.White\(\)/);
     assert.match(scene, /this\.material\.emissiveColor = Color3\.FromHexString\('#52663a'\)/);
     assert.match(scene, /this\.material\.emissiveIntensity = 0\.08/);
-    assert.match(scene, /this\.material\.roughness = config\.blades\.roughness/);
-    assert.match(scene, /this\.material\.specularIntensity = config\.blades\.specularIntensity/);
+    assert.match(scene, /this\.material\.roughness = blade\.roughness/);
+    assert.match(scene, /this\.material\.specularIntensity = blade\.specularIntensity/);
     assert.match(bladeLighting, /vBladeGlintWeight = mix/);
     assert.match(bladeLighting, /smoothstep\(0\.45, 1\.0, bladeGlintHeightRatio\)/);
     assert.match(bladeLighting, /bladeGlintGate\(info\.L\)\*vBladeGlintWeight/);
@@ -366,15 +370,15 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /petalMesh\.thinInstanceAdd\(matrices\)/);
     assert.match(scene, /centerMesh\.thinInstanceAdd\(matrices\)/);
     assert.match(scene, /petalMesh\.thinInstanceSetBuffer\('color', petalColors, 4, true\)/);
-    assert.match(scene, /const colorRandom = seeded\(config\.seed \^ 0xc01045\)/);
+    assert.match(scene, /const petalLinear = Color3\.FromHexString\(flower\.petalColor\)\.toLinearSpace\(\)/);
     assert.match(scene, /growth <= flower\.pocketGrowthThreshold/);
-    assert.match(scene, /const scatterRandom = seeded\(config\.seed \^ 0xf10e32\)/);
+    assert.match(scene, /const scatterRandom = seeded\(globals\.seed \^ 0xf10e32 \^ layerSalt\)/);
     assert.match(scene, /flower\.grassHeightRatio \+ \(random\(\) \* 2 - 1\) \* flower\.grassHeightRatioVariation/);
-    assert.match(scene, /Math\.max\(config\.blades\.growthMinimumHeightScale, scale \* heightFactor\)/);
+    assert.match(scene, /Math\.max\(blade\.growthMinimumHeightScale, scale \* heightFactor\)/);
     assert.match(scene, /this\.shadowGenerator\.addShadowCaster\(mesh\)/);
     assert.match(scene, /mesh\.receiveShadows = true/);
-    assert.match(scene, /this\.flowerCover\.advanceWind\(deltaSeconds\)/);
-    assert.match(scene, /config\.blades\.windTiltDegrees \* config\.flowers\.windInfluence/);
+    assert.match(scene, /for \(const cover of this\.foliage\.values\(\)\) cover\.advanceWind\(deltaSeconds\)/);
+    assert.match(scene, /globals\.wind\.tiltDegrees \* flower\.windInfluence/);
     assert.match(scene, /new BladeLightingPlugin\(this\.petalMaterial, 1, 0, 0, interactionTrail, true\)/);
     assert.match(foliageWind, /vec3 bladeAnchor = mix\(world3\.xyz, vec3\(world3\.x, 0\.0, world3\.z\), bladeStemMode\)/);
     assert.match(foliageWind, /bladeWindTipWeight = max\(step\(0\.0001, position\.y\), bladeStemMode\)/);
@@ -419,12 +423,12 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /growth <= leaf\.shortGrassThreshold/);
     assert.match(scene, /Math\.min\(8, Math\.round\(leaf\.maxPlantsPerClump\)\)/);
     assert.match(scene, /Math\.min\(5, Math\.round\(leaf\.maxLeavesPerPlant\)\)/);
-    assert.match(scene, /this\.broadleafCover\.advanceWind\(deltaSeconds\)/);
-    assert.match(scene, /this\.broadleafCover\.setInteractionCenter/);
+    assert.match(scene, /for \(const cover of this\.foliage\.values\(\)\) cover\.advanceWind\(deltaSeconds\)/);
+    assert.match(scene, /cover\.setInteractionCenter\(this\.interactionSphere\.position\.x, this\.interactionSphere\.position\.z\)/);
     assert.match(scene, /this\.mesh\.thinInstanceRefreshBoundingInfo\(true\);\s+this\.shadowGenerator\.addShadowCaster\(this\.mesh\)/);
     assert.match(scene, /this\.mesh\.thinInstanceSetBuffer\('color', instanceColors\.subarray/);
-    assert.match(scene, /const colorRandom = seeded\(config\.seed \^ 0xc01eaf\)/);
-    assert.match(scene, /const scatterRandom = seeded\(config\.seed \^ 0x1eaf252\)/);
+    assert.match(scene, /const colorRandom = seeded\(globals\.seed \^ 0xc01eaf \^ layerSalt\)/);
+    assert.match(scene, /const scatterRandom = seeded\(globals\.seed \^ 0x1eaf252 \^ layerSalt\)/);
   });
 
   it('animates root-pinned RGB vector wind entirely in the blade vertex shader', () => {
@@ -443,7 +447,7 @@ describe('independent terrain laboratory', () => {
     assert.deepEqual(plugin.match(/uniform sampler2D \w+/g), ['uniform sampler2D bladeInteractionTrail']);
     assert.match(
       scene,
-      /const deltaSeconds = this\.engine\.getDeltaTime\(\) \/ 1000;\s+this\.advanceAutoFlyby\(deltaSeconds\);\s+this\.bladeCover\.advanceWind\(deltaSeconds\);\s+this\.flowerCover\.advanceWind\(deltaSeconds\);\s+this\.broadleafCover\.advanceWind\(deltaSeconds\)/,
+      /const deltaSeconds = this\.engine\.getDeltaTime\(\) \/ 1000;\s+this\.advanceAutoFlyby\(deltaSeconds\);\s+for \(const cover of this\.foliage\.values\(\)\) cover\.advanceWind\(deltaSeconds\)/,
     );
     assert.match(scene, /Shader-only blade settings update uniforms above/);
   });
@@ -460,7 +464,7 @@ describe('independent terrain laboratory', () => {
     assert.doesNotMatch(plugin, /worldPos\.xz \+= bladeInteraction(?:TrailDisplacement|Rgb)\.rg/);
     assert.match(plugin, /effect\.setFloat2\('bladeInteractionCenter'/);
     assert.match(scene, /MeshBuilder\.CreateSphere/);
-    assert.match(scene, /this\.interactionSphere\.position\.set\(46, initialConfig\.blades\.interactionSphereRadius, -46\)/);
+    assert.match(scene, /this\.interactionSphere\.position\.set\(46, initialConfig\.interaction\.sphereRadius, -46\)/);
     assert.match(scene, /new PointerDragBehavior\(\{ dragPlaneNormal: Vector3\.Up\(\) \}\)/);
     assert.match(scene, /entry\.source !== 'pointer' && entry\.source !== 'keyboard'/);
     assert.match(scene, /addEntry\(\{ source: 'pointer', button: 1, interaction: 'rotate' \}\)/);
@@ -479,8 +483,7 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /resetInteractionTrail\(\): void/);
     assert.match(scene, /this\.interactionTrailTexture\.update/);
     assert.match(scene, /window\.removeEventListener\('keydown', this\.onInteractionKeyDown\)/);
-    assert.match(scene, /this\.bladeCover\.setInteractionCenter/);
-    assert.match(scene, /this\.flowerCover\.setInteractionCenter/);
+    assert.match(scene, /cover\.setInteractionCenter\(this\.interactionSphere\.position\.x, this\.interactionSphere\.position\.z\)/);
   });
 
   it('samples smooth color/growth noise and locally softened cellular tilt clumps', () => {
@@ -687,11 +690,84 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /this\.camera\.radius = 126 \+ Math\.sin\(time \* 0\.31 - Math\.PI \/ 2\) \* 78/);
     assert.match(scene, /'camera-zoom-no-facing'/);
     assert.match(scene, /'no-view-facing'/);
-    assert.match(scene, /config\.blades\.viewFacing = 0/);
+    assert.match(scene, /setAllBladeViewFacing\(config, 0\)/);
     assert.doesNotMatch(scene, /frameSamples\.shift\(\)/);
     assert.match(scene, /new FrameCadenceTracker\(512\)/);
     assert.match(app, /'Run stutter soak \(10 min\)'/);
     assert.match(app, /#each CAMERA_PRESETS as preset/);
     assert.match(app, />Auto flyby<\/button>/);
+  });
+
+  it('migrates V26 into layered V27 with globals lifted and flowers split per color', () => {
+    const layered = createDefaultTerrainLayersConfig();
+    assert.equal(layered.version, 27);
+    // Wind and interaction leave blades.* for globals.
+    assert.deepEqual(layered.wind, {
+      noisePatchSize: 14,
+      tiltDegrees: 18,
+      speed: 11,
+      azimuth: 99,
+      directionBias: 0.75,
+      bendExponent: 1.9,
+    });
+    assert.deepEqual(layered.interaction, {
+      sphereRadius: 6,
+      pushStrength: 0.85,
+      squashStrength: 0.9,
+      maxTiltDegrees: 38,
+      groundClearance: 0.04,
+    });
+    assert.deepEqual(
+      layered.layers.map((layer) => [layer.id, layer.kind]),
+      [
+        ['grass', 'blades'],
+        ['leaf', 'leaves'],
+        ['flower-white', 'flowers'],
+        ['flower-yellow', 'flowers'],
+        ['flower-blue', 'flowers'],
+      ],
+    );
+
+    const grass = layered.layers[0] as GrassLayer;
+    assert.equal(grass.params.windInfluence, 1);
+    assert.ok(!('windSpeed' in grass.params));
+    assert.ok(!('interactionSphereRadius' in grass.params));
+    assert.ok(!('growthSyncToGround' in grass.params));
+    // Default growthSyncToGround=1 becomes ground bindings for height/density.
+    assert.deepEqual(grass.bindings, {
+      height: { kind: 'ground' },
+      density: { kind: 'ground' },
+      tint: { kind: 'inline' },
+      groundColor: true,
+    });
+
+    // Flower split: 20 clumps at 0.06/0.25 fractions -> 1 blue, 5 yellow,
+    // 14 white; 280 flowers dealt proportionally, white absorbs rounding.
+    const flowers = layered.layers.filter((layer): layer is FlowerLayer => layer.kind === 'flowers');
+    assert.deepEqual(
+      flowers.map((layer) => [layer.id, layer.params.count, layer.params.clumpCount, layer.params.petalColor]),
+      [
+        ['flower-white', 196, 14, '#f4f1dd'],
+        ['flower-yellow', 70, 5, '#ffd84a'],
+        ['flower-blue', 14, 1, '#2f6dff'],
+      ],
+    );
+    assert.equal(
+      flowers.reduce((sum, layer) => sum + layer.params.count, 0),
+      280,
+    );
+    for (const flower of flowers) {
+      assert.equal(flower.params.grassHeight, 3.8);
+      assert.equal(flower.params.growthNoisePatchSize, 21);
+      assert.ok(!('blueClumpFraction' in flower.params));
+    }
+
+    // An unsynced V26 keeps inline growth bindings.
+    const unsynced = createDefaultTerrainConfig();
+    unsynced.blades.growthSyncToGround = 0;
+    const migrated = migrateTerrainConfigV26(unsynced);
+    const migratedGrass = migrated.layers[0] as GrassLayer;
+    assert.deepEqual(migratedGrass.bindings.height, { kind: 'inline' });
+    assert.deepEqual(migratedGrass.bindings.density, { kind: 'inline' });
   });
 });
