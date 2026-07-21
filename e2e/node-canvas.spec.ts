@@ -91,6 +91,8 @@ test('node widgets edit parameters without fighting node drag or port types', as
 
   // Editing blade density through the grass node reshapes the meadow: the
   // instance count lands in the sparse range the old sidebar test asserted.
+  // Param sections start collapsed; expand the blade cover section first.
+  await grassNode.locator('summary', { hasText: 'Blade cover' }).click();
   const density = grassNode.getByRole('spinbutton', { name: 'Blade density' });
   await density.fill('0.09');
   await density.dispatchEvent('change');
@@ -162,6 +164,53 @@ test('node widgets edit parameters without fighting node drag or port types', as
   const grassLayer = payload.compiled.layers.find((layer) => layer.id === 'grass');
   expect((grassLayer!.bindings.density as { kind: string }).kind).toBe('noise');
   expect((grassLayer!.bindings.height as { kind: string }).kind).toBe('ground');
+
+  expect(consoleErrors).toEqual([]);
+});
+
+test('canvas pans and zooms while nodes stay deletable and connectable', async ({ page }) => {
+  test.setTimeout(120_000);
+  const consoleErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.goto('/');
+  const lab = page.locator('.terrain-lab');
+  await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
+  const nodes = page.locator("[data-snapline-type='node']");
+  await expect(nodes).toHaveCount(7);
+
+  // Palette add + header ✕ delete round-trips the node count.
+  await page.getByRole('button', { name: '+ Noise', exact: true }).click();
+  await expect(nodes).toHaveCount(8);
+  await page.getByRole('button', { name: /^Delete Noise/ }).click();
+  await expect(nodes).toHaveCount(7);
+
+  // Background drag pans the canvas: nodes shift on screen.
+  const grassNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();
+  const before = await grassNode.boundingBox();
+  await dragFromTo(page, { x: 655, y: 180 }, { x: 760, y: 300 });
+  const after = await grassNode.boundingBox();
+  expect(after!.x - before!.x).toBeGreaterThan(60);
+  expect(after!.y - before!.y).toBeGreaterThan(60);
+
+  // Ctrl+wheel zooms: the node's on-screen size changes.
+  await page.mouse.move(960, 450);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, 240);
+  await page.keyboard.up('Control');
+  await expect
+    .poll(async () => (await grassNode.boundingBox())!.width)
+    .not.toBeCloseTo(after!.width, 0);
+
+  // Connections still land while panned and zoomed.
+  const lines = page.locator("[data-snapline-type='connector-line']");
+  const lineCount = await lines.count();
+  const groundNode = nodes.filter({ has: page.getByRole('heading', { name: 'Ground texture' }) }).first();
+  const patchesOut = groundNode.locator("[data-snapline-name='patches-out']");
+  const tintIn = grassNode.locator("[data-snapline-name='tint']");
+  await dragFromTo(page, await centerOf(patchesOut), await centerOf(tintIn));
+  await expect(lines).toHaveCount(lineCount + 1);
 
   expect(consoleErrors).toEqual([]);
 });

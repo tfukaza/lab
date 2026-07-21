@@ -63,8 +63,8 @@ function paramValue(key: string): number | string | boolean {
       <span>{port.label}</span>
     </div>
   {/each}
-  {#each sections as section, sectionIndex (section)}
-    <details open={sectionIndex === 0}>
+  {#each sections as section (section)}
+    <details>
       <summary>{section}</summary>
       {#each schema.filter((descriptor) => descriptor.section === section) as descriptor (descriptor.key)}
         <ParamRow

@@ -20,7 +20,7 @@ function changeSeed(event: Event): void {
 }
 </script>
 
-<BaseNode nodeId={node.id} title={node.label} x={node.x} y={node.y}>
+<BaseNode nodeId={node.id} title={node.label} x={node.x} y={node.y} deletable={false}>
   <label class="seed-row">
     Seed
     <input aria-label="Global seed" type="number" min="0" max="9999" step="1" value={node.params.seed} onchange={changeSeed} />

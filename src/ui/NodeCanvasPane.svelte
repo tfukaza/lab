@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Engine } from '@snap-engine/asset-base-svelte';
+import { Camera, Engine } from '@snap-engine/asset-base-svelte';
 import { Select } from '@snap-engine/snapline-svelte';
 import { onMount, tick } from 'svelte';
 import { addNode, currentGraph, graph } from './graph/store.js';
@@ -32,21 +32,23 @@ onMount(() => {
 
 <section class="node-canvas" aria-label="Node graph">
   <Engine id="terrain-node-canvas">
-    <div class="node-layer">
-      <div class="node-layer-background"></div>
-      <Select />
-      {#each $graph.nodes as node (node.id)}
-        {#if node.kind === 'output'}
-          <OutputNode {node} />
-        {:else if node.kind === 'ground-texture'}
-          <GroundTextureNode {node} />
-        {:else if node.kind === 'noise-texture'}
-          <NoiseTextureNode {node} />
-        {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
-          <LayerNode {node} />
-        {/if}
-      {/each}
-    </div>
+    <Camera id="terrain-node-camera" wheelZoomModifier="ctrlOrMeta" cameraConfig={{ zoomBounds: { min: 0.2, max: 2.5 } }}>
+      <div class="node-layer">
+        <div class="node-layer-background"></div>
+        <Select />
+        {#each $graph.nodes as node (node.id)}
+          {#if node.kind === 'output'}
+            <OutputNode {node} />
+          {:else if node.kind === 'ground-texture'}
+            <GroundTextureNode {node} />
+          {:else if node.kind === 'noise-texture'}
+            <NoiseTextureNode {node} />
+          {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
+            <LayerNode {node} />
+          {/if}
+        {/each}
+      </div>
+    </Camera>
   </Engine>
   <!-- Palette floats above the engine layer; stop pointer events so adding a
        node never doubles as a canvas interaction. -->
@@ -77,9 +79,10 @@ onMount(() => {
   .node-layer :global(.node) {
     pointer-events: auto;
   }
+  /* Oversized so panning never runs off the pannable surface. */
   .node-layer-background {
     position: absolute;
-    inset: 0;
+    inset: -4000px;
     pointer-events: auto;
     background:
       radial-gradient(circle at 1px 1px, #222920 1px, transparent 0) 0 0 / 24px 24px,

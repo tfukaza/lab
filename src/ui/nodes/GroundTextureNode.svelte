@@ -39,13 +39,16 @@ $effect(() => {
       {/each}
     </div>
   </div>
-  {#each schema as descriptor (descriptor.key)}
-    <ParamRow
-      {descriptor}
-      value={(node.params as unknown as Record<string, number | string | boolean>)[descriptor.key] ?? 0}
-      onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
-    />
-  {/each}
+  <details>
+    <summary>Ground settings</summary>
+    {#each schema as descriptor (descriptor.key)}
+      <ParamRow
+        {descriptor}
+        value={(node.params as unknown as Record<string, number | string | boolean>)[descriptor.key] ?? 0}
+        onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
+      />
+    {/each}
+  </details>
 </BaseNode>
 
 <style>
@@ -73,5 +76,18 @@ $effect(() => {
     justify-content: flex-end;
     gap: 8px;
     height: 22px;
+  }
+  details {
+    border-top: 1px solid #30392c;
+    padding: 4px 0;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8fa17e;
+    padding: 3px 0;
   }
 </style>

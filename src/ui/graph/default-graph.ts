@@ -23,14 +23,16 @@ export function createDefaultGraph(): MeadowGraphV1 {
   let nextId = 1;
   const edgeId = (): string => `e${nextId++}`;
 
-  nodes.push({ id: 'ground', kind: 'ground-texture', x: 40, y: 320, label: 'Ground texture', params: compiled.ground });
+  // Positions assume collapsed param sections; the canvas pans and zooms for
+  // anything wider. Layer order below is grass, leaf, then the flower colors.
+  nodes.push({ id: 'ground', kind: 'ground-texture', x: 30, y: 40, label: 'Ground texture', params: compiled.ground });
 
   const layerColumn = [
-    { x: 380, y: 40 },
-    { x: 380, y: 240 },
-    { x: 380, y: 440 },
-    { x: 700, y: 40 },
-    { x: 700, y: 240 },
+    { x: 300, y: 40 },
+    { x: 300, y: 330 },
+    { x: 30, y: 290 },
+    { x: 30, y: 520 },
+    { x: 300, y: 560 },
   ];
   compiled.layers.forEach((layer, index) => {
     const position = layerColumn[index] ?? { x: 380 + 320 * Math.floor(index / 3), y: 40 + 200 * (index % 3) };
@@ -71,8 +73,8 @@ export function createDefaultGraph(): MeadowGraphV1 {
   nodes.push({
     id: 'output',
     kind: 'output',
-    x: 1020,
-    y: 180,
+    x: 570,
+    y: 40,
     label: 'Output',
     params: { seed: compiled.seed, inputs },
   });
