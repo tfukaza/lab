@@ -1,8 +1,12 @@
 import { writable, get, type Readable } from 'svelte/store';
-import { TERRAIN_STAGE_KEYS, type TerrainStageKey } from '../../generator/config.js';
+import {
+  createDefaultTerrainLayersConfig,
+  TERRAIN_STAGE_KEYS,
+  type TerrainStageKey,
+} from '../../generator/config.js';
 import { createDefaultGraph } from './default-graph.js';
 import { clearStoredGraph, loadStoredGraph, saveGraphDebounced } from './persist.js';
-import type { GraphEdge, MeadowGraphV1 } from './types.js';
+import type { GraphEdge, GraphNode, MeadowGraphV1, NodeKind } from './types.js';
 
 // The graph store is the single authority on the document. Snapline objects
 // mirror it (edges are reported back through connector callbacks), and every
@@ -105,6 +109,63 @@ export function setKindLadder(selected: TerrainStageKey | 'base'): void {
       if (node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer')
         node.enabled = stageOn(kindStage[node.kind]);
     }
+  });
+}
+
+export function setNodeParam(
+  id: string,
+  key: string,
+  value: number | string | boolean,
+  changeClass: GraphChangeClass,
+): void {
+  mutate(changeClass, (doc) => {
+    const node = doc.nodes.find((candidate) => candidate.id === id);
+    if (!node || node.kind === 'output') return;
+    (node.params as Record<string, number | string | boolean>)[key] = value;
+  });
+}
+
+export function setOutputSeed(seed: number): void {
+  mutate('rebuild', (doc) => {
+    const output = doc.nodes.find((node) => node.kind === 'output');
+    if (output && output.kind === 'output') output.params.seed = seed;
+  });
+}
+
+/** Palette: spawn a node of the given kind with the default meadow's params. */
+export function addNode(kind: Exclude<NodeKind, 'output'>): void {
+  mutate('rebuild', (doc) => {
+    if (kind === 'ground-texture' && doc.nodes.some((node) => node.kind === 'ground-texture')) return;
+    const defaults = createDefaultTerrainLayersConfig();
+    const id = `n${doc.nextId++}`;
+    // Cascade new nodes down the free top-left corner of the canvas.
+    const x = 60 + (doc.nodes.length % 4) * 24;
+    const y = 40 + (doc.nodes.length % 4) * 24;
+    let node: GraphNode;
+    if (kind === 'grass-layer') {
+      const params = defaults.layers.find((layer) => layer.kind === 'blades')!.params;
+      node = { id, kind, x, y, label: `Grass ${doc.nextId}`, enabled: true, params: structuredClone(params) };
+    } else if (kind === 'flower-layer') {
+      const params = defaults.layers.find((layer) => layer.kind === 'flowers')!.params;
+      node = { id, kind, x, y, label: `Flower ${doc.nextId}`, enabled: true, params: structuredClone(params) };
+    } else if (kind === 'leaf-layer') {
+      const params = defaults.layers.find((layer) => layer.kind === 'leaves')!.params;
+      node = { id, kind, x, y, label: `Leaf ${doc.nextId}`, enabled: true, params: structuredClone(params) };
+    } else if (kind === 'noise-texture') {
+      node = { id, kind, x, y, label: `Noise ${doc.nextId}`, params: { noiseType: 'perlin', patchSize: 24, seedOffset: 1 } };
+    } else {
+      node = { id, kind, x, y, label: 'Ground texture', params: structuredClone(defaults.ground) };
+    }
+    doc.nodes.push(node);
+  });
+}
+
+export function removeNode(id: string): void {
+  mutate('rebuild', (doc) => {
+    const node = doc.nodes.find((candidate) => candidate.id === id);
+    if (!node || node.kind === 'output') return;
+    doc.nodes = doc.nodes.filter((candidate) => candidate.id !== id);
+    doc.edges = doc.edges.filter((edge) => edge.from.node !== id && edge.to.node !== id);
   });
 }
 

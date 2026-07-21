@@ -1,15 +1,33 @@
 <script lang="ts">
-import { addEdge, removeEdgeAt, setLayerEnabled } from '../graph/store.js';
+import { paramSchemaFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { addEdge, removeEdgeAt, setLayerEnabled, setNodeParam } from '../graph/store.js';
+import { graph } from '../graph/store.js';
 import { LAYER_INPUT_PORTS, LAYER_OUTPUT_PORT, type GraphNode, type LayerNodeKind } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
+import ParamRow from './ParamRow.svelte';
 import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.svelte';
 
 let { node }: { node: Extract<GraphNode, { kind: LayerNodeKind }> } = $props();
 
 const inputPorts = LAYER_INPUT_PORTS[node.kind];
+const schema = paramSchemaFor(node.kind);
+const sections = [...new Set(schema.map((descriptor) => descriptor.section))];
+
+// Params whose inline values are overridden by a connected field.
+const drivenKeys = $derived(
+  new Set(
+    $graph.edges
+      .filter((edge) => edge.to.node === node.id)
+      .flatMap((edge) => DRIVEN_KEYS_BY_PORT[edge.to.port] ?? []),
+  ),
+);
 
 function connectPort(port: string, peer: TypedConnectorComponent): void {
   addEdge({ node: peer.graphNodeId, port: peer.portName }, { node: node.id, port });
+}
+
+function paramValue(key: string): number | string | boolean {
+  return (node.params as Record<string, number | string | boolean>)[key] ?? 0;
 }
 </script>
 
@@ -45,7 +63,19 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
       <span>{port.label}</span>
     </div>
   {/each}
-  <!-- TODO(phase2-commit3): inline parameter rows (sliders/colors/selects). -->
+  {#each sections as section, sectionIndex (section)}
+    <details open={sectionIndex === 0}>
+      <summary>{section}</summary>
+      {#each schema.filter((descriptor) => descriptor.section === section) as descriptor (descriptor.key)}
+        <ParamRow
+          {descriptor}
+          value={paramValue(descriptor.key)}
+          driven={drivenKeys.has(descriptor.key)}
+          onChange={(value) => setNodeParam(node.id, descriptor.key, value, descriptor.rebuild ? 'rebuild' : 'live')}
+        />
+      {/each}
+    </details>
+  {/each}
 </BaseNode>
 
 <style>
@@ -67,5 +97,18 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
     gap: 5px;
     margin-right: auto;
     cursor: pointer;
+  }
+  details {
+    border-top: 1px solid #30392c;
+    padding: 4px 0;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8fa17e;
+    padding: 3px 0;
   }
 </style>

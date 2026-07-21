@@ -3,8 +3,9 @@ import { describe, it } from 'node:test';
 import { createDefaultTerrainLayersConfig } from '../src/generator/config.js';
 import { compileGraph } from '../src/ui/graph/compile.js';
 import { createDefaultGraph } from '../src/ui/graph/default-graph.js';
+import { paramSchemaFor } from '../src/ui/graph/param-schema.js';
 import { validateGraph } from '../src/ui/graph/persist.js';
-import type { GraphNode, MeadowGraphV1 } from '../src/ui/graph/types.js';
+import type { GraphNode, LayerNodeKind, MeadowGraphV1 } from '../src/ui/graph/types.js';
 
 function outputNode(doc: MeadowGraphV1): Extract<GraphNode, { kind: 'output' }> {
   const node = doc.nodes.find((candidate) => candidate.kind === 'output');
@@ -80,6 +81,37 @@ describe('meadow node graph', () => {
     const grass = config.layers.find((layer) => layer.id === 'grass');
     assert.ok(grass && grass.kind === 'blades');
     assert.equal(grass.bindings.groundColor, false);
+  });
+
+  it('covers every layer-template param with exactly one widget descriptor', () => {
+    const defaults = createDefaultTerrainLayersConfig();
+    const templates: readonly [LayerNodeKind | 'ground-texture', Record<string, unknown>][] = [
+      ['grass-layer', defaults.layers.find((layer) => layer.kind === 'blades')!.params],
+      ['flower-layer', defaults.layers.find((layer) => layer.kind === 'flowers')!.params],
+      ['leaf-layer', defaults.layers.find((layer) => layer.kind === 'leaves')!.params],
+      ['ground-texture', defaults.ground],
+    ];
+    for (const [kind, params] of templates) {
+      const schema = paramSchemaFor(kind);
+      const schemaKeys = schema.map((descriptor) => descriptor.key);
+      assert.equal(new Set(schemaKeys).size, schemaKeys.length, `${kind} has duplicate descriptors`);
+      assert.deepEqual(
+        [...schemaKeys].sort(),
+        Object.keys(params).sort(),
+        `${kind} widget schema must cover its params exactly`,
+      );
+    }
+    assert.deepEqual(
+      paramSchemaFor('noise-texture')
+        .map((descriptor) => descriptor.key)
+        .sort(),
+      ['noiseType', 'patchSize', 'seedOffset'],
+    );
+    // The scheduling flags matter: at least one live grass param (uniform
+    // push) and the density param must be rebuild-class.
+    const grass = paramSchemaFor('grass-layer');
+    assert.equal(grass.find((descriptor) => descriptor.key === 'roughness')?.rebuild, false);
+    assert.equal(grass.find((descriptor) => descriptor.key === 'density')?.rebuild, true);
   });
 
   it('survives a serialization roundtrip and rejects corrupt documents', () => {

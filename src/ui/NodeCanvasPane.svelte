@@ -2,11 +2,14 @@
 import { Engine } from '@snap-engine/asset-base-svelte';
 import { Select } from '@snap-engine/snapline-svelte';
 import { onMount, tick } from 'svelte';
-import { currentGraph, graph } from './graph/store.js';
+import { addNode, currentGraph, graph } from './graph/store.js';
 import GroundTextureNode from './nodes/GroundTextureNode.svelte';
 import LayerNode from './nodes/LayerNode.svelte';
+import NoiseTextureNode from './nodes/NoiseTextureNode.svelte';
 import OutputNode from './nodes/OutputNode.svelte';
 import { connectorRegistry } from './nodes/TypedConnector.svelte';
+
+const hasGround = $derived($graph.nodes.some((node) => node.kind === 'ground-texture'));
 
 // Persisted edges become snapline lines only after every connector has
 // mounted and measured; the store's addEdge dedupe makes the resulting
@@ -37,12 +40,23 @@ onMount(() => {
           <OutputNode {node} />
         {:else if node.kind === 'ground-texture'}
           <GroundTextureNode {node} />
+        {:else if node.kind === 'noise-texture'}
+          <NoiseTextureNode {node} />
         {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
           <LayerNode {node} />
         {/if}
       {/each}
     </div>
   </Engine>
+  <!-- Palette floats above the engine layer; stop pointer events so adding a
+       node never doubles as a canvas interaction. -->
+  <div class="palette" onpointerdown={(event) => event.stopPropagation()}>
+    <button onclick={() => addNode('grass-layer')}>+ Grass</button>
+    <button onclick={() => addNode('flower-layer')}>+ Flower</button>
+    <button onclick={() => addNode('leaf-layer')}>+ Leaf</button>
+    <button onclick={() => addNode('noise-texture')}>+ Noise</button>
+    <button disabled={hasGround} onclick={() => addNode('ground-texture')}>+ Ground</button>
+  </div>
 </section>
 
 <style>
@@ -70,5 +84,22 @@ onMount(() => {
     background:
       radial-gradient(circle at 1px 1px, #222920 1px, transparent 0) 0 0 / 24px 24px,
       #10130f;
+  }
+  .palette {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 1100;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid #3c4737;
+    border-radius: 7px;
+    background: rgb(20 24 19 / 90%);
+    backdrop-filter: blur(7px);
+  }
+  .palette button {
+    padding: 4px 8px;
+    font-size: 10px;
   }
 </style>

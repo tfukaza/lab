@@ -63,11 +63,21 @@ const graphNodeId = getContext<string>('graphNodeId');
 
 const connector = new TypedConnectorComponent(engine, nodeObject, { name, maxConnectors, allowDragOut }, portType, graphNodeId);
 nodeObject.addConnectorObject(connector);
+
+// Component teardown (unmount, HMR) destroys connectors, which deletes their
+// snapline lines and fires the same disconnect callbacks as a user pick-up.
+// Those must NOT edit the document — the graph outlives its view. A callback
+// counts as user-initiated only while both endpoints are still registered
+// (each side deregisters before destroying itself).
+function isLive(candidate: TypedConnectorComponent): boolean {
+  return connectorRegistry.get(`${candidate.graphNodeId}:${candidate.portName}`) === candidate;
+}
+
 connector.connectorCallback.onConnectIncoming = (peer) => {
   if (peer instanceof TypedConnectorComponent) onConnect?.(peer);
 };
 connector.connectorCallback.onDisconnectIncoming = (peer) => {
-  if (peer instanceof TypedConnectorComponent) onDisconnect?.(peer);
+  if (peer instanceof TypedConnectorComponent && isLive(connector) && isLive(peer)) onDisconnect?.(peer);
 };
 
 let connectorDOM: HTMLDivElement | null = null;
