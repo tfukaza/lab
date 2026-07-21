@@ -1,6 +1,6 @@
 import { writable, get, type Readable } from 'svelte/store';
 import {
-  createDefaultTerrainLayersConfig,
+  createDefaultCompiledMeadow,
   TERRAIN_STAGE_KEYS,
   type TerrainStageKey,
 } from '../../generator/config.js';
@@ -129,7 +129,7 @@ export function setNodeParam(
 export function addNode(kind: Exclude<NodeKind, 'output'>): void {
   mutate('rebuild', (doc) => {
     if (kind === 'ground-texture' && doc.nodes.some((node) => node.kind === 'ground-texture')) return;
-    const defaults = createDefaultTerrainLayersConfig();
+    const defaults = createDefaultCompiledMeadow();
     const id = `n${doc.nextId++}`;
     // Cascade new nodes down the free top-left corner of the canvas.
     const x = 60 + (doc.nodes.length % 4) * 24;
@@ -150,8 +150,19 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
       node = { id, kind, x, y, label: `Math ${doc.nextId}`, params: { op: 'multiply', a: 1, b: 1 } };
     } else if (kind === 'random-field') {
       node = { id, kind, x, y, label: `Random ${doc.nextId}`, params: { seed: 1337 } };
+    } else if (kind === 'blade-model') {
+      const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
+      node = { id, kind, x, y, label: `Blade model ${doc.nextId}`, params: structuredClone(grass.models[0]!.params) };
+    } else if (kind === 'blade-material') {
+      const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
+      const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = grass.material;
+      void rootColorExpr;
+      void tipColorExpr;
+      void tint;
+      void groundColor;
+      node = { id, kind, x, y, label: `Blade material ${doc.nextId}`, params: structuredClone(materialParams) };
     } else {
-      node = { id, kind, x, y, label: 'Ground texture', params: { ...structuredClone(defaults.ground), seed: defaults.seed } };
+      node = { id, kind, x, y, label: 'Ground texture', params: structuredClone(defaults.ground) };
     }
     doc.nodes.push(node);
   });

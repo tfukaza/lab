@@ -40,7 +40,7 @@ export function generateBladeDebugTextureData(
     return data;
   }
   const blades = layer.params;
-  const expr = field === 'growth' ? layer.fields.height : layer.fields.tint;
+  const expr = field === 'growth' ? layer.fields.height : layer.material.tint;
   const groundSampler = field !== 'tilt' && fieldExprUsesGround(expr) ? createGroundColorSampler(ground.seed, ground) : null;
   const sampleExpr =
     field === 'tilt'

@@ -74,20 +74,72 @@ function fromControlGroup(group: string, prefix: string, section: string, exclud
     .map(({ control, key }) => numeric(key, control.label, section, control.min, control.max, control.step));
 }
 
+// The grass layer keeps placement only; geometry lives on the Blade Model
+// node and appearance on the Blade Material node.
 const GRASS_SCHEMA: readonly ParamDescriptor[] = [
-  numeric('seed', 'Layer seed', 'Blade cover', 0, 9999, 1),
-  ...fromControlGroup('Blade cover', 'blades', 'Blade cover'),
-  color('rootColor', 'Root color', 'Blade cover'),
-  color('tipColor', 'Tip color', 'Blade cover'),
-  color('glintColor', 'Glint color', 'Blade cover', false),
-  ...fromControlGroup('Blade patches', 'blades', 'Blade patches', ['growthSyncToGround']),
-  color('tintNoiseColor', 'Patch tint', 'Blade patches', false),
-  noiseTypeSelect('tintNoiseType', 'Tint noise type', 'Blade patches'),
-  noiseTypeSelect('growthNoiseType', 'Growth noise type', 'Blade patches'),
-  numeric('windInfluence', 'Wind influence', 'Blade cover', 0, 1.5, 0.01, false),
-].map((descriptor) =>
-  descriptor.widget === 'number' && GRASS_LIVE_KEYS.has(descriptor.key) ? { ...descriptor, rebuild: false } : descriptor,
-);
+  numeric('seed', 'Layer seed', 'Placement', 0, 9999, 1),
+  ...fromControlGroup('Blade cover', 'blades', 'Placement', [
+    'width',
+    'topWidth',
+    'height',
+    'tipDropRatio',
+    'normalCurveDegrees',
+    'normalFlatten',
+    'viewFacing',
+    'rootOcclusion',
+    'roughness',
+    'specularIntensity',
+    'glintSpread',
+    'glintTipBias',
+    'sideLightEvenness',
+    'diffuseDirectionality',
+  ]),
+  numeric('windInfluence', 'Wind influence', 'Placement', 0, 1.5, 0.01, false),
+  ...fromControlGroup('Blade patches', 'blades', 'Patches & growth', [
+    'growthSyncToGround',
+    'tintNoisePatchSize',
+    'tintNoiseStrength',
+    'groundBlend',
+    'rootGroundBlend',
+  ]),
+  noiseTypeSelect('growthNoiseType', 'Growth noise type', 'Patches & growth'),
+];
+
+function fromControl(path: string, section: string, rebuild = true): ParamDescriptor {
+  const control = CONTROL_SCHEMA.find((candidate) => candidate.path === path);
+  if (!control) throw new Error(`unknown control path ${path}`);
+  const key = path.split('.').pop()!;
+  return numeric(key, control.label, section, control.min, control.max, control.step, rebuild);
+}
+
+const BLADE_MODEL_SCHEMA: readonly ParamDescriptor[] = [
+  fromControl('blades.width', 'Geometry'),
+  fromControl('blades.topWidth', 'Geometry'),
+  fromControl('blades.height', 'Geometry'),
+  fromControl('blades.tipDropRatio', 'Geometry'),
+  fromControl('blades.normalCurveDegrees', 'Geometry'),
+  fromControl('blades.normalFlatten', 'Geometry'),
+];
+
+const BLADE_MATERIAL_SCHEMA: readonly ParamDescriptor[] = [
+  color('rootColor', 'Root color', 'Colors'),
+  color('tipColor', 'Tip color', 'Colors'),
+  color('glintColor', 'Glint color', 'Colors', false),
+  fromControl('blades.roughness', 'Shading', false),
+  fromControl('blades.specularIntensity', 'Shading', false),
+  fromControl('blades.glintSpread', 'Shading', false),
+  fromControl('blades.glintTipBias', 'Shading', false),
+  fromControl('blades.sideLightEvenness', 'Shading', false),
+  fromControl('blades.diffuseDirectionality', 'Shading', false),
+  fromControl('blades.rootOcclusion', 'Shading', false),
+  fromControl('blades.viewFacing', 'Shading', false),
+  color('tintNoiseColor', 'Patch tint', 'Tint', false),
+  fromControl('blades.tintNoiseStrength', 'Tint', false),
+  fromControl('blades.tintNoisePatchSize', 'Tint'),
+  noiseTypeSelect('tintNoiseType', 'Tint noise type', 'Tint'),
+  fromControl('blades.groundBlend', 'Ground blend'),
+  fromControl('blades.rootGroundBlend', 'Ground blend', false),
+];
 
 const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Flower cover', 0, 9999, 1),
@@ -153,7 +205,14 @@ const MATH_SCHEMA: readonly ParamDescriptor[] = [
 
 const RANDOM_FIELD_SCHEMA: readonly ParamDescriptor[] = [numeric('seed', 'Seed', 'Random', 0, 9999, 1)];
 
-type SchemaKind = LayerNodeKind | 'ground-texture' | 'noise-texture' | 'math' | 'random-field';
+type SchemaKind =
+  | LayerNodeKind
+  | 'ground-texture'
+  | 'noise-texture'
+  | 'math'
+  | 'random-field'
+  | 'blade-model'
+  | 'blade-material';
 
 const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'grass-layer': GRASS_SCHEMA,
@@ -163,6 +222,8 @@ const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'noise-texture': NOISE_SCHEMA,
   math: MATH_SCHEMA,
   'random-field': RANDOM_FIELD_SCHEMA,
+  'blade-model': BLADE_MODEL_SCHEMA,
+  'blade-material': BLADE_MATERIAL_SCHEMA,
 };
 
 export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
@@ -178,6 +239,8 @@ export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   density: ['growthNoiseType', 'growthNoisePatchSize'],
   tint: ['tintNoiseType', 'tintNoisePatchSize'],
   growth: ['growthNoiseType', 'growthNoisePatchSize'],
+  rootColor: ['rootColor'],
+  tipColor: ['tipColor'],
   a: ['a'],
   b: ['b'],
 };

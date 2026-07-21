@@ -1,9 +1,11 @@
 import type {
+  BladeMaterialParams,
   FieldMathOp,
   FlowerLayerParams,
-  GrassLayerParams,
+  GrassPlacementParams,
   InteractionSettings,
   LeafLayerParams,
+  OrigamiBladeParams,
   TerrainLabConfigV26,
   TerrainStageKey,
   WindSettings,
@@ -13,10 +15,18 @@ import type {
 // stable ids, owned by the graph store. Snapline objects are session-only
 // views of it and are never persisted.
 
-export type PortType = 'layer' | 'field' | 'color';
+export type PortType = 'layer' | 'field' | 'color' | 'model' | 'material';
 
 export type LayerNodeKind = 'grass-layer' | 'flower-layer' | 'leaf-layer';
-export type NodeKind = LayerNodeKind | 'output' | 'noise-texture' | 'ground-texture' | 'math' | 'random-field';
+export type NodeKind =
+  | LayerNodeKind
+  | 'output'
+  | 'noise-texture'
+  | 'ground-texture'
+  | 'math'
+  | 'random-field'
+  | 'blade-model'
+  | 'blade-material';
 
 export interface OutputInput {
   id: string;
@@ -55,13 +65,15 @@ interface GraphNodeBase {
 
 export type GraphNode =
   | (GraphNodeBase & { kind: 'output'; params: OutputNodeParams })
-  | (GraphNodeBase & { kind: 'grass-layer'; enabled: boolean; params: GrassLayerParams })
+  | (GraphNodeBase & { kind: 'grass-layer'; enabled: boolean; params: GrassPlacementParams })
   | (GraphNodeBase & { kind: 'flower-layer'; enabled: boolean; params: FlowerLayerParams })
   | (GraphNodeBase & { kind: 'leaf-layer'; enabled: boolean; params: LeafLayerParams })
   | (GraphNodeBase & { kind: 'noise-texture'; params: NoiseNodeParams })
   | (GraphNodeBase & { kind: 'ground-texture'; params: GroundNodeParams })
   | (GraphNodeBase & { kind: 'math'; params: MathNodeParams })
-  | (GraphNodeBase & { kind: 'random-field'; params: RandomFieldNodeParams });
+  | (GraphNodeBase & { kind: 'random-field'; params: RandomFieldNodeParams })
+  | (GraphNodeBase & { kind: 'blade-model'; params: OrigamiBladeParams })
+  | (GraphNodeBase & { kind: 'blade-material'; params: BladeMaterialParams });
 
 export interface GraphEdge {
   id: string;
@@ -90,7 +102,7 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export const GRAPH_DOC_VERSION = 2;
+export const GRAPH_DOC_VERSION = 3;
 
 export interface MeadowGraphDoc {
   version: typeof GRAPH_DOC_VERSION;
@@ -114,10 +126,10 @@ export const LAYER_OUTPUT_PORT: PortSpec = { name: 'layer-out', type: 'layer', d
 
 export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
   'grass-layer': [
+    { name: 'model', type: 'model', direction: 'in', label: 'Blade model' },
+    { name: 'material', type: 'material', direction: 'in', label: 'Material' },
     { name: 'height', type: 'field', direction: 'in', label: 'Height field' },
     { name: 'density', type: 'field', direction: 'in', label: 'Density field' },
-    { name: 'tint', type: 'field', direction: 'in', label: 'Tint field' },
-    { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
   ],
   'flower-layer': [{ name: 'growth', type: 'field', direction: 'in', label: 'Growth field' }],
   'leaf-layer': [
@@ -134,4 +146,12 @@ export const MATH_INPUT_PORTS: readonly PortSpec[] = [
 export const GROUND_OUTPUT_PORTS: readonly PortSpec[] = [
   { name: 'color-out', type: 'color', direction: 'out', label: 'Color' },
   { name: 'patches-out', type: 'field', direction: 'out', label: 'Patches' },
+];
+export const MODEL_OUTPUT_PORT: PortSpec = { name: 'model-out', type: 'model', direction: 'out', label: 'Model' };
+export const MATERIAL_OUTPUT_PORT: PortSpec = { name: 'material-out', type: 'material', direction: 'out', label: 'Material' };
+export const MATERIAL_INPUT_PORTS: readonly PortSpec[] = [
+  { name: 'rootColor', type: 'color', direction: 'in', label: 'Root color' },
+  { name: 'tipColor', type: 'color', direction: 'in', label: 'Tip color' },
+  { name: 'tint', type: 'field', direction: 'in', label: 'Tint field' },
+  { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
 ];

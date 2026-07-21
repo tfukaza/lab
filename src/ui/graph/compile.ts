@@ -1,7 +1,12 @@
 import {
+  createDefaultTerrainConfig,
+  type BladeMaterialParams,
+  type ColorExpr,
+  type CompiledBladeMaterial,
   type CompiledFoliageLayer,
   type CompiledMeadow,
   type FieldExpr,
+  type ModelSpec,
 } from '../../generator/config.js';
 import { GROWTH_SEED_SALT, TINT_SEED_SALT, type BladeNoiseType } from '../../generator/blade-patch-noise.js';
 import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
@@ -99,6 +104,88 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
     return source?.kind === 'ground-texture' && edge.from.port === 'color-out';
   };
 
+  /** Root/tip color ports on the material node; fallback = inline swatch. */
+  const resolveColor = (nodeId: string, port: string, fallback: string): ColorExpr => {
+    const edge = edgesByTarget.get(`${nodeId}:${port}`);
+    if (!edge) return { kind: 'constant', color: fallback };
+    const source = nodesById.get(edge.from.node);
+    // The color-ramp node arrives with phase 3 commit D; until a compatible
+    // source exists, any connection degrades to the inline swatch.
+    issues.push(`edge ${edge.id} into ${nodeId}:${port} has no compatible color source (${source?.kind ?? 'missing'})`);
+    return { kind: 'constant', color: fallback };
+  };
+
+  /** The grass model port: one Blade Model node, or the default origami spec. */
+  const resolveModel = (layerId: string): ModelSpec => {
+    const edge = edgesByTarget.get(`${layerId}:model`);
+    const source = edge ? nodesById.get(edge.from.node) : undefined;
+    if (source?.kind === 'blade-model') return { kind: 'origami', params: structuredClone(source.params) };
+    if (edge) issues.push(`edge ${edge.id} into ${layerId}:model has an incompatible source`);
+    else issues.push(`grass layer ${layerId} has no blade model connected; using the default origami blade`);
+    const blades = createDefaultTerrainConfig().blades;
+    return {
+      kind: 'origami',
+      params: {
+        width: blades.width,
+        topWidth: blades.topWidth,
+        height: blades.height,
+        tipDropRatio: blades.tipDropRatio,
+        normalCurveDegrees: blades.normalCurveDegrees,
+        normalFlatten: blades.normalFlatten,
+      },
+    };
+  };
+
+  /** The grass material port: one Blade Material node, or synthesized defaults. */
+  const resolveMaterial = (layerId: string, layerSeed: number): CompiledBladeMaterial => {
+    const edge = edgesByTarget.get(`${layerId}:material`);
+    const source = edge ? nodesById.get(edge.from.node) : undefined;
+    let params: BladeMaterialParams;
+    let materialNodeId: string | null = null;
+    if (source?.kind === 'blade-material') {
+      params = structuredClone(source.params);
+      materialNodeId = source.id;
+    } else {
+      if (edge) issues.push(`edge ${edge.id} into ${layerId}:material has an incompatible source`);
+      else issues.push(`grass layer ${layerId} has no material connected; using the default blade material`);
+      const blades = createDefaultTerrainConfig().blades;
+      params = {
+        rootColor: blades.rootColor,
+        tipColor: blades.tipColor,
+        glintColor: blades.glintColor,
+        roughness: blades.roughness,
+        specularIntensity: blades.specularIntensity,
+        glintSpread: blades.glintSpread,
+        glintTipBias: blades.glintTipBias,
+        sideLightEvenness: blades.sideLightEvenness,
+        diffuseDirectionality: blades.diffuseDirectionality,
+        rootOcclusion: blades.rootOcclusion,
+        viewFacing: blades.viewFacing,
+        tintNoiseColor: blades.tintNoiseColor,
+        tintNoiseStrength: blades.tintNoiseStrength,
+        tintNoisePatchSize: blades.tintNoisePatchSize,
+        tintNoiseType: blades.tintNoiseType,
+        groundBlend: blades.groundBlend,
+        rootGroundBlend: blades.rootGroundBlend,
+      };
+    }
+    // The tint fallback is seeded from the CONSUMING layer, so a material node
+    // shared by several grass layers gives the same look with per-layer phase.
+    const tintFallback = noiseExpr(params.tintNoiseType, params.tintNoisePatchSize, layerSeed ^ TINT_SEED_SALT);
+    return {
+      kind: 'standard',
+      ...params,
+      rootColorExpr: materialNodeId
+        ? resolveColor(materialNodeId, 'rootColor', params.rootColor)
+        : { kind: 'constant', color: params.rootColor },
+      tipColorExpr: materialNodeId
+        ? resolveColor(materialNodeId, 'tipColor', params.tipColor)
+        : { kind: 'constant', color: params.tipColor },
+      tint: materialNodeId ? resolveFieldInput(materialNodeId, 'tint', tintFallback) : tintFallback,
+      groundColor: materialNodeId ? hasColorEdge(materialNodeId, 'groundColor') : false,
+    };
+  };
+
   const layers: CompiledFoliageLayer[] = [];
   if (output && output.kind === 'output') {
     for (const input of output.params.inputs) {
@@ -120,16 +207,12 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
           kind: ENGINE_KIND_FOR_LAYER[node.kind],
           enabled: node.enabled,
           params: structuredClone(node.params),
+          models: [resolveModel(node.id)],
+          material: resolveMaterial(node.id, node.params.seed),
           fields: {
             height: resolveFieldInput(node.id, 'height', growthFallback),
             density: resolveFieldInput(node.id, 'density', growthFallback),
-            tint: resolveFieldInput(
-              node.id,
-              'tint',
-              noiseExpr(node.params.tintNoiseType, node.params.tintNoisePatchSize, node.params.seed ^ TINT_SEED_SALT),
-            ),
           },
-          groundColor: hasColorEdge(node.id, 'groundColor'),
         });
       } else {
         const growthFallback = noiseExpr(

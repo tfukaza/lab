@@ -192,7 +192,29 @@ function hashLayerId(id: string): number {
 }
 
 function setAllBladeViewFacing(config: CompiledMeadow, viewFacing: number): void {
-  for (const layer of config.layers) if (layer.kind === 'blades') layer.params.viewFacing = viewFacing;
+  for (const layer of config.layers) if (layer.kind === 'blades') layer.material.viewFacing = viewFacing;
+}
+
+// Geometry used when a grass layer's model port is unconnected AND the
+// compiler produced an empty model list (belt: compile also synthesizes one).
+const DEFAULT_ORIGAMI_BLADE = {
+  width: 0.29,
+  topWidth: 0.07,
+  height: 3.8,
+  tipDropRatio: 0.25,
+  normalCurveDegrees: 52,
+  normalFlatten: 0.77,
+} as const;
+
+// The mesh gradient bakes constant colors; ramp-driven colors arrive with the
+// per-instance color attributes (phase 3 commit D) and fall back to the
+// material's inline swatches here until then.
+function rootColorHex(material: CompiledGrassLayer['material']): string {
+  return material.rootColorExpr.kind === 'constant' ? material.rootColorExpr.color : material.rootColor;
+}
+
+function tipColorHex(material: CompiledGrassLayer['material']): string {
+  return material.tipColorExpr.kind === 'constant' ? material.tipColorExpr.color : material.tipColor;
 }
 
 // Per-apply bundle of the genuinely global systems every foliage layer shares:
@@ -909,24 +931,26 @@ class LabBladeCover {
 
   update(layer: CompiledGrassLayer, enabled: boolean, globals: FoliageGlobals): void {
     const blade = layer.params;
-    this.material.roughness = blade.roughness;
-    this.material.specularIntensity = blade.specularIntensity;
+    const material = layer.material;
+    const model = layer.models[0]?.params ?? DEFAULT_ORIGAMI_BLADE;
+    this.material.roughness = material.roughness;
+    this.material.specularIntensity = material.specularIntensity;
     this.material.environmentIntensity = 0;
     this.lightingPlugin.update(
-      blade.diffuseDirectionality,
-      blade.viewFacing,
-      blade.glintSpread,
-      Color3.FromHexString(blade.glintColor).toLinearSpace(),
-      blade.glintTipBias,
-      blade.sideLightEvenness,
-      blade.rootOcclusion,
-      blade.height,
-      blade.width,
-      blade.topWidth,
-      blade.tipDropRatio,
-      layer.groundColor ? blade.rootGroundBlend : 0,
-      Color3.FromHexString(blade.tintNoiseColor).toLinearSpace(),
-      blade.tintNoiseStrength,
+      material.diffuseDirectionality,
+      material.viewFacing,
+      material.glintSpread,
+      Color3.FromHexString(material.glintColor).toLinearSpace(),
+      material.glintTipBias,
+      material.sideLightEvenness,
+      material.rootOcclusion,
+      model.height,
+      model.width,
+      model.topWidth,
+      model.tipDropRatio,
+      material.groundColor ? material.rootGroundBlend : 0,
+      Color3.FromHexString(material.tintNoiseColor).toLinearSpace(),
+      material.tintNoiseStrength,
       {
         noisePatchSize: globals.wind.noisePatchSize,
         tiltDegrees: globals.wind.tiltDegrees * blade.windInfluence,
@@ -944,9 +968,9 @@ class LabBladeCover {
       },
       globals.seed,
     );
-    // Shader-only blade settings update uniforms above without paying to
+    // Shader-only material settings update uniforms above without paying to
     // regenerate the static geometry, placement matrices, or patch colors.
-    // The key lists only rebuild-class params so tint color/strength, glint,
+    // The key lists only rebuild-class inputs so tint color/strength, glint,
     // roughness, view facing, and the wind/interaction globals stay live.
     const key = JSON.stringify([
       enabled,
@@ -954,9 +978,6 @@ class LabBladeCover {
       blade.density,
       blade.spread,
       blade.groundOffset,
-      blade.width,
-      blade.topWidth,
-      blade.height,
       blade.scaleVariation,
       blade.tiltDegrees,
       blade.bendDegrees,
@@ -968,22 +989,13 @@ class LabBladeCover {
       blade.tiltNoiseStrength,
       blade.tiltVariationDegrees,
       blade.tiltDirectionJitterDegrees,
-      blade.normalCurveDegrees,
-      blade.normalFlatten,
-      blade.tipDropRatio,
-      blade.rootColor,
-      blade.tipColor,
-      blade.tintNoisePatchSize,
-      blade.tintNoiseType,
-      blade.growthNoisePatchSize,
-      blade.growthNoiseType,
-      blade.growthHeightVariation,
-      blade.growthMinimumHeightScale,
-      blade.growthDensityVariation,
-      blade.growthDensityExponent,
-      blade.groundBlend,
+      layer.models,
+      material.rootColorExpr,
+      material.tipColorExpr,
+      material.tint,
+      material.groundBlend,
+      material.groundColor,
       layer.fields,
-      layer.groundColor,
       globals.ground,
     ]);
     if (key === this.buildKey) return;
@@ -995,7 +1007,7 @@ class LabBladeCover {
       return;
     }
 
-    const { spread, groundOffset, width, topWidth, height, scaleVariation, tiltDegrees } = blade;
+    const { spread, groundOffset, scaleVariation, tiltDegrees } = blade;
     // Density (blades per square world unit) sets the candidate count; patch
     // noise thinning below may reject candidates, so the accepted count can
     // land under density * area.
@@ -1005,14 +1017,14 @@ class LabBladeCover {
       console.warn(`[terrain-lab] blade candidates capped at ${MAX_BLADE_CANDIDATES} (requested ${requestedCount})`);
     }
     this.mesh = this.createBladeMesh(
-      width,
-      topWidth,
-      height,
-      blade.rootColor,
-      blade.tipColor,
-      blade.normalCurveDegrees,
-      blade.normalFlatten,
-      blade.tipDropRatio,
+      model.width,
+      model.topWidth,
+      model.height,
+      rootColorHex(material),
+      tipColorHex(material),
+      model.normalCurveDegrees,
+      model.normalFlatten,
+      model.tipDropRatio,
     );
     this.mesh.material = this.material;
     this.mesh.receiveShadows = true;
@@ -1041,10 +1053,10 @@ class LabBladeCover {
     // Instance color carries only the optional whole-blade ground multiplier.
     // Tint is composed afterward in the shader so it can reach the selected
     // swatch at the tip instead of being muted by this ground match.
-    const groundBlend = layer.groundColor ? Math.max(0, Math.min(1, blade.groundBlend)) : 0;
-    const rootLinear = Color3.FromHexString(blade.rootColor).toLinearSpace();
-    const tipLinear = Color3.FromHexString(blade.tipColor).toLinearSpace();
-    const rootVisible = 1 - Math.max(0, Math.min(1, blade.rootOcclusion));
+    const groundBlend = material.groundColor ? Math.max(0, Math.min(1, material.groundBlend)) : 0;
+    const rootLinear = Color3.FromHexString(rootColorHex(material)).toLinearSpace();
+    const tipLinear = Color3.FromHexString(tipColorHex(material)).toLinearSpace();
+    const rootVisible = 1 - Math.max(0, Math.min(1, material.rootOcclusion));
     const midColor = {
       r: Math.max(0.001, (rootLinear.r * rootVisible + tipLinear.r) / 2),
       g: Math.max(0.001, (rootLinear.g * rootVisible + tipLinear.g) / 2),
@@ -1056,7 +1068,7 @@ class LabBladeCover {
     const sampleHeight = compileFieldExpr(layer.fields.height, globals.fieldContext);
     const densityMatchesHeight = JSON.stringify(layer.fields.density) === JSON.stringify(layer.fields.height);
     const sampleDensity = densityMatchesHeight ? null : compileFieldExpr(layer.fields.density, globals.fieldContext);
-    const sampleTint = compileFieldExpr(layer.fields.tint, globals.fieldContext);
+    const sampleTint = compileFieldExpr(material.tint, globals.fieldContext);
     let accepted = 0;
     for (let index = 0; index < count; index++) {
       const column = index % side,
@@ -1663,8 +1675,7 @@ export class TerrainLabScene {
         debugLayer?.id,
         debugLayer?.params.seed,
         debugLayer?.params.spread,
-        debugLayer?.params.tintNoiseType,
-        debugLayer?.params.tintNoisePatchSize,
+        debugLayer?.material.tint,
         debugLayer?.params.growthNoiseType,
         debugLayer?.params.growthNoisePatchSize,
         debugLayer?.params.tiltNoisePatchSize,

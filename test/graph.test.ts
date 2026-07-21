@@ -117,22 +117,67 @@ describe('meadow node graph', () => {
     assert.equal(cyclicGrass.fields.density.kind, 'math');
   });
 
-  it('treats a missing ground-color edge as groundColor: false', () => {
+  it('treats a missing ground-color edge as groundColor: false on the material', () => {
     const doc = createDefaultGraph();
-    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'groundColor'));
+    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass-mat' && edge.to.port === 'groundColor'));
     const { compiled } = compileGraph(doc);
     const grass = compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(grass && grass.kind === 'blades');
-    assert.equal(grass.groundColor, false);
+    assert.equal(grass.material.groundColor, false);
+  });
+
+  it('migrates v2 documents by decomposing grass into model and material nodes', () => {
+    // A faithful v2 document: monolithic grass params, no model/material nodes.
+    const v2 = JSON.parse(JSON.stringify(createDefaultGraph())) as Record<string, unknown>;
+    v2.version = 2;
+    const nodes = v2.nodes as { id: string; kind: string; params: Record<string, unknown> }[];
+    const grass = nodes.find((node) => node.kind === 'grass-layer')!;
+    const model = nodes.find((node) => node.kind === 'blade-model')!;
+    const material = nodes.find((node) => node.kind === 'blade-material')!;
+    Object.assign(grass.params, model.params, material.params);
+    v2.nodes = nodes.filter((node) => node.kind !== 'blade-model' && node.kind !== 'blade-material');
+    const edges = (v2.edges as { from: { node: string; port: string }; to: { node: string; port: string } }[]).filter(
+      (edge) => edge.from.node !== 'grass-model' && edge.from.node !== 'grass-mat',
+    );
+    // v2 wired tint/groundColor straight into the grass node.
+    for (const edge of edges) if (edge.to.node === 'grass-mat') edge.to.node = 'grass';
+    v2.edges = edges;
+
+    const migrated = validateGraph(migrateStoredGraph(v2));
+    assert.ok(migrated);
+    assert.equal(migrated.version, 3);
+    const spawnedModel = migrated.nodes.find((node) => node.kind === 'blade-model');
+    const spawnedMaterial = migrated.nodes.find((node) => node.kind === 'blade-material');
+    assert.ok(spawnedModel && spawnedMaterial);
+    assert.equal(spawnedModel.id, 'grass-model');
+    assert.equal(spawnedMaterial.id, 'grass-mat');
+    // Compiled output is equivalent to the default meadow.
+    const { compiled, issues } = compileGraph(migrated);
+    assert.deepEqual(issues, []);
+    assert.deepEqual(compiled, createDefaultCompiledMeadow());
   });
 
   it('covers every layer-template param with exactly one widget descriptor', () => {
     const defaults = createDefaultTerrainLayersConfig();
-    const templates: readonly [LayerNodeKind | 'ground-texture', Record<string, unknown>][] = [
-      ['grass-layer', defaults.layers.find((layer) => layer.kind === 'blades')!.params],
+    const compiledDefaults = createDefaultCompiledMeadow();
+    const compiledGrass = compiledDefaults.layers.find((layer) => layer.kind === 'blades')!;
+    assert.ok(compiledGrass.kind === 'blades');
+    const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = compiledGrass.material;
+    void _kind;
+    void rootColorExpr;
+    void tipColorExpr;
+    void tint;
+    void groundColor;
+    const templates: readonly [
+      LayerNodeKind | 'ground-texture' | 'blade-model' | 'blade-material',
+      Record<string, unknown>,
+    ][] = [
+      ['grass-layer', compiledGrass.params],
+      ['blade-model', { ...compiledGrass.models[0]!.params }],
+      ['blade-material', materialParams],
       ['flower-layer', defaults.layers.find((layer) => layer.kind === 'flowers')!.params],
       ['leaf-layer', defaults.layers.find((layer) => layer.kind === 'leaves')!.params],
-      ['ground-texture', { ...defaults.ground, seed: defaults.seed }],
+      ['ground-texture', compiledDefaults.ground],
     ];
     for (const [kind, params] of templates) {
       const schema = paramSchemaFor(kind);
@@ -150,19 +195,35 @@ describe('meadow node graph', () => {
         .sort(),
       ['noiseType', 'patchSize', 'seed'],
     );
-    // The scheduling flags matter: at least one live grass param (uniform
-    // push) and the density param must be rebuild-class.
-    const grass = paramSchemaFor('grass-layer');
-    assert.equal(grass.find((descriptor) => descriptor.key === 'roughness')?.rebuild, false);
-    assert.equal(grass.find((descriptor) => descriptor.key === 'density')?.rebuild, true);
+    // The scheduling flags matter: material uniforms stay live while
+    // placement edits are rebuild-class.
+    const materialSchema = paramSchemaFor('blade-material');
+    assert.equal(materialSchema.find((descriptor) => descriptor.key === 'roughness')?.rebuild, false);
+    assert.equal(materialSchema.find((descriptor) => descriptor.key === 'viewFacing')?.rebuild, false);
+    const grassSchema = paramSchemaFor('grass-layer');
+    assert.equal(grassSchema.find((descriptor) => descriptor.key === 'density')?.rebuild, true);
   });
 
   it('migrates v1 documents: seeds fan out and noise fields keep their appearance', () => {
-    // Build a faithful v1 document: global seed on the output node, noise
-    // nodes with seedOffset, no per-layer seeds.
+    // Build a faithful v1 document: monolithic grass node, global seed on
+    // the output node, noise nodes with seedOffset, no per-layer seeds.
     const v1 = JSON.parse(JSON.stringify(createDefaultGraph())) as Record<string, unknown>;
     v1.version = 1;
-    const nodes = v1.nodes as { kind: string; params: Record<string, unknown> }[];
+    let nodes = v1.nodes as { id: string; kind: string; params: Record<string, unknown> }[];
+    const monolithicGrass = nodes.find((node) => node.kind === 'grass-layer')!;
+    Object.assign(
+      monolithicGrass.params,
+      nodes.find((node) => node.kind === 'blade-model')!.params,
+      nodes.find((node) => node.kind === 'blade-material')!.params,
+    );
+    nodes = nodes.filter((node) => node.kind !== 'blade-model' && node.kind !== 'blade-material');
+    v1.nodes = nodes;
+    v1.edges = (v1.edges as { from: { node: string }; to: { node: string } }[]).filter(
+      (edge) => edge.from.node !== 'grass-model' && edge.from.node !== 'grass-mat',
+    );
+    for (const edge of v1.edges as { to: { node: string } }[]) {
+      if (edge.to.node === 'grass-mat') edge.to.node = 'grass';
+    }
     for (const node of nodes) {
       if (node.kind === 'output') node.params.seed = 2024;
       if (['grass-layer', 'flower-layer', 'leaf-layer', 'ground-texture'].includes(node.kind)) delete node.params.seed;
@@ -176,7 +237,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v1));
     assert.ok(migrated);
-    assert.equal(migrated.version, 2);
+    assert.equal(migrated.version, 3);
     assert.equal(migrated.globals.seed, 2024);
     const output = outputNode(migrated);
     assert.ok(!('seed' in output.params));

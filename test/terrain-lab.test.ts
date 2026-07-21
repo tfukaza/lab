@@ -304,8 +304,8 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /this\.material\.albedoColor = Color3\.White\(\)/);
     assert.match(scene, /this\.material\.emissiveColor = Color3\.FromHexString\('#52663a'\)/);
     assert.match(scene, /this\.material\.emissiveIntensity = 0\.08/);
-    assert.match(scene, /this\.material\.roughness = blade\.roughness/);
-    assert.match(scene, /this\.material\.specularIntensity = blade\.specularIntensity/);
+    assert.match(scene, /this\.material\.roughness = material\.roughness/);
+    assert.match(scene, /this\.material\.specularIntensity = material\.specularIntensity/);
     assert.match(bladeLighting, /vBladeGlintWeight = mix/);
     assert.match(bladeLighting, /smoothstep\(0\.45, 1\.0, bladeGlintHeightRatio\)/);
     assert.match(bladeLighting, /bladeGlintGate\(info\.L\)\*vBladeGlintWeight/);
@@ -449,7 +449,7 @@ describe('independent terrain laboratory', () => {
       scene,
       /const deltaSeconds = this\.engine\.getDeltaTime\(\) \/ 1000;\s+this\.advanceAutoFlyby\(deltaSeconds\);\s+for \(const cover of this\.foliage\.values\(\)\) cover\.advanceWind\(deltaSeconds\)/,
     );
-    assert.match(scene, /Shader-only blade settings update uniforms above/);
+    assert.match(scene, /Shader-only material settings update uniforms above/);
   });
 
   it('drags a ground sphere that sends RGB contact displacement to blade uniforms', () => {

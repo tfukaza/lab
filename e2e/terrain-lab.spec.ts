@@ -89,14 +89,16 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
         enabled: boolean;
         params: Record<string, unknown>;
         fields: Record<string, { kind: string; seed?: number }>;
+        models?: { kind: string; params: Record<string, unknown> }[];
+        material?: Record<string, unknown>;
         groundColor?: boolean;
       }[];
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(2);
-  expect(payload.graph.nodes).toHaveLength(7);
-  expect(payload.graph.edges).toHaveLength(13);
+  expect(payload.graph.version).toBe(3);
+  expect(payload.graph.nodes).toHaveLength(9);
+  expect(payload.graph.edges).toHaveLength(15);
   const copied = payload.compiled;
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
@@ -123,28 +125,39 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     ['flower-blue', 'flowers', true],
   ]);
   expect(copied.layers[0]!.params).toMatchObject({
-    width: 0.29,
-    topWidth: 0.07,
-    rootOcclusion: 0.88,
+    seed: 1337,
+    density: 9.2,
+    spread: 104,
+    tiltDegrees: 35,
+    growthNoisePatchSize: 21,
+    windInfluence: 1,
+  });
+  expect(copied.layers[0]!.models).toEqual([
+    {
+      kind: 'origami',
+      params: { width: 0.29, topWidth: 0.07, height: 3.8, tipDropRatio: 0.25, normalCurveDegrees: 52, normalFlatten: 0.77 },
+    },
+  ]);
+  expect(copied.layers[0]!.material).toMatchObject({
+    kind: 'standard',
+    rootColor: '#587f49',
+    tipColor: '#91b86f',
     roughness: 0.14,
     specularIntensity: 0.06,
     glintSpread: 0.37,
     glintTipBias: 0.85,
     sideLightEvenness: 1,
-    tiltDegrees: 35,
-    tintNoisePatchSize: 25,
-    tintNoiseStrength: 1.35,
+    rootOcclusion: 0.88,
     tintNoiseColor: '#ffde0a',
-    rootColor: '#587f49',
-    tipColor: '#91b86f',
+    tintNoiseStrength: 1.35,
     rootGroundBlend: 0.7,
-    growthNoisePatchSize: 21,
-    windInfluence: 1,
+    groundColor: true,
+    rootColorExpr: { kind: 'constant', color: '#587f49' },
+    tipColorExpr: { kind: 'constant', color: '#91b86f' },
   });
+  expect(copied.layers[0]!.material!.tint).toMatchObject({ kind: 'noise', type: 'perlin', patchSize: 25 });
   expect(copied.layers[0]!.fields.height).toEqual({ kind: 'ground' });
   expect(copied.layers[0]!.fields.density).toEqual({ kind: 'ground' });
-  expect(copied.layers[0]!.fields.tint).toMatchObject({ kind: 'noise', type: 'perlin', patchSize: 25 });
-  expect(copied.layers[0]!.groundColor).toBe(true);
   expect(copied.layers[1]!.params).toMatchObject({
     clumpCount: 16,
     maxPlantsPerClump: 8,

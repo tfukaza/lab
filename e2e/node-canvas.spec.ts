@@ -23,15 +23,25 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
-  // The default graph: ground + grass + leaf + three flower layers + output,
-  // fully wired (13 edges) with the meadow's default 280 flowers.
+  // The default graph: ground + decomposed grass (model + material) + leaf +
+  // three flower layers + output, fully wired (15 edges), 280 flowers.
   const nodes = page.locator("[data-snapline-type='node']");
-  await expect(nodes).toHaveCount(7);
-  for (const title of ['Ground texture', 'Grass', 'Leaf', 'Flower White', 'Flower Yellow', 'Flower Blue', 'Output']) {
+  await expect(nodes).toHaveCount(9);
+  for (const title of [
+    'Ground texture',
+    'Blade model',
+    'Blade material',
+    'Grass',
+    'Leaf',
+    'Flower White',
+    'Flower Yellow',
+    'Flower Blue',
+    'Output',
+  ]) {
     await expect(nodes.filter({ hasText: title }).first()).toBeVisible();
   }
   const lines = page.locator("[data-snapline-type='connector-line']");
-  await expect(lines).toHaveCount(13);
+  await expect(lines).toHaveCount(15);
   await expect(lab).toHaveAttribute('data-flower-instances', '280');
 
   // Disabling one flower layer removes exactly its share of instances.
@@ -50,13 +60,13 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await expect(lab).toHaveAttribute('data-flower-instances', '280', { timeout: 10_000 });
   await expect(page.getByRole('checkbox', { name: 'Flower Blue enabled' })).toBeChecked();
 
-  // A new typed connection: ground patches (field) into the grass tint field.
+  // A new typed connection: ground patches (field) into the material's tint.
   const groundNode = nodes.filter({ has: page.getByRole('heading', { name: 'Ground texture' }) }).first();
-  const grassNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();
+  const materialNode = nodes.filter({ has: page.getByRole('heading', { name: 'Blade material' }) }).first();
   const patchesOut = groundNode.locator("[data-snapline-name='patches-out']");
-  const tintIn = grassNode.locator("[data-snapline-name='tint']");
+  const tintIn = materialNode.locator("[data-snapline-name='tint']");
   await dragFromTo(page, await centerOf(patchesOut), await centerOf(tintIn));
-  await expect(lines).toHaveCount(14);
+  await expect(lines).toHaveCount(16);
 
   // Split orientation still toggles with the graph live.
   const workspace = page.locator('.workspace');
@@ -64,7 +74,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await page.getByRole('button', { name: 'Toggle split orientation' }).click();
   await expect(workspace).toHaveAttribute('data-split', 'horizontal');
   await expect(page.locator('.viewport canvas')).toBeVisible();
-  await expect(nodes).toHaveCount(7);
+  await expect(nodes).toHaveCount(9);
   await page.getByRole('button', { name: 'Toggle split orientation' }).click();
   await expect(workspace).toHaveAttribute('data-split', 'vertical');
 
@@ -92,7 +102,7 @@ test('node widgets edit parameters without fighting node drag or port types', as
   // Editing blade density through the grass node reshapes the meadow: the
   // instance count lands in the sparse range the old sidebar test asserted.
   // Param sections start collapsed; expand the blade cover section first.
-  await grassNode.locator('summary', { hasText: 'Blade cover' }).click();
+  await grassNode.locator('summary', { hasText: 'Placement' }).click();
   const density = grassNode.getByRole('spinbutton', { name: 'Blade density' });
   await density.fill('0.09');
   await density.dispatchEvent('change');
@@ -118,12 +128,14 @@ test('node widgets edit parameters without fighting node drag or port types', as
     .toBeGreaterThan(1000);
 
   // Port types are enforced: a color output cannot land on a field input.
+  // (Target the grass height port — its neighbors are model/material/density
+  // ports, so the 30px drop radius cannot snap onto a compatible color port.)
   const groundNode = nodes.filter({ has: page.getByRole('heading', { name: 'Ground texture' }) }).first();
   const colorOut = groundNode.locator("[data-snapline-name='color-out']");
-  const tintIn = grassNode.locator("[data-snapline-name='tint']");
+  const heightIn = grassNode.locator("[data-snapline-name='height']");
   const lineCount = await lines.count();
   const from = await colorOut.boundingBox();
-  const to = await tintIn.boundingBox();
+  const to = await heightIn.boundingBox();
   await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
   await page.mouse.down();
   await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, { steps: 12 });
@@ -149,6 +161,10 @@ test('node widgets edit parameters without fighting node drag or port types', as
   const mathNode = nodes.filter({ has: page.getByRole('heading', { name: /^Math \d/ }) }).first();
   await expect(noiseNode).toBeVisible();
   await expect(mathNode).toBeVisible();
+  // The palette cascades new nodes close together; drag the noise node aside
+  // by its header so both nodes' ports are unobstructed.
+  const noiseHeader = await centerOf(noiseNode.locator('header'));
+  await dragFromTo(page, noiseHeader, { x: noiseHeader.x - 55, y: noiseHeader.y + 190 });
 
   const fieldOut = noiseNode.locator("[data-snapline-name='field-out']");
   const mathA = mathNode.locator("[data-snapline-name='a']");
@@ -192,13 +208,13 @@ test('canvas pans and zooms while nodes stay deletable and connectable', async (
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const nodes = page.locator("[data-snapline-type='node']");
-  await expect(nodes).toHaveCount(7);
+  await expect(nodes).toHaveCount(9);
 
   // Palette add + header ✕ delete round-trips the node count.
   await page.getByRole('button', { name: '+ Noise', exact: true }).click();
-  await expect(nodes).toHaveCount(8);
+  await expect(nodes).toHaveCount(10);
   await page.getByRole('button', { name: /^Delete Noise/ }).click();
-  await expect(nodes).toHaveCount(7);
+  await expect(nodes).toHaveCount(9);
 
   // Background drag pans the canvas: nodes shift on screen.
   const grassNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();
@@ -222,7 +238,10 @@ test('canvas pans and zooms while nodes stay deletable and connectable', async (
   const lineCount = await lines.count();
   const groundNode = nodes.filter({ has: page.getByRole('heading', { name: 'Ground texture' }) }).first();
   const patchesOut = groundNode.locator("[data-snapline-name='patches-out']");
-  const tintIn = grassNode.locator("[data-snapline-name='tint']");
+  const tintIn = nodes
+    .filter({ has: page.getByRole('heading', { name: 'Blade material' }) })
+    .first()
+    .locator("[data-snapline-name='tint']");
   await dragFromTo(page, await centerOf(patchesOut), await centerOf(tintIn));
   await expect(lines).toHaveCount(lineCount + 1);
 

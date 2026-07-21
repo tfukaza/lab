@@ -69,4 +69,10 @@ onDestroy(() => {
   svg[data-port-type='color'] path {
     stroke: #d89a4e;
   }
+  svg[data-port-type='model'] path {
+    stroke: #4ec9b0;
+  }
+  svg[data-port-type='material'] path {
+    stroke: #d86a8a;
+  }
 </style>

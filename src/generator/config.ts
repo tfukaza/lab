@@ -6,7 +6,7 @@ import {
   type BladeNoiseType,
   type FieldSource,
 } from './blade-patch-noise.js';
-import type { FieldExpr } from './field-expr.js';
+import type { ColorExpr, FieldExpr } from './field-expr.js';
 
 export { BLADE_NOISE_TYPES, type BladeNoiseType, type FieldSource } from './blade-patch-noise.js';
 export {
@@ -969,13 +969,66 @@ export function createDefaultTerrainLayersConfig(): TerrainLayersConfigV27 {
 // the engine never synthesizes fallbacks).
 // ---------------------------------------------------------------------------
 
+// --- Grass decomposition: model (geometry), material (appearance), and the
+// --- layer itself (placement). Each is its own node in the graph.
+
+export interface OrigamiBladeParams {
+  width: number;
+  topWidth: number;
+  height: number;
+  tipDropRatio: number;
+  normalCurveDegrees: number;
+  normalFlatten: number;
+}
+
+/** List-ready: future kinds ('imported', …) and multi-model random pick slot in here. */
+export type ModelSpec = { kind: 'origami'; params: OrigamiBladeParams };
+
+/** Inline params of the Blade Material node (appearance fallbacks + uniforms). */
+export interface BladeMaterialParams {
+  rootColor: string;
+  tipColor: string;
+  glintColor: string;
+  roughness: number;
+  specularIntensity: number;
+  glintSpread: number;
+  glintTipBias: number;
+  sideLightEvenness: number;
+  diffuseDirectionality: number;
+  rootOcclusion: number;
+  viewFacing: number;
+  tintNoiseColor: string;
+  tintNoiseStrength: number;
+  tintNoisePatchSize: number;
+  tintNoiseType: BladeNoiseType;
+  groundBlend: number;
+  rootGroundBlend: number;
+}
+
+/** The compiled appearance program: params plus resolved color/tint sources. */
+export interface CompiledBladeMaterial extends BladeMaterialParams {
+  kind: 'standard';
+  rootColorExpr: ColorExpr;
+  tipColorExpr: ColorExpr;
+  tint: FieldExpr;
+  groundColor: boolean;
+}
+
+// Placement-only params left on the grass layer node.
+export type GrassPlacementParams = Omit<
+  GrassLayerParams,
+  | keyof OrigamiBladeParams
+  | keyof BladeMaterialParams
+>;
+
 export interface CompiledGrassLayer {
   id: string;
   kind: 'blades';
   enabled: boolean;
-  params: GrassLayerParams;
-  fields: { height: FieldExpr; density: FieldExpr; tint: FieldExpr };
-  groundColor: boolean;
+  params: GrassPlacementParams;
+  models: ModelSpec[];
+  material: CompiledBladeMaterial;
+  fields: { height: FieldExpr; density: FieldExpr };
 }
 
 export interface CompiledFlowerLayer {
@@ -1048,17 +1101,71 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
     if (layer.kind === 'blades') {
       const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };
       const tintInline = { type: layer.params.tintNoiseType, patchSize: layer.params.tintNoisePatchSize };
+      const {
+        width,
+        topWidth,
+        height,
+        tipDropRatio,
+        normalCurveDegrees,
+        normalFlatten,
+        rootColor,
+        tipColor,
+        glintColor,
+        roughness,
+        specularIntensity,
+        glintSpread,
+        glintTipBias,
+        sideLightEvenness,
+        diffuseDirectionality,
+        rootOcclusion,
+        viewFacing,
+        tintNoiseColor,
+        tintNoiseStrength,
+        tintNoisePatchSize,
+        tintNoiseType,
+        groundBlend,
+        rootGroundBlend,
+        ...placement
+      } = layer.params;
       return {
         id: layer.id,
         kind: 'blades',
         enabled: layer.enabled,
-        params: layer.params,
+        params: placement,
+        models: [
+          {
+            kind: 'origami',
+            params: { width, topWidth, height, tipDropRatio, normalCurveDegrees, normalFlatten },
+          },
+        ],
+        material: {
+          kind: 'standard',
+          rootColor,
+          tipColor,
+          glintColor,
+          roughness,
+          specularIntensity,
+          glintSpread,
+          glintTipBias,
+          sideLightEvenness,
+          diffuseDirectionality,
+          rootOcclusion,
+          viewFacing,
+          tintNoiseColor,
+          tintNoiseStrength,
+          tintNoisePatchSize,
+          tintNoiseType,
+          groundBlend,
+          rootGroundBlend,
+          rootColorExpr: { kind: 'constant', color: rootColor },
+          tipColorExpr: { kind: 'constant', color: tipColor },
+          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
+          groundColor: layer.bindings.groundColor,
+        },
         fields: {
           height: fieldExprFromSource(layer.bindings.height, inline, 'growth', layer.params.seed),
           density: fieldExprFromSource(layer.bindings.density, inline, 'growth', layer.params.seed),
-          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
         },
-        groundColor: layer.bindings.groundColor,
       };
     }
     const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };

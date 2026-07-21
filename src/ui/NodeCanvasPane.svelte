@@ -3,6 +3,8 @@ import { Camera, Engine } from '@snap-engine/asset-base-svelte';
 import { Select } from '@snap-engine/snapline-svelte';
 import { onMount, tick } from 'svelte';
 import { addNode, currentGraph, graph } from './graph/store.js';
+import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
+import BladeModelNode from './nodes/BladeModelNode.svelte';
 import GroundTextureNode from './nodes/GroundTextureNode.svelte';
 import LayerNode from './nodes/LayerNode.svelte';
 import MathNode from './nodes/MathNode.svelte';
@@ -49,6 +51,10 @@ onMount(() => {
             <MathNode {node} />
           {:else if node.kind === 'random-field'}
             <RandomFieldNode {node} />
+          {:else if node.kind === 'blade-model'}
+            <BladeModelNode {node} />
+          {:else if node.kind === 'blade-material'}
+            <BladeMaterialNode {node} />
           {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
             <LayerNode {node} />
           {/if}
@@ -65,6 +71,8 @@ onMount(() => {
     <button onclick={() => addNode('noise-texture')}>+ Noise</button>
     <button onclick={() => addNode('math')}>+ Math</button>
     <button onclick={() => addNode('random-field')}>+ Random</button>
+    <button onclick={() => addNode('blade-model')}>+ Blade model</button>
+    <button onclick={() => addNode('blade-material')}>+ Material</button>
     <button disabled={hasGround} onclick={() => addNode('ground-texture')}>+ Ground</button>
   </div>
 </section>

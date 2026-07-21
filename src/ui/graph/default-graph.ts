@@ -1,4 +1,4 @@
-import { createDefaultTerrainLayersConfig } from '../../generator/config.js';
+import { createDefaultCompiledMeadow } from '../../generator/config.js';
 import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
 
 const LAYER_KIND_FOR_ENGINE = { blades: 'grass-layer', flowers: 'flower-layer', leaves: 'leaf-layer' } as const;
@@ -12,37 +12,38 @@ function layerLabel(id: string): string {
 
 /**
  * The out-of-the-box graph reproduces today's meadow: a ground-texture node
- * drives growth (patches) and ground color for one grass layer, one leaf
- * layer, and the three per-color flower layers, all combined by the output
- * node. Compiling this graph must equal createDefaultTerrainLayersConfig().
+ * drives growth (patches) and ground color; the grass layer is decomposed
+ * into its Blade Model (geometry) and Blade Material (appearance) nodes; the
+ * output node combines the five layers. Compiling this graph must equal
+ * createDefaultCompiledMeadow().
  */
 export function createDefaultGraph(): MeadowGraphDoc {
-  const compiled = createDefaultTerrainLayersConfig();
+  const compiled = createDefaultCompiledMeadow();
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
   let nextId = 1;
   const edgeId = (): string => `e${nextId++}`;
 
-  // Positions assume collapsed param sections; the canvas pans and zooms for
-  // anything wider. Layer order below is grass, leaf, then the flower colors.
+  // Three columns, positions assuming collapsed param sections; the canvas
+  // pans and zooms for anything wider.
   nodes.push({
     id: 'ground',
     kind: 'ground-texture',
     x: 30,
     y: 40,
     label: 'Ground texture',
-    params: { ...compiled.ground, seed: compiled.seed },
+    params: { ...compiled.ground },
   });
 
   const layerColumn = [
     { x: 300, y: 40 },
     { x: 300, y: 330 },
-    { x: 30, y: 290 },
-    { x: 30, y: 520 },
     { x: 300, y: 560 },
+    { x: 570, y: 40 },
+    { x: 570, y: 270 },
   ];
   compiled.layers.forEach((layer, index) => {
-    const position = layerColumn[index] ?? { x: 380 + 320 * Math.floor(index / 3), y: 40 + 200 * (index % 3) };
+    const position = layerColumn[index] ?? { x: 570 + 270 * Math.floor(index / 3), y: 40 + 230 * (index % 3) };
     nodes.push({
       id: layer.id,
       kind: LAYER_KIND_FOR_ENGINE[layer.kind],
@@ -53,16 +54,31 @@ export function createDefaultGraph(): MeadowGraphDoc {
       params: layer.params,
     } as GraphNode);
     if (layer.kind === 'blades') {
-      if (layer.bindings.height.kind === 'ground')
+      // The grass layer's model and material live in their own nodes.
+      const modelId = `${layer.id}-model`;
+      const materialId = `${layer.id}-mat`;
+      const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = layer.material;
+      nodes.push(
+        { id: modelId, kind: 'blade-model', x: 30, y: 290, label: 'Blade model', params: layer.models[0]!.params },
+        { id: materialId, kind: 'blade-material', x: 30, y: 520, label: 'Blade material', params: materialParams },
+      );
+      edges.push(
+        { id: edgeId(), from: { node: modelId, port: 'model-out' }, to: { node: layer.id, port: 'model' } },
+        { id: edgeId(), from: { node: materialId, port: 'material-out' }, to: { node: layer.id, port: 'material' } },
+      );
+      if (layer.fields.height.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'height' } });
-      if (layer.bindings.density.kind === 'ground')
+      if (layer.fields.density.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'density' } });
-      if (layer.bindings.groundColor)
-        edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: layer.id, port: 'groundColor' } });
+      if (groundColor)
+        edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: materialId, port: 'groundColor' } });
+      void rootColorExpr;
+      void tipColorExpr;
+      void tint;
     } else {
-      if (layer.bindings.growth.kind === 'ground')
+      if (layer.fields.growth.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'growth' } });
-      if (layer.kind === 'leaves' && layer.bindings.groundColor)
+      if (layer.kind === 'leaves' && layer.groundColor)
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: layer.id, port: 'groundColor' } });
     }
   });
@@ -81,13 +97,13 @@ export function createDefaultGraph(): MeadowGraphDoc {
     id: 'output',
     kind: 'output',
     x: 570,
-    y: 40,
+    y: 500,
     label: 'Output',
     params: { inputs },
   });
 
   return {
-    version: 2,
+    version: 3,
     nextId: nextId + inputs.length,
     nodes,
     edges,

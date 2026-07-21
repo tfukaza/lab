@@ -123,4 +123,10 @@ onDestroy(() => {
   .connector[data-port-type='color'] {
     background: #d89a4e;
   }
+  .connector[data-port-type='model'] {
+    background: #4ec9b0;
+  }
+  .connector[data-port-type='material'] {
+    background: #d86a8a;
+  }
 </style>
