@@ -7,6 +7,7 @@ import { createDefaultGraph } from '../src/ui/graph/default-graph.js';
 import { migrateStoredGraph } from '../src/ui/graph/migrate.js';
 import { paramSchemaFor } from '../src/ui/graph/param-schema.js';
 import { validateGraph } from '../src/ui/graph/persist.js';
+import { addOutputInput, currentGraph, removeOutputInput, resetGraph } from '../src/ui/graph/store.js';
 import type { GraphNode, LayerNodeKind, MeadowGraphDoc } from '../src/ui/graph/types.js';
 
 function outputNode(doc: MeadowGraphDoc): Extract<GraphNode, { kind: 'output' }> {
@@ -30,6 +31,33 @@ describe('meadow node graph', () => {
     assert.equal(connected.size, 5);
     const spare = output.params.inputs.filter((input) => !connected.has(input.id));
     assert.equal(spare.length, 1);
+  });
+
+  it('adds and removes output inputs explicitly, dropping the removed edge', () => {
+    resetGraph();
+    try {
+      addOutputInput();
+      let output = outputNode(currentGraph());
+      assert.equal(output.params.inputs.length, 7);
+      const added = output.params.inputs[6]!;
+      assert.equal(currentGraph().nodes.some((node) => node.id === added.id), false); // fresh monotonic id
+
+      // Removing a connected input also drops its edge; the layer disappears.
+      const grassEdge = currentGraph().edges.find((edge) => edge.from.node === 'grass');
+      assert.ok(grassEdge);
+      removeOutputInput(grassEdge.to.port);
+      output = outputNode(currentGraph());
+      assert.equal(output.params.inputs.length, 6);
+      assert.equal(currentGraph().edges.some((edge) => edge.to.port === grassEdge.to.port), false);
+      const { compiled } = compileGraph(currentGraph());
+      assert.equal(compiled.layers.some((layer) => layer.id === 'grass'), false);
+
+      // The last input is not removable.
+      for (const input of [...outputNode(currentGraph()).params.inputs]) removeOutputInput(input.id);
+      assert.equal(outputNode(currentGraph()).params.inputs.length, 1);
+    } finally {
+      resetGraph();
+    }
   });
 
   it('orders compiled layers by output-input row, not node order', () => {

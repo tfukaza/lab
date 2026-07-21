@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Camera, Engine } from '@snap-engine/asset-base-svelte';
 import { Select } from '@snap-engine/snapline-svelte';
-import { onMount, tick } from 'svelte';
+import { tick } from 'svelte';
 import { addNode, currentGraph, graph } from './graph/store.js';
 import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
 import ColorRampNode from './nodes/ColorRampNode.svelte';
@@ -12,16 +12,31 @@ import MathNode from './nodes/MathNode.svelte';
 import NoiseTextureNode from './nodes/NoiseTextureNode.svelte';
 import OutputNode from './nodes/OutputNode.svelte';
 import RandomFieldNode from './nodes/RandomFieldNode.svelte';
-import { connectorRegistry } from './nodes/TypedConnector.svelte';
+import { connectorRegistry, TypedConnectorComponent } from './nodes/TypedConnector.svelte';
 
 const hasGround = $derived($graph.nodes.some((node) => node.kind === 'ground-texture'));
 
-// Persisted edges become snapline lines only after every connector has
-// mounted and measured; the store's addEdge dedupe makes the resulting
-// onConnect callbacks re-entrant no-ops.
-async function hydrateEdges(): Promise<void> {
+// Reconcile snapline lines with the document on every doc change: doc edges
+// and lines can each outlive the other (e.g. resetting the graph re-adds an
+// edge whose connector row was removed, and drops edges whose lines still
+// hang around). Adding is idempotent (addEdge dedupes the onConnect
+// callbacks) and removing is safe mid-drag: a line being dragged has no
+// target yet, so the sweep skips it.
+async function reconcileLines(): Promise<void> {
   await tick();
-  for (const edge of currentGraph().edges) {
+  const doc = currentGraph();
+  const edgeKeys = new Set(
+    doc.edges.map((edge) => `${edge.from.node}:${edge.from.port}->${edge.to.node}:${edge.to.port}`),
+  );
+  for (const from of connectorRegistry.values()) {
+    for (const line of [...from.outgoingLines]) {
+      const target = line.target;
+      if (!(target instanceof TypedConnectorComponent) || line.isDeleteRequested) continue;
+      const key = `${from.graphNodeId}:${from.portName}->${target.graphNodeId}:${target.portName}`;
+      if (!edgeKeys.has(key)) from.deleteLine(from.outgoingLines.indexOf(line));
+    }
+  }
+  for (const edge of doc.edges) {
     const from = connectorRegistry.get(`${edge.from.node}:${edge.from.port}`);
     const to = connectorRegistry.get(`${edge.to.node}:${edge.to.port}`);
     if (!from || !to) continue;
@@ -30,8 +45,9 @@ async function hydrateEdges(): Promise<void> {
   }
 }
 
-onMount(() => {
-  void hydrateEdges();
+$effect(() => {
+  $graph;
+  void reconcileLines();
 });
 </script>
 

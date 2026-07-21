@@ -78,9 +78,34 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await page.getByRole('button', { name: 'Toggle split orientation' }).click();
   await expect(workspace).toHaveAttribute('data-split', 'vertical');
 
+  // Output inputs are managed explicitly: + appends a row, ✕ removes one.
+  // Removing a connected row unplugs that layer from the meadow. This block
+  // runs last on purpose: the + button sits below the fold, so clicking it
+  // makes Playwright scroll the canvas container, which shifts every node's
+  // screen position and would break coordinate-based drags after it.
+  const outputNode = nodes.filter({ has: page.getByRole('heading', { name: 'Output' }) }).first();
+  const layerRows = outputNode.locator("[data-snapline-name^='in-']");
+  await expect(layerRows).toHaveCount(6);
+  await outputNode.getByRole('button', { name: '+ layer' }).click();
+  await expect(layerRows).toHaveCount(7);
+  await outputNode.getByRole('button', { name: 'Remove layer input 7' }).click();
+  await expect(layerRows).toHaveCount(6);
+  await outputNode.getByRole('button', { name: 'Remove layer input 1' }).click();
+  await expect(layerRows).toHaveCount(5);
+  await expect(lines).toHaveCount(15);
+  await expect
+    .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
+    .toBe(0);
+
   // Leave a clean slate for other tests before checking console health.
+  // Reset drops the extra tint edge (its stale line is swept) and re-adds
+  // the grass layer edge removed above: back to the default 15.
   await page.getByRole('button', { name: 'Reset all', exact: true }).click();
+  await expect(lines).toHaveCount(15);
   await expect(lab).toHaveAttribute('data-flower-instances', '280', { timeout: 10_000 });
+  await expect
+    .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
+    .toBeGreaterThan(1000);
   await page.waitForTimeout(600);
   expect(consoleErrors).toEqual([]);
 });

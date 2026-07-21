@@ -78,7 +78,7 @@ function shieldWidgetPointer(event: PointerEvent): void {
   :global(.graph-node) {
     display: flex;
     flex-direction: column;
-    width: 220px;
+    width: 250px;
     border: 1px solid #3c4737;
     border-radius: 7px;
     background: #171b16;

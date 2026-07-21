@@ -32,10 +32,13 @@ declare module '@snap-engine/snapline' {
     };
     canConnectToConnector(connector: ConnectorComponent): boolean;
     connectToConnector(connector: ConnectorComponent, line: LineComponent | null): boolean;
+    deleteLine(index: number): LineComponent | null;
     destroy(): void;
   }
   export class LineComponent {
     readonly id: string;
+    /** Inherited from the engine's base object; set once teardown is queued. */
+    readonly isDeleteRequested: boolean;
     start: ConnectorComponent;
     target: ConnectorComponent | null;
     worldTransform: { x: number; y: number };

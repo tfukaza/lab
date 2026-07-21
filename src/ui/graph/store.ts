@@ -69,7 +69,6 @@ export function addEdge(from: { node: string; port: string }, to: { node: string
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === to.node && edge.to.port === to.port));
     const edge: GraphEdge = { id: `e${doc.nextId++}`, from, to };
     doc.edges.push(edge);
-    ensureSpareOutputInput(doc);
   });
 }
 
@@ -80,16 +79,25 @@ export function removeEdgeAt(toNode: string, toPort: string): void {
   });
 }
 
-// The output node always offers one unconnected spare input row; input names
-// are monotonic and never reused (snapline keys connectors by name).
-function ensureSpareOutputInput(doc: MeadowGraphDoc): void {
-  const output = doc.nodes.find((node) => node.kind === 'output');
-  if (!output || output.kind !== 'output') return;
-  const connected = new Set(
-    doc.edges.filter((edge) => edge.to.node === output.id).map((edge) => edge.to.port),
-  );
-  const spare = output.params.inputs.filter((input) => !connected.has(input.id));
-  if (spare.length === 0) output.params.inputs.push({ id: `in-${doc.nextId++}` });
+// Output inputs are managed explicitly (+ / ✕ on the node); input names are
+// monotonic and never reused (snapline keys connectors by name).
+export function addOutputInput(): void {
+  mutate('layout', (doc) => {
+    const output = doc.nodes.find((node) => node.kind === 'output');
+    if (!output || output.kind !== 'output') return;
+    output.params.inputs.push({ id: `in-${doc.nextId++}` });
+  });
+}
+
+export function removeOutputInput(inputId: string): void {
+  mutate('rebuild', (doc) => {
+    const output = doc.nodes.find((node) => node.kind === 'output');
+    if (!output || output.kind !== 'output') return;
+    if (output.params.inputs.length <= 1) return; // the output keeps at least one input
+    if (!output.params.inputs.some((input) => input.id === inputId)) return;
+    output.params.inputs = output.params.inputs.filter((input) => input.id !== inputId);
+    doc.edges = doc.edges.filter((edge) => !(edge.to.node === output.id && edge.to.port === inputId));
+  });
 }
 
 /**
