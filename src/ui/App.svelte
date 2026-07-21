@@ -3,7 +3,7 @@ import { onMount } from 'svelte';
 import {
   GUIDED_STAGES,
   type TerrainDebugView,
-  type TerrainLayersConfigV27,
+  type CompiledMeadow,
   type TerrainStageKey,
 } from '../generator/config.js';
 import {
@@ -63,7 +63,7 @@ const emptyDiagnostics: TerrainLabDiagnostics = {
 let canvas: HTMLCanvasElement;
 let renderer: TerrainLabScene | null = null;
 let soundscape: MeadowSoundscape | null = null;
-let compiled = compileGraph(currentGraph()).config;
+let compiled = compileGraph(currentGraph()).compiled;
 let soundConfig = createDefaultMeadowSoundConfig();
 let soundStatus: MeadowSoundStatus = 'locked';
 let debugView: TerrainDebugView = 'final';
@@ -81,7 +81,7 @@ let profileResult: TerrainLabProfileSuite | null = null;
 let soakStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
 let soakResult: TerrainLabStutterSoak | null = null;
 let soakCopyLabel = 'Copy soak JSON';
-$: exportJson = JSON.stringify({ formatVersion: 1, graph: $graph, compiled }, null, 2);
+$: exportJson = JSON.stringify({ formatVersion: 2, graph: $graph, compiled }, null, 2);
 $: windAudioActive = windSoundMix(soundEnvironment(compiled)).active;
 
 let rafHandle: number | null = null;
@@ -97,7 +97,7 @@ function applyCompiled(): void {
 // slider drags cost one instance rebuild, not one per input event.
 function handleGraphChange(changeClass: GraphChangeClass): void {
   if (changeClass === 'layout') return;
-  compiled = compileGraph(currentGraph()).config;
+  compiled = compileGraph(currentGraph()).compiled;
   referenceMode = false;
   if (changeClass === 'live') {
     if (rafHandle !== null) return;
@@ -170,7 +170,7 @@ onMount(() => {
   };
 });
 
-function soundEnvironment(value: TerrainLayersConfigV27): MeadowEnvironmentState {
+function soundEnvironment(value: CompiledMeadow): MeadowEnvironmentState {
   const hasEnabled = (kind: 'blades' | 'leaves'): boolean =>
     value.layers.some((layer) => layer.kind === kind && layer.enabled);
   let leafWindInfluence = 0;

@@ -8,7 +8,7 @@ import type { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer.js';
 import type { Scene } from '@babylonjs/core/scene.js';
 import type { SubMesh } from '@babylonjs/core/Meshes/subMesh.js';
-import { TERRAIN_DEBUG_VIEWS, type TerrainDebugView, type TerrainLayersConfigV27, shaderVariantKey } from './config.js';
+import { TERRAIN_DEBUG_VIEWS, type CompiledMeadow, type TerrainDebugView, shaderVariantKey } from './config.js';
 
 interface TerrainLabDefines extends MaterialDefines {
   TERRAIN_LAB_ACTIVE: boolean;
@@ -51,7 +51,7 @@ function hexRgb(value: string): [number, number, number] {
 
 /** Live, lab-only terrain composition injected into Babylon's regular PBR material. */
 export class TerrainLabMaterialPlugin extends MaterialPluginBase {
-  private config: TerrainLayersConfigV27;
+  private config: CompiledMeadow;
   private debugView: TerrainDebugView = 'final';
   private referenceMode = false;
   private variant = '';
@@ -61,7 +61,7 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
     private sharedDetail: Texture,
     private groundTexture: Texture,
     private bladeDebugTexture: Texture,
-    config: TerrainLayersConfigV27,
+    config: CompiledMeadow,
   ) {
     super(
       material,
@@ -90,7 +90,7 @@ export class TerrainLabMaterialPlugin extends MaterialPluginBase {
   }
 
   update(
-    config: TerrainLayersConfigV27,
+    config: CompiledMeadow,
     debugView: TerrainDebugView,
     referenceMode: boolean,
   ): void {

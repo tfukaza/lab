@@ -153,6 +153,10 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
       node = { id, kind, x, y, label: `Leaf ${doc.nextId}`, enabled: true, params: structuredClone(params) };
     } else if (kind === 'noise-texture') {
       node = { id, kind, x, y, label: `Noise ${doc.nextId}`, params: { noiseType: 'perlin', patchSize: 24, seedOffset: 1 } };
+    } else if (kind === 'math') {
+      node = { id, kind, x, y, label: `Math ${doc.nextId}`, params: { op: 'multiply', a: 1, b: 1 } };
+    } else if (kind === 'random-field') {
+      node = { id, kind, x, y, label: `Random ${doc.nextId}`, params: { seed: 1337 } };
     } else {
       node = { id, kind, x, y, label: 'Ground texture', params: structuredClone(defaults.ground) };
     }

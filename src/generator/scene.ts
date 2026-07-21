@@ -33,26 +33,21 @@ import { buildBladeVertexData } from './blade-geometry.js';
 import { buildBroadleafVertexData, generateBroadleafGradientData } from './broadleaf-geometry.js';
 import { buildFlowerDiscVertexData } from './flower-geometry.js';
 import { BladeLightingPlugin } from './blade-lighting-plugin.js';
-import {
-  bladeDensityProbability,
-  sampleBladeGrowthNoise,
-  sampleBladeTintNoise,
-  sampleBladeTiltPatch,
-  sampleField,
-} from './blade-patch-noise.js';
+import { bladeDensityProbability, sampleBladeTiltPatch } from './blade-patch-noise.js';
+import { compileFieldExpr, type FieldExprContext } from './field-expr.js';
 import { createGroundColorSampler, generateGroundTextureData, type GroundColorSampler } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
 import {
   estimateTextureSamples,
   shaderVariantKey,
-  type FlowerLayer,
-  type GrassLayer,
+  type CompiledFlowerLayer,
+  type CompiledGrassLayer,
+  type CompiledLeafLayer,
+  type CompiledMeadow,
   type InteractionSettings,
-  type LeafLayer,
   type TerrainDebugView,
   type TerrainLabConfigV26,
-  type TerrainLayersConfigV27,
   type WindSettings,
 } from './config.js';
 import { TerrainLabMaterialPlugin } from './terrain-plugin.js';
@@ -196,19 +191,21 @@ function hashLayerId(id: string): number {
   return hash >>> 0;
 }
 
-function setAllBladeViewFacing(config: TerrainLayersConfigV27, viewFacing: number): void {
+function setAllBladeViewFacing(config: CompiledMeadow, viewFacing: number): void {
   for (const layer of config.layers) if (layer.kind === 'blades') layer.params.viewFacing = viewFacing;
 }
 
 // Per-apply bundle of the genuinely global systems every foliage layer shares:
 // the seed, the wind field, the interaction sphere, and the procedural ground
 // (one sampler instance reused across all layers instead of one per cover).
+// fieldContext resolves {kind:'ground'} field expressions against that sampler.
 interface FoliageGlobals {
   seed: number;
   wind: WindSettings;
   interaction: InteractionSettings;
   ground: TerrainLabConfigV26['ground'];
   groundSampler: GroundColorSampler;
+  fieldContext: FieldExprContext;
 }
 
 // Alpha bounds measured from the low-resolution 4x2 ground-cover atlas. Cropping the
@@ -248,7 +245,7 @@ class LabGroundCover {
     this.atlas.hasAlpha = true;
   }
 
-  update(config: Pick<TerrainLayersConfigV27, 'stages' | 'seed' | 'cover'>): void {
+  update(config: Pick<CompiledMeadow, 'stages' | 'seed' | 'cover'>): void {
     const key = JSON.stringify([config.stages.groundCover, config.seed, config.cover]);
     if (key === this.buildKey) return;
     this.buildKey = key;
@@ -378,7 +375,7 @@ class LabFlowerCover {
     this.centerPlugin = new BladeLightingPlugin(this.centerMaterial, 1, 0, 0, interactionTrail, true);
   }
 
-  update(layer: FlowerLayer, enabled: boolean, globals: FoliageGlobals): void {
+  update(layer: CompiledFlowerLayer, enabled: boolean, globals: FoliageGlobals): void {
     const flower = layer.params;
     // Petal color rides the per-instance vertex-color buffer (one solid color
     // per layer) so the shader path is shared with the old interleaved cover.
@@ -421,7 +418,7 @@ class LabFlowerCover {
         flowerInteraction,
         globals.seed,
       );
-    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.bindings, globals.ground]);
+    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.fields, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -452,16 +449,7 @@ class LabFlowerCover {
     const fieldRadius = Math.max(0, flower.spread * 0.5 - flower.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const petalLinear = Color3.FromHexString(flower.petalColor).toLinearSpace();
-    const sampleGrowth = (x: number, z: number): number =>
-      sampleField(
-        layer.bindings.growth,
-        x,
-        z,
-        globals.seed,
-        (inlineX, inlineZ) =>
-          sampleBladeGrowthNoise(inlineX, inlineZ, globals.seed, flower.growthNoisePatchSize, flower.growthNoiseType),
-        (groundX, groundZ) => globals.groundSampler.samplePatches(groundX, groundZ),
-      );
+    const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, flower.pocketClumpFraction)));
     const pocketModes = [
       ...Array<boolean>(pocketClumps).fill(true),
@@ -652,7 +640,7 @@ class LabBroadleafCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.6, 0, 0.45, interactionTrail);
   }
 
-  update(layer: LeafLayer, enabled: boolean, globals: FoliageGlobals): void {
+  update(layer: CompiledLeafLayer, enabled: boolean, globals: FoliageGlobals): void {
     const leaf = layer.params;
     this.material.roughness = leaf.roughness;
     this.lightingPlugin.update(
@@ -667,7 +655,7 @@ class LabBroadleafCover {
       leaf.width,
       leaf.width,
       0,
-      layer.bindings.groundColor ? leaf.rootGroundBlend : 0,
+      layer.groundColor ? leaf.rootGroundBlend : 0,
       { r: 1, g: 1, b: 1 },
       0,
       {
@@ -688,7 +676,7 @@ class LabBroadleafCover {
       globals.seed,
     );
 
-    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.bindings, globals.ground]);
+    const key = JSON.stringify([enabled, globals.seed, layer.params, layer.fields, layer.groundColor, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -720,16 +708,7 @@ class LabBroadleafCover {
     const rootGroundColors = new Float32Array(maximumLeaves * 3);
     const tintNoiseValues = new Float32Array(maximumLeaves);
     const bendAngles = new Float32Array(maximumLeaves);
-    const sampleGrowth = (x: number, z: number): number =>
-      sampleField(
-        layer.bindings.growth,
-        x,
-        z,
-        globals.seed,
-        (inlineX, inlineZ) =>
-          sampleBladeGrowthNoise(inlineX, inlineZ, globals.seed, leaf.growthNoisePatchSize, leaf.growthNoiseType),
-        (groundX, groundZ) => globals.groundSampler.samplePatches(groundX, groundZ),
-      );
+    const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
     const fieldRadius = Math.max(0, leaf.spread * 0.5 - leaf.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, leaf.pocketClumpFraction)));
@@ -928,7 +907,7 @@ class LabBladeCover {
     this.lightingPlugin = new BladeLightingPlugin(this.material, 0.08, 0.6, 0.25, interactionTrail);
   }
 
-  update(layer: GrassLayer, enabled: boolean, globals: FoliageGlobals): void {
+  update(layer: CompiledGrassLayer, enabled: boolean, globals: FoliageGlobals): void {
     const blade = layer.params;
     this.material.roughness = blade.roughness;
     this.material.specularIntensity = blade.specularIntensity;
@@ -945,7 +924,7 @@ class LabBladeCover {
       blade.width,
       blade.topWidth,
       blade.tipDropRatio,
-      layer.bindings.groundColor ? blade.rootGroundBlend : 0,
+      layer.groundColor ? blade.rootGroundBlend : 0,
       Color3.FromHexString(blade.tintNoiseColor).toLinearSpace(),
       blade.tintNoiseStrength,
       {
@@ -1003,7 +982,8 @@ class LabBladeCover {
       blade.growthDensityVariation,
       blade.growthDensityExponent,
       blade.groundBlend,
-      layer.bindings,
+      layer.fields,
+      layer.groundColor,
       globals.ground,
     ]);
     if (key === this.buildKey) return;
@@ -1061,7 +1041,7 @@ class LabBladeCover {
     // Instance color carries only the optional whole-blade ground multiplier.
     // Tint is composed afterward in the shader so it can reach the selected
     // swatch at the tip instead of being muted by this ground match.
-    const groundBlend = layer.bindings.groundColor ? Math.max(0, Math.min(1, blade.groundBlend)) : 0;
+    const groundBlend = layer.groundColor ? Math.max(0, Math.min(1, blade.groundBlend)) : 0;
     const rootLinear = Color3.FromHexString(blade.rootColor).toLinearSpace();
     const tipLinear = Color3.FromHexString(blade.tipColor).toLinearSpace();
     const rootVisible = 1 - Math.max(0, Math.min(1, blade.rootOcclusion));
@@ -1070,16 +1050,13 @@ class LabBladeCover {
       g: Math.max(0.001, (rootLinear.g * rootVisible + tipLinear.g) / 2),
       b: Math.max(0.001, (rootLinear.b * rootVisible + tipLinear.b) / 2),
     };
-    // Height, density, and tint are independently bindable fields; each falls
-    // back to this layer's inline noise settings when unconnected. Height and
-    // density often share one source, so the duplicate sample is skipped.
-    const inlineGrowth = (sampleX: number, sampleZ: number): number =>
-      sampleBladeGrowthNoise(sampleX, sampleZ, globals.seed, blade.growthNoisePatchSize, blade.growthNoiseType);
-    const inlineTint = (sampleX: number, sampleZ: number): number =>
-      sampleBladeTintNoise(sampleX, sampleZ, globals.seed, blade.tintNoisePatchSize, blade.tintNoiseType);
-    const groundPatches = (sampleX: number, sampleZ: number): number =>
-      globals.groundSampler.samplePatches(sampleX, sampleZ);
-    const densityMatchesHeight = JSON.stringify(layer.bindings.density) === JSON.stringify(layer.bindings.height);
+    // Field expressions compile to closures once, outside the candidate loop.
+    // Height and density often share one tree, so the duplicate sample is
+    // skipped via canonical-key equality.
+    const sampleHeight = compileFieldExpr(layer.fields.height, globals.fieldContext);
+    const densityMatchesHeight = JSON.stringify(layer.fields.density) === JSON.stringify(layer.fields.height);
+    const sampleDensity = densityMatchesHeight ? null : compileFieldExpr(layer.fields.density, globals.fieldContext);
+    const sampleTint = compileFieldExpr(layer.fields.tint, globals.fieldContext);
     let accepted = 0;
     for (let index = 0; index < count; index++) {
       const column = index % side,
@@ -1093,10 +1070,8 @@ class LabBladeCover {
       const bladeBendJitter = (bendRandom() * 2 - 1) * bendJitter;
       const x = -spread / 2 + (column + 0.5) * cell + jitterX;
       const z = -spread / 2 + (row + 0.5) * cell + jitterZ;
-      const heightGrowth = sampleField(layer.bindings.height, x, z, globals.seed, inlineGrowth, groundPatches);
-      const densityGrowth = densityMatchesHeight
-        ? heightGrowth
-        : sampleField(layer.bindings.density, x, z, globals.seed, inlineGrowth, groundPatches);
+      const heightGrowth = sampleHeight(x, z);
+      const densityGrowth = sampleDensity ? sampleDensity(x, z) : heightGrowth;
       const heightFactor = Math.max(0.12, 1 + blade.growthHeightVariation * (heightGrowth * 2 - 1));
       const densityProbability = bladeDensityProbability(
         densityGrowth,
@@ -1146,7 +1121,7 @@ class LabBladeCover {
       instanceColors[colorOffset + 1] = multiplierG;
       instanceColors[colorOffset + 2] = multiplierB;
       instanceColors[colorOffset + 3] = 1;
-      tintNoiseValues[accepted] = sampleField(layer.bindings.tint, x, z, globals.seed, inlineTint, groundPatches);
+      tintNoiseValues[accepted] = sampleTint(x, z);
       const rootOffset = accepted * 3;
       rootGroundColors[rootOffset] = ground.r;
       rootGroundColors[rootOffset + 1] = ground.g;
@@ -1250,7 +1225,7 @@ export class TerrainLabScene {
   private productionNormal: Texture;
   private productionOrm: Texture;
   private sharedDetail: Texture;
-  private config: TerrainLayersConfigV27;
+  private config: CompiledMeadow;
   private debugView: TerrainDebugView = 'final';
   private referenceMode = false;
   private photoOpMode = false;
@@ -1286,7 +1261,7 @@ export class TerrainLabScene {
 
   constructor(
     private canvas: HTMLCanvasElement,
-    initialConfig: TerrainLayersConfigV27,
+    initialConfig: CompiledMeadow,
     private onError: (message: string) => void,
   ) {
     this.config = structuredClone(initialConfig);
@@ -1665,7 +1640,7 @@ export class TerrainLabScene {
     for (const mesh of renderMeshes) mesh.computeWorldMatrix(true);
   }
 
-  apply(config: TerrainLayersConfigV27, debugView: TerrainDebugView, referenceMode: boolean): void {
+  apply(config: CompiledMeadow, debugView: TerrainDebugView, referenceMode: boolean): void {
     this.config = structuredClone(config);
     this.debugView = debugView;
     this.referenceMode = referenceMode;
@@ -1681,7 +1656,7 @@ export class TerrainLabScene {
     if (bladeDebugField) {
       // The debug overlay visualizes the first enabled grass layer's fields.
       const debugLayer = config.layers.find(
-        (candidate): candidate is GrassLayer => candidate.kind === 'blades' && candidate.enabled,
+        (candidate): candidate is CompiledGrassLayer => candidate.kind === 'blades' && candidate.enabled,
       );
       const bladeDebugKey = JSON.stringify([
         bladeDebugField,
@@ -1695,7 +1670,7 @@ export class TerrainLabScene {
         debugLayer?.params.tiltNoisePatchSize,
         debugLayer?.params.tiltCellJitter,
         debugLayer?.params.tiltTransitionWidth,
-        debugLayer?.bindings,
+        debugLayer?.fields,
         config.ground,
       ]);
       if (bladeDebugKey !== this.bladeDebugKey) {
@@ -1739,12 +1714,14 @@ export class TerrainLabScene {
     // covers are keyed by layer id so an unchanged layer keeps its instance
     // (and its buildKey cache), a removed layer disposes its cover, and a new
     // layer creates one.
+    const groundSampler = createGroundColorSampler(config.seed, config.ground);
     const globals: FoliageGlobals = {
       seed: config.seed,
       wind: config.wind,
       interaction: config.interaction,
       ground: config.ground,
-      groundSampler: createGroundColorSampler(config.seed, config.ground),
+      groundSampler,
+      fieldContext: { groundPatches: (x, z) => groundSampler.samplePatches(x, z) },
     };
     const liveLayerIds = new Set<string>();
     for (const layer of config.layers) {
@@ -1798,7 +1775,7 @@ export class TerrainLabScene {
     cover.setInteractionCenter(this.interactionSphere.position.x, this.interactionSphere.position.z);
   }
 
-  private applyLighting(config: Pick<TerrainLayersConfigV27, 'lighting' | 'ground'>): void {
+  private applyLighting(config: Pick<CompiledMeadow, 'lighting' | 'ground'>): void {
     this.ambient.intensity = config.lighting.ambient;
     // Light colors arrive as sRGB hex from the color wells; convert to linear
     // so a picked tint scales the lit result the way the swatch suggests.
@@ -2228,7 +2205,7 @@ export class TerrainLabScene {
     const scenarios: TerrainLabProfileScenario[] = [];
     const run = async (
       name: TerrainLabProfileScenario['name'],
-      mutate?: (config: TerrainLayersConfigV27) => void,
+      mutate?: (config: CompiledMeadow) => void,
       shadowsEnabled = true,
       advance?: () => void,
     ): Promise<void> => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createDefaultTerrainLayersConfig } from '../src/generator/config.js';
+import { createDefaultCompiledMeadow, createDefaultTerrainLayersConfig } from '../src/generator/config.js';
+import { NOISE_FIELD_SEED_SALT, NOISE_NODE_SEED_MIX } from '../src/generator/blade-patch-noise.js';
 import { compileGraph } from '../src/ui/graph/compile.js';
 import { createDefaultGraph } from '../src/ui/graph/default-graph.js';
 import { paramSchemaFor } from '../src/ui/graph/param-schema.js';
@@ -14,10 +15,10 @@ function outputNode(doc: MeadowGraphV1): Extract<GraphNode, { kind: 'output' }> 
 }
 
 describe('meadow node graph', () => {
-  it('compiles the default graph to exactly the default layered config', () => {
-    const { config, issues } = compileGraph(createDefaultGraph());
+  it('compiles the default graph to exactly the default compiled meadow', () => {
+    const { compiled, issues } = compileGraph(createDefaultGraph());
     assert.deepEqual(issues, []);
-    assert.deepEqual(config, createDefaultTerrainLayersConfig());
+    assert.deepEqual(compiled, createDefaultCompiledMeadow());
   });
 
   it('keeps one spare unconnected output input in the default graph', () => {
@@ -37,9 +38,9 @@ describe('meadow node graph', () => {
     const [first, second] = output.params.inputs;
     output.params.inputs[0] = second!;
     output.params.inputs[1] = first!;
-    const { config } = compileGraph(doc);
+    const { compiled } = compileGraph(doc);
     assert.deepEqual(
-      config.layers.slice(0, 2).map((layer) => layer.id),
+      compiled.layers.slice(0, 2).map((layer) => layer.id),
       ['leaf', 'grass'],
     );
   });
@@ -47,14 +48,14 @@ describe('meadow node graph', () => {
   it('drops disconnected layers and derives foliage stage flags from the graph', () => {
     const doc = createDefaultGraph();
     doc.edges = doc.edges.filter((edge) => !(edge.from.node === 'leaf' && edge.from.port === 'layer-out'));
-    const { config } = compileGraph(doc);
-    assert.equal(config.layers.some((layer) => layer.id === 'leaf'), false);
-    assert.equal(config.stages.leafCover, false);
-    assert.equal(config.stages.bladeCover, true);
-    assert.equal(config.stages.flowerCover, true);
+    const { compiled } = compileGraph(doc);
+    assert.equal(compiled.layers.some((layer) => layer.id === 'leaf'), false);
+    assert.equal(compiled.stages.leafCover, false);
+    assert.equal(compiled.stages.bladeCover, true);
+    assert.equal(compiled.stages.flowerCover, true);
   });
 
-  it('resolves noise-node edges into noise field bindings', () => {
+  it('resolves noise-node edges into noise field expressions', () => {
     const doc = createDefaultGraph();
     doc.nodes.push({
       id: 'noise-1',
@@ -66,21 +67,67 @@ describe('meadow node graph', () => {
     });
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
     doc.edges.push({ id: 'e-test', from: { node: 'noise-1', port: 'field-out' }, to: { node: 'grass', port: 'density' } });
-    const { config, issues } = compileGraph(doc);
+    const { compiled, issues } = compileGraph(doc);
     assert.deepEqual(issues, []);
-    const grass = config.layers.find((layer) => layer.id === 'grass');
+    const grass = compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(grass && grass.kind === 'blades');
-    assert.deepEqual(grass.bindings.density, { kind: 'noise', type: 'voronoi', patchSize: 17, seedOffset: 3 });
-    assert.deepEqual(grass.bindings.height, { kind: 'ground' });
+    assert.deepEqual(grass.fields.density, {
+      kind: 'noise',
+      type: 'voronoi',
+      patchSize: 17,
+      seed: (1337 ^ NOISE_FIELD_SEED_SALT ^ Math.imul(3, NOISE_NODE_SEED_MIX)) >>> 0,
+    });
+    assert.deepEqual(grass.fields.height, { kind: 'ground' });
+  });
+
+  it('composes math and random nodes into expression trees with cycle protection', () => {
+    const doc = createDefaultGraph();
+    doc.nodes.push(
+      { id: 'rand-1', kind: 'random-field', x: 0, y: 0, label: 'Random', params: { seed: 42 } },
+      { id: 'math-1', kind: 'math', x: 0, y: 0, label: 'Math', params: { op: 'multiply', a: 1, b: 0.25 } },
+    );
+    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
+    doc.edges.push(
+      { id: 'e-m1', from: { node: 'rand-1', port: 'field-out' }, to: { node: 'math-1', port: 'a' } },
+      { id: 'e-m2', from: { node: 'math-1', port: 'field-out' }, to: { node: 'grass', port: 'density' } },
+    );
+    const { compiled, issues } = compileGraph(doc);
+    assert.deepEqual(issues, []);
+    const grass = compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(grass && grass.kind === 'blades');
+    assert.deepEqual(grass.fields.density, {
+      kind: 'math',
+      op: 'multiply',
+      a: { kind: 'random', seed: 42 },
+      b: { kind: 'constant', value: 0.25 },
+    });
+
+    // Two math nodes feeding each other must not hang the compiler.
+    const cyclic = createDefaultGraph();
+    cyclic.nodes.push(
+      { id: 'math-a', kind: 'math', x: 0, y: 0, label: 'A', params: { op: 'add', a: 0, b: 0 } },
+      { id: 'math-b', kind: 'math', x: 0, y: 0, label: 'B', params: { op: 'add', a: 0, b: 0 } },
+    );
+    cyclic.edges = cyclic.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
+    cyclic.edges.push(
+      { id: 'e-c1', from: { node: 'math-a', port: 'field-out' }, to: { node: 'math-b', port: 'a' } },
+      { id: 'e-c2', from: { node: 'math-b', port: 'field-out' }, to: { node: 'math-a', port: 'a' } },
+      { id: 'e-c3', from: { node: 'math-a', port: 'field-out' }, to: { node: 'grass', port: 'density' } },
+    );
+    const cyclicResult = compileGraph(cyclic);
+    assert.ok(cyclicResult.issues.some((issue) => issue.includes('cycle')));
+    const cyclicGrass = cyclicResult.compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(cyclicGrass && cyclicGrass.kind === 'blades');
+    assert.equal(cyclicGrass.fields.density.kind, 'math');
   });
 
   it('treats a missing ground-color edge as groundColor: false', () => {
     const doc = createDefaultGraph();
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'groundColor'));
-    const { config } = compileGraph(doc);
-    const grass = config.layers.find((layer) => layer.id === 'grass');
+    const { compiled } = compileGraph(doc);
+    const grass = compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(grass && grass.kind === 'blades');
-    assert.equal(grass.bindings.groundColor, false);
+    assert.equal(grass.groundColor, false);
   });
 
   it('covers every layer-template param with exactly one widget descriptor', () => {
@@ -118,7 +165,7 @@ describe('meadow node graph', () => {
     const doc = createDefaultGraph();
     const restored = validateGraph(JSON.parse(JSON.stringify(doc)));
     assert.ok(restored);
-    assert.deepEqual(compileGraph(restored).config, compileGraph(doc).config);
+    assert.deepEqual(compileGraph(restored).compiled, compileGraph(doc).compiled);
 
     assert.equal(validateGraph(null), null);
     assert.equal(validateGraph({ version: 2 }), null);

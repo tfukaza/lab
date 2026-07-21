@@ -5,8 +5,10 @@ import { onMount, tick } from 'svelte';
 import { addNode, currentGraph, graph } from './graph/store.js';
 import GroundTextureNode from './nodes/GroundTextureNode.svelte';
 import LayerNode from './nodes/LayerNode.svelte';
+import MathNode from './nodes/MathNode.svelte';
 import NoiseTextureNode from './nodes/NoiseTextureNode.svelte';
 import OutputNode from './nodes/OutputNode.svelte';
+import RandomFieldNode from './nodes/RandomFieldNode.svelte';
 import { connectorRegistry } from './nodes/TypedConnector.svelte';
 
 const hasGround = $derived($graph.nodes.some((node) => node.kind === 'ground-texture'));
@@ -43,6 +45,10 @@ onMount(() => {
             <GroundTextureNode {node} />
           {:else if node.kind === 'noise-texture'}
             <NoiseTextureNode {node} />
+          {:else if node.kind === 'math'}
+            <MathNode {node} />
+          {:else if node.kind === 'random-field'}
+            <RandomFieldNode {node} />
           {:else if node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer'}
             <LayerNode {node} />
           {/if}
@@ -57,6 +63,8 @@ onMount(() => {
     <button onclick={() => addNode('flower-layer')}>+ Flower</button>
     <button onclick={() => addNode('leaf-layer')}>+ Leaf</button>
     <button onclick={() => addNode('noise-texture')}>+ Noise</button>
+    <button onclick={() => addNode('math')}>+ Math</button>
+    <button onclick={() => addNode('random-field')}>+ Random</button>
     <button disabled={hasGround} onclick={() => addNode('ground-texture')}>+ Ground</button>
   </div>
 </section>

@@ -1,4 +1,5 @@
 import type {
+  FieldMathOp,
   FlowerLayerParams,
   GrassLayerParams,
   InteractionSettings,
@@ -15,7 +16,7 @@ import type {
 export type PortType = 'layer' | 'field' | 'color';
 
 export type LayerNodeKind = 'grass-layer' | 'flower-layer' | 'leaf-layer';
-export type NodeKind = LayerNodeKind | 'output' | 'noise-texture' | 'ground-texture';
+export type NodeKind = LayerNodeKind | 'output' | 'noise-texture' | 'ground-texture' | 'math' | 'random-field';
 
 export interface OutputInput {
   id: string;
@@ -30,6 +31,18 @@ export interface NoiseNodeParams {
   noiseType: TerrainLabConfigV26['blades']['tintNoiseType'];
   patchSize: number;
   seedOffset: number;
+}
+
+// Math node operands fall back to these inline constants when unconnected —
+// the same widget-or-wire pattern every field-capable input follows.
+export interface MathNodeParams {
+  op: FieldMathOp;
+  a: number;
+  b: number;
+}
+
+export interface RandomFieldNodeParams {
+  seed: number;
 }
 
 export type GroundNodeParams = TerrainLabConfigV26['ground'];
@@ -47,7 +60,9 @@ export type GraphNode =
   | (GraphNodeBase & { kind: 'flower-layer'; enabled: boolean; params: FlowerLayerParams })
   | (GraphNodeBase & { kind: 'leaf-layer'; enabled: boolean; params: LeafLayerParams })
   | (GraphNodeBase & { kind: 'noise-texture'; params: NoiseNodeParams })
-  | (GraphNodeBase & { kind: 'ground-texture'; params: GroundNodeParams });
+  | (GraphNodeBase & { kind: 'ground-texture'; params: GroundNodeParams })
+  | (GraphNodeBase & { kind: 'math'; params: MathNodeParams })
+  | (GraphNodeBase & { kind: 'random-field'; params: RandomFieldNodeParams });
 
 export interface GraphEdge {
   id: string;
@@ -109,6 +124,10 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
 };
 
 export const NOISE_OUTPUT_PORT: PortSpec = { name: 'field-out', type: 'field', direction: 'out', label: 'Field' };
+export const MATH_INPUT_PORTS: readonly PortSpec[] = [
+  { name: 'a', type: 'field', direction: 'in', label: 'A' },
+  { name: 'b', type: 'field', direction: 'in', label: 'B' },
+];
 export const GROUND_OUTPUT_PORTS: readonly PortSpec[] = [
   { name: 'color-out', type: 'color', direction: 'out', label: 'Color' },
   { name: 'patches-out', type: 'field', direction: 'out', label: 'Patches' },

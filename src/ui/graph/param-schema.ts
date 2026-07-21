@@ -131,15 +131,37 @@ const NOISE_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seedOffset', 'Seed offset', 'Noise', 0, 9999, 1),
 ];
 
-const SCHEMAS: Record<LayerNodeKind | 'ground-texture' | 'noise-texture', readonly ParamDescriptor[]> = {
+const MATH_SCHEMA: readonly ParamDescriptor[] = [
+  {
+    key: 'op',
+    label: 'Operation',
+    widget: 'select',
+    min: 0,
+    max: 0,
+    step: 0,
+    options: ['add', 'subtract', 'multiply', 'min', 'max'],
+    rebuild: true,
+    section: 'Math',
+  },
+  numeric('a', 'A', 'Math', -10, 10, 0.01),
+  numeric('b', 'B', 'Math', -10, 10, 0.01),
+];
+
+const RANDOM_FIELD_SCHEMA: readonly ParamDescriptor[] = [numeric('seed', 'Seed', 'Random', 0, 9999, 1)];
+
+type SchemaKind = LayerNodeKind | 'ground-texture' | 'noise-texture' | 'math' | 'random-field';
+
+const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'grass-layer': GRASS_SCHEMA,
   'flower-layer': FLOWER_SCHEMA,
   'leaf-layer': LEAF_SCHEMA,
   'ground-texture': GROUND_SCHEMA,
   'noise-texture': NOISE_SCHEMA,
+  math: MATH_SCHEMA,
+  'random-field': RANDOM_FIELD_SCHEMA,
 };
 
-export function paramSchemaFor(kind: LayerNodeKind | 'ground-texture' | 'noise-texture'): readonly ParamDescriptor[] {
+export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
   return SCHEMAS[kind];
 }
 
@@ -152,4 +174,6 @@ export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   density: ['growthNoiseType', 'growthNoisePatchSize'],
   tint: ['tintNoiseType', 'tintNoisePatchSize'],
   growth: ['growthNoiseType', 'growthNoisePatchSize'],
+  a: ['a'],
+  b: ['b'],
 };

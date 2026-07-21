@@ -1,6 +1,8 @@
-import { sampleBladeGrowthNoise, sampleBladeTiltPatch, sampleBladeTintNoise, sampleField } from './blade-patch-noise.js';
-import type { GrassLayer, TerrainDebugView, TerrainLabConfigV26 } from './config.js';
+import { sampleBladeTiltPatch } from './blade-patch-noise.js';
+import type { CompiledGrassLayer, TerrainLabConfigV26 } from './config.js';
+import { compileFieldExpr, fieldExprUsesGround } from './field-expr.js';
 import { createGroundColorSampler } from './ground-color.js';
+import type { TerrainDebugView } from './config.js';
 
 export type BladeDebugField = 'tint' | 'growth' | 'tilt';
 
@@ -12,19 +14,19 @@ export function bladeDebugFieldForView(view: TerrainDebugView): BladeDebugField 
 }
 
 /**
- * Bakes the selected blade noise field into an RGBA byte texture covering
+ * Bakes the selected blade field into an RGBA byte texture covering
  * worldSize x worldSize units centered on the origin — the same texel-to-world
  * loop as generateGroundTextureData, so the overlay aligns with blade
  * placement by construction. Bytes are raw (no gamma) because the debug
  * override outputs them directly. Texels outside the blade field are dimmed so
- * the spread extent stays visible. The overlay reads the given grass layer
- * (the first enabled one); with no grass layer it renders neutral gray.
+ * the spread extent stays visible. The overlay reads the given compiled grass
+ * layer (the first enabled one); with no grass layer it renders neutral gray.
  */
 export function generateBladeDebugTextureData(
   field: BladeDebugField,
   resolution: number,
   worldSize: number,
-  layer: GrassLayer | null,
+  layer: CompiledGrassLayer | null,
   seed: number,
   ground: TerrainLabConfigV26['ground'],
 ): Uint8Array {
@@ -39,14 +41,12 @@ export function generateBladeDebugTextureData(
     return data;
   }
   const blades = layer.params;
-  const needsGroundSampler =
-    field === 'growth' && (layer.bindings.height.kind === 'ground' || layer.bindings.density.kind === 'ground');
-  const groundSampler = needsGroundSampler ? createGroundColorSampler(seed, ground) : null;
-  const groundPatches = (x: number, z: number): number => groundSampler?.samplePatches(x, z) ?? 0;
-  const inlineGrowth = (x: number, z: number): number =>
-    sampleBladeGrowthNoise(x, z, seed, blades.growthNoisePatchSize, blades.growthNoiseType);
-  const inlineTint = (x: number, z: number): number =>
-    sampleBladeTintNoise(x, z, seed, blades.tintNoisePatchSize, blades.tintNoiseType);
+  const expr = field === 'growth' ? layer.fields.height : layer.fields.tint;
+  const groundSampler = field !== 'tilt' && fieldExprUsesGround(expr) ? createGroundColorSampler(seed, ground) : null;
+  const sampleExpr =
+    field === 'tilt'
+      ? null
+      : compileFieldExpr(expr, { groundPatches: (x, z) => groundSampler?.samplePatches(x, z) ?? 0 });
   const halfSpread = blades.spread / 2;
   const texelToWorld = worldSize / resolution;
   let offset = 0;
@@ -66,10 +66,8 @@ export function generateBladeDebugTextureData(
           blades.tiltCellJitter,
           blades.tiltTransitionWidth,
         ).rgb;
-      } else if (field === 'growth') {
-        red = green = blue = sampleField(layer.bindings.height, x, z, seed, inlineGrowth, groundPatches);
       } else {
-        red = green = blue = sampleField(layer.bindings.tint, x, z, seed, inlineTint, groundPatches);
+        red = green = blue = sampleExpr!(x, z);
       }
       const insideField = Math.abs(x) <= halfSpread && Math.abs(z) <= halfSpread;
       const dim = insideField ? 1 : 0.35;

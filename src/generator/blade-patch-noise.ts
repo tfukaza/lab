@@ -37,7 +37,7 @@ export type FieldSource =
   | { kind: 'noise'; type: BladeNoiseType; patchSize: number; seedOffset: number }
   | { kind: 'ground' };
 
-const NOISE_FIELD_SEED_SALT = 0x5eedf17d;
+export const NOISE_FIELD_SEED_SALT = 0x5eedf17d;
 
 export function sampleField(
   source: FieldSource,
@@ -56,8 +56,9 @@ export function sampleField(
   return inline(x, z);
 }
 
-const TINT_SEED_SALT = 0x6d2b79f5;
-const GROWTH_SEED_SALT = 0x1b873593;
+export const TINT_SEED_SALT = 0x6d2b79f5;
+export const GROWTH_SEED_SALT = 0x1b873593;
+export const NOISE_NODE_SEED_MIX = 0x9e3779b1;
 const TILT_CELL_X_SEED_SALT = 0x4cf5ad43;
 const TILT_CELL_Z_SEED_SALT = 0x68e31da4;
 const TILT_DIRECTION_SEED_SALT = 0x9e3779b9;
@@ -77,7 +78,7 @@ function smoothstep01(value: number): number {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
-function latticeHash(x: number, z: number, seed: number): number {
+export function latticeHash(x: number, z: number, seed: number): number {
   let hash = Math.imul(x, 0x1f123bb5) ^ Math.imul(z, 0x5f356495) ^ seed;
   hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
   hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);

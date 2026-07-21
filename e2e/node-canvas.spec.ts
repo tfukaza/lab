@@ -131,7 +131,8 @@ test('node widgets edit parameters without fighting node drag or port types', as
   await expect(lines).toHaveCount(lineCount);
 
   // Swap the grass density source: unplug the ground patches (pick up the
-  // line at the input, drop it on empty canvas), then wire in a noise node.
+  // line at the input, drop it on empty canvas), then wire in a noise node
+  // THROUGH a math node — density becomes a composed expression tree.
   const densityIn = grassNode.locator("[data-snapline-name='density']");
   const densityBox = await densityIn.boundingBox();
   await dragFromTo(
@@ -143,27 +144,40 @@ test('node widgets edit parameters without fighting node drag or port types', as
   const bladesBefore = Number(await lab.getAttribute('data-blade-instances'));
 
   await page.getByRole('button', { name: '+ Noise', exact: true }).click();
+  await page.getByRole('button', { name: '+ Math', exact: true }).click();
   const noiseNode = nodes.filter({ has: page.getByRole('heading', { name: /^Noise \d/ }) }).first();
+  const mathNode = nodes.filter({ has: page.getByRole('heading', { name: /^Math \d/ }) }).first();
   await expect(noiseNode).toBeVisible();
+  await expect(mathNode).toBeVisible();
+
   const fieldOut = noiseNode.locator("[data-snapline-name='field-out']");
-  const fieldBox = await fieldOut.boundingBox();
-  await dragFromTo(
-    page,
-    { x: fieldBox!.x + fieldBox!.width / 2, y: fieldBox!.y + fieldBox!.height / 2 },
-    { x: densityBox!.x + densityBox!.width / 2, y: densityBox!.y + densityBox!.height / 2 },
-  );
-  await expect(lines).toHaveCount(lineCount);
+  const mathA = mathNode.locator("[data-snapline-name='a']");
+  await dragFromTo(page, await centerOf(fieldOut), await centerOf(mathA));
+  const mathOut = mathNode.locator("[data-snapline-name='field-out']");
+  await dragFromTo(page, await centerOf(mathOut), {
+    x: densityBox!.x + densityBox!.width / 2,
+    y: densityBox!.y + densityBox!.height / 2,
+  });
+  await expect(lines).toHaveCount(lineCount + 1);
   await expect
     .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
     .not.toBe(bladesBefore);
-  // The export reflects the rewiring: grass density is now a noise binding.
+  // The connected math operand reads as driven.
+  await expect(mathNode.getByRole('spinbutton', { name: 'A', exact: true })).toBeDisabled();
+  // The export carries the composed expression tree.
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
   const payload = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as {
-    compiled: { layers: { id: string; bindings: Record<string, { kind?: string } | boolean> }[] };
+    formatVersion: number;
+    compiled: {
+      layers: { id: string; fields: Record<string, { kind: string; a?: { kind: string }; b?: { kind: string } }> }[];
+    };
   };
+  expect(payload.formatVersion).toBe(2);
   const grassLayer = payload.compiled.layers.find((layer) => layer.id === 'grass');
-  expect((grassLayer!.bindings.density as { kind: string }).kind).toBe('noise');
-  expect((grassLayer!.bindings.height as { kind: string }).kind).toBe('ground');
+  expect(grassLayer!.fields.density!.kind).toBe('math');
+  expect(grassLayer!.fields.density!.a!.kind).toBe('noise');
+  expect(grassLayer!.fields.density!.b!.kind).toBe('constant');
+  expect(grassLayer!.fields.height!.kind).toBe('ground');
 
   expect(consoleErrors).toEqual([]);
 });

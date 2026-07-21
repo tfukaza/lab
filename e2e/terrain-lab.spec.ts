@@ -88,16 +88,16 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
         kind: string;
         enabled: boolean;
         params: Record<string, unknown>;
-        bindings: Record<string, unknown>;
+        fields: Record<string, { kind: string; seed?: number }>;
+        groundColor?: boolean;
       }[];
     };
   };
-  expect(payload.formatVersion).toBe(1);
+  expect(payload.formatVersion).toBe(2);
   expect(payload.graph.version).toBe(1);
   expect(payload.graph.nodes).toHaveLength(7);
   expect(payload.graph.edges).toHaveLength(13);
   const copied = payload.compiled;
-  expect(copied.version).toBe(27);
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
   expect(copied.wind).toEqual({
@@ -141,12 +141,10 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     growthNoisePatchSize: 21,
     windInfluence: 1,
   });
-  expect(copied.layers[0]!.bindings).toEqual({
-    height: { kind: 'ground' },
-    density: { kind: 'ground' },
-    tint: { kind: 'inline' },
-    groundColor: true,
-  });
+  expect(copied.layers[0]!.fields.height).toEqual({ kind: 'ground' });
+  expect(copied.layers[0]!.fields.density).toEqual({ kind: 'ground' });
+  expect(copied.layers[0]!.fields.tint).toMatchObject({ kind: 'noise', type: 'perlin', patchSize: 25 });
+  expect(copied.layers[0]!.groundColor).toBe(true);
   expect(copied.layers[1]!.params).toMatchObject({
     clumpCount: 16,
     maxPlantsPerClump: 8,

@@ -1,6 +1,25 @@
-import type { BladeNoiseType, FieldSource } from './blade-patch-noise.js';
+import {
+  GROWTH_SEED_SALT,
+  NOISE_FIELD_SEED_SALT,
+  NOISE_NODE_SEED_MIX,
+  TINT_SEED_SALT,
+  type BladeNoiseType,
+  type FieldSource,
+} from './blade-patch-noise.js';
+import type { FieldExpr } from './field-expr.js';
 
 export { BLADE_NOISE_TYPES, type BladeNoiseType, type FieldSource } from './blade-patch-noise.js';
+export {
+  compileColorExpr,
+  compileFieldExpr,
+  fieldExprUsesGround,
+  hexToLinearColor,
+  type ColorExpr,
+  type ColorStop,
+  type FieldExpr,
+  type FieldMathOp,
+  type LinearColor,
+} from './field-expr.js';
 
 export const TERRAIN_STAGE_KEYS = [
   'randomization',
@@ -937,4 +956,144 @@ export function migrateTerrainConfigV26(config: TerrainLabConfigV26): TerrainLay
 
 export function createDefaultTerrainLayersConfig(): TerrainLayersConfigV27 {
   return migrateTerrainConfigV26(createDefaultTerrainConfig());
+}
+
+// ---------------------------------------------------------------------------
+// CompiledMeadow: the versionless artifact the engine renders. It is derived
+// data — the graph document is the persisted authority — and every spatial
+// input is a concrete FieldExpr tree (the compiler bakes all seed salting, so
+// the engine never synthesizes fallbacks).
+// ---------------------------------------------------------------------------
+
+export interface CompiledGrassLayer {
+  id: string;
+  kind: 'blades';
+  enabled: boolean;
+  params: GrassLayerParams;
+  fields: { height: FieldExpr; density: FieldExpr; tint: FieldExpr };
+  groundColor: boolean;
+}
+
+export interface CompiledFlowerLayer {
+  id: string;
+  kind: 'flowers';
+  enabled: boolean;
+  params: FlowerLayerParams;
+  fields: { growth: FieldExpr };
+}
+
+export interface CompiledLeafLayer {
+  id: string;
+  kind: 'leaves';
+  enabled: boolean;
+  params: LeafLayerParams;
+  fields: { growth: FieldExpr };
+  groundColor: boolean;
+}
+
+export type CompiledFoliageLayer = CompiledGrassLayer | CompiledFlowerLayer | CompiledLeafLayer;
+
+export interface CompiledMeadow {
+  seed: number;
+  stages: Record<TerrainStageKey, boolean>;
+  slots: TerrainLabConfigV26['slots'];
+  bombing: TerrainLabConfigV26['bombing'];
+  fbm: TerrainLabConfigV26['fbm'];
+  warp: TerrainLabConfigV26['warp'];
+  ground: TerrainLabConfigV26['ground'];
+  blend: TerrainLabConfigV26['blend'];
+  detail: TerrainLabConfigV26['detail'];
+  pbr: TerrainLabConfigV26['pbr'];
+  cover: TerrainLabConfigV26['cover'];
+  wind: WindSettings;
+  interaction: InteractionSettings;
+  lighting: TerrainLabConfigV26['lighting'];
+  layers: CompiledFoliageLayer[];
+}
+
+/** Bakes a V27-era FieldSource binding into a concrete expression tree. */
+export function fieldExprFromSource(
+  source: FieldSource,
+  inline: { type: BladeNoiseType; patchSize: number },
+  role: 'growth' | 'tint',
+  seed: number,
+): FieldExpr {
+  if (source.kind === 'ground') return { kind: 'ground' };
+  if (source.kind === 'noise') {
+    return {
+      kind: 'noise',
+      type: source.type,
+      patchSize: source.patchSize,
+      seed: (seed ^ NOISE_FIELD_SEED_SALT ^ Math.imul(source.seedOffset | 0, NOISE_NODE_SEED_MIX)) >>> 0,
+    };
+  }
+  const salt = role === 'growth' ? GROWTH_SEED_SALT : TINT_SEED_SALT;
+  return { kind: 'noise', type: inline.type, patchSize: inline.patchSize, seed: (seed ^ salt) >>> 0 };
+}
+
+/**
+ * Converts a V27 layered config (FieldSource bindings) into the compiled
+ * form. Field values are bit-identical to the pre-expression engine: the same
+ * salts land on the same seeds, and the evaluator feeds scalarNoise2D the
+ * same arguments the old sampleBlade*Noise helpers did.
+ */
+export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): CompiledMeadow {
+  const source = structuredClone(config);
+  const layers: CompiledFoliageLayer[] = source.layers.map((layer) => {
+    if (layer.kind === 'blades') {
+      const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };
+      const tintInline = { type: layer.params.tintNoiseType, patchSize: layer.params.tintNoisePatchSize };
+      return {
+        id: layer.id,
+        kind: 'blades',
+        enabled: layer.enabled,
+        params: layer.params,
+        fields: {
+          height: fieldExprFromSource(layer.bindings.height, inline, 'growth', source.seed),
+          density: fieldExprFromSource(layer.bindings.density, inline, 'growth', source.seed),
+          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', source.seed),
+        },
+        groundColor: layer.bindings.groundColor,
+      };
+    }
+    const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };
+    if (layer.kind === 'flowers') {
+      return {
+        id: layer.id,
+        kind: 'flowers',
+        enabled: layer.enabled,
+        params: layer.params,
+        fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', source.seed) },
+      };
+    }
+    return {
+      id: layer.id,
+      kind: 'leaves',
+      enabled: layer.enabled,
+      params: layer.params,
+      fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', source.seed) },
+      groundColor: layer.bindings.groundColor,
+    };
+  });
+  return {
+    seed: source.seed,
+    stages: source.stages,
+    slots: source.slots,
+    bombing: source.bombing,
+    fbm: source.fbm,
+    warp: source.warp,
+    ground: source.ground,
+    blend: source.blend,
+    detail: source.detail,
+    pbr: source.pbr,
+    cover: source.cover,
+    wind: source.wind,
+    interaction: source.interaction,
+    lighting: source.lighting,
+    layers,
+  };
+}
+
+export function createDefaultCompiledMeadow(): CompiledMeadow {
+  return compileTerrainLayersConfig(createDefaultTerrainLayersConfig());
 }
