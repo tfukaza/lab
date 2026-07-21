@@ -6,7 +6,7 @@ import {
   normalizeHour,
   timeOfDayMix,
   windSoundMix,
-} from '../src/meadow-soundscape.js';
+} from '../src/generator/meadow-soundscape.js';
 
 describe('meadow soundscape', () => {
   it('starts enabled at noon with a restrained layered mix', () => {

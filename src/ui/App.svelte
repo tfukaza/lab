@@ -14,7 +14,7 @@ import {
   type TerrainDebugView,
   type TerrainLabConfigV26,
   type TerrainStageKey,
-} from './config.js';
+} from '../generator/config.js';
 import {
   CAMERA_PRESETS,
   type CameraPreset,
@@ -22,7 +22,7 @@ import {
   type TerrainLabProfileSuite,
   type TerrainLabStutterSoak,
   TerrainLabScene,
-} from './scene.js';
+} from '../generator/scene.js';
 import {
   createDefaultMeadowSoundConfig,
   type MeadowEnvironmentState,
@@ -30,7 +30,7 @@ import {
   type MeadowSoundStatus,
   MeadowSoundscape,
   windSoundMix,
-} from './meadow-soundscape.js';
+} from '../generator/meadow-soundscape.js';
 
 const controlGroups = [...new Set(CONTROL_SCHEMA.map((control) => control.group))];
 const legacyControlGroups = new Set([

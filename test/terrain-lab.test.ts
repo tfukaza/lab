@@ -4,9 +4,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
-import { buildBladeVertexData } from '../src/blade-geometry.js';
-import { buildBroadleafVertexData, generateBroadleafGradientData } from '../src/broadleaf-geometry.js';
-import { buildFlowerDiscVertexData } from '../src/flower-geometry.js';
+import { buildBladeVertexData } from '../src/generator/blade-geometry.js';
+import { buildBroadleafVertexData, generateBroadleafGradientData } from '../src/generator/broadleaf-geometry.js';
+import { buildFlowerDiscVertexData } from '../src/generator/flower-geometry.js';
 import {
   bladeDensityProbability,
   fbmNoise2D,
@@ -14,9 +14,9 @@ import {
   sampleBladePatch,
   sampleBladeTiltPatch,
   voronoiNoise2D,
-} from '../src/blade-patch-noise.js';
-import { FrameCadenceTracker, passesSixtyHertzCadence } from '../src/frame-cadence.js';
-import { cameraRelativeGroundDirection, encodeCrushDirection } from '../src/interaction-motion.js';
+} from '../src/generator/blade-patch-noise.js';
+import { FrameCadenceTracker, passesSixtyHertzCadence } from '../src/generator/frame-cadence.js';
+import { cameraRelativeGroundDirection, encodeCrushDirection } from '../src/generator/interaction-motion.js';
 import {
   applyGuidedStage,
   CONTROL_SCHEMA,
@@ -24,7 +24,7 @@ import {
   estimateTextureSamples,
   shaderVariantKey,
   TERRAIN_STAGE_KEYS,
-} from '../src/config.js';
+} from '../src/generator/config.js';
 
 describe('independent terrain laboratory', () => {
   it('ships terrain props with embedded 1024-square textures', async () => {
@@ -75,8 +75,8 @@ describe('independent terrain laboratory', () => {
   });
 
   it('uses generated ground color without bundled terrain surface images', () => {
-    assert.equal(fs.existsSync('src/assets/terrain'), false);
-    assert.doesNotMatch(fs.readFileSync('src/scene.ts', 'utf8'), /assets\/terrain|textureById/);
+    assert.equal(fs.existsSync('src/generator/assets/terrain'), false);
+    assert.doesNotMatch(fs.readFileSync('src/generator/scene.ts', 'utf8'), /assets\/terrain|textureById/);
   });
 
   it('enables guided stages cumulatively while retaining edited values', () => {
@@ -269,15 +269,15 @@ describe('independent terrain laboratory', () => {
       CONTROL_SCHEMA.find((control) => control.path === 'blades.tiltDirectionJitterDegrees')?.max,
       90,
     );
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
-    const bladeGeometry = fs.readFileSync('src/blade-geometry.ts', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
+    const bladeGeometry = fs.readFileSync('src/generator/blade-geometry.ts', 'utf8');
     assert.match(bladeGeometry, /indices: \[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6\]/);
     assert.match(scene, /thinInstanceSetBuffer\('matrix', matrices\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('instanceColor', instanceColors\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('bladeTintNoise', tintNoiseValues\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('bladeBend', bendAngles\.subarray/);
     assert.match(scene, /baseBend \* heightBendMultiplier \+ bladeBendJitter/);
-    const bladeLighting = fs.readFileSync('src/blade-lighting-plugin.ts', 'utf8');
+    const bladeLighting = fs.readFileSync('src/generator/blade-lighting-plugin.ts', 'utf8');
     assert.match(bladeLighting, /bladeBend \* bladeFoldWeight/);
     assert.match(bladeLighting, /positionUpdated - bladeFoldOrigin/);
     assert.match(
@@ -360,8 +360,8 @@ describe('independent terrain laboratory', () => {
     assert.equal(bump.positions.length / 3, 24);
     assert.ok(cone.normals[0] !== 0 || cone.normals[2] !== 0);
     assert.deepEqual(bump.normals.slice(0, 3), [0, 1, 0]);
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
-    const foliageWind = fs.readFileSync('src/blade-lighting-plugin.ts', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
+    const foliageWind = fs.readFileSync('src/generator/blade-lighting-plugin.ts', 'utf8');
     assert.match(scene, /const clumpCenters: Vector3\[\] = \[\]/);
     assert.match(scene, /petalMesh\.thinInstanceAdd\(matrices\)/);
     assert.match(scene, /centerMesh\.thinInstanceAdd\(matrices\)/);
@@ -414,7 +414,7 @@ describe('independent terrain laboratory', () => {
       },
       { clumps: 16, plants: [3, 8], leaves: [3, 5], threshold: 0.42 },
     );
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
     assert.match(scene, /generateBroadleafGradientData\(32, 64/);
     assert.match(scene, /growth <= leaf\.shortGrassThreshold/);
     assert.match(scene, /Math\.min\(8, Math\.round\(leaf\.maxPlantsPerClump\)\)/);
@@ -428,8 +428,8 @@ describe('independent terrain laboratory', () => {
   });
 
   it('animates root-pinned RGB vector wind entirely in the blade vertex shader', () => {
-    const plugin = fs.readFileSync('src/blade-lighting-plugin.ts', 'utf8');
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
+    const plugin = fs.readFileSync('src/generator/blade-lighting-plugin.ts', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
     assert.match(plugin, /vec3 bladeWindRgbNoise\(vec2 point\)/);
     assert.match(plugin, /bladeWindRgb\.rg \* 2\.0 - 1\.0/);
     assert.match(plugin, /bladeWindTiltRadians \* bladeWindMagnitude \* bladeWindTipWeight/);
@@ -449,8 +449,8 @@ describe('independent terrain laboratory', () => {
   });
 
   it('drags a ground sphere that sends RGB contact displacement to blade uniforms', () => {
-    const plugin = fs.readFileSync('src/blade-lighting-plugin.ts', 'utf8');
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
+    const plugin = fs.readFileSync('src/generator/blade-lighting-plugin.ts', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
     assert.match(plugin, /texture2D\(bladeInteractionTrail, bladeInteractionTrailUv\)/);
     assert.match(plugin, /bladeInteractionOffset = worldPos\.xyz - bladeAnchor/);
     assert.match(plugin, /bladeCombinedInteractionInfluence = max/);
@@ -655,13 +655,15 @@ describe('independent terrain laboratory', () => {
   });
 
   it('does not import the production client, simulation, HUD, multiplayer, or production audio', () => {
-    const files = fs.readdirSync('src').filter((file) => /\.(ts|svelte)$/.test(file));
+    const files = fs
+      .readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.(ts|svelte)$/.test(file));
     const source = files.map((file) => fs.readFileSync(path.join('src', file), 'utf8')).join('\n');
     assert.doesNotMatch(source, /src\/client|src\/shared|GameScreen|Renderer3D|battle-audio|Colyseus/);
   });
 
   it('offers scoped JSON copying from every terrain inspector section', () => {
-    const app = fs.readFileSync('src/App.svelte', 'utf8');
+    const app = fs.readFileSync('src/ui/App.svelte', 'utf8');
     for (const section of [
       'Foliage layers',
       'Blade cover',
@@ -684,8 +686,8 @@ describe('independent terrain laboratory', () => {
   });
 
   it('offers an ordered ladder of terrain camera angles with a true overhead preset', () => {
-    const scene = fs.readFileSync('src/scene.ts', 'utf8');
-    const app = fs.readFileSync('src/App.svelte', 'utf8');
+    const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
+    const app = fs.readFileSync('src/ui/App.svelte', 'utf8');
     assert.match(scene, /CAMERA_PRESETS = \['top', 'high', 'rts', 'close', 'low', 'grazing'\] as const/);
     assert.match(scene, /top: \[-Math\.PI \/ 2, 0\.001, 140\]/);
     assert.match(scene, /high: \[-Math\.PI \/ 2, 0\.4, 165\]/);
