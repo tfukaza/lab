@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portContextKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
 import { MATERIAL_INPUT_PORTS, MATERIAL_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
@@ -10,7 +10,7 @@ let { node }: { node: Extract<GraphNode, { kind: 'blade-material' }> } = $props(
 
 const schema = paramSchemaFor('blade-material');
 const sections = [...new Set(schema.map((descriptor) => descriptor.section))];
-const portKeys = portPairedKeySet(MATERIAL_INPUT_PORTS);
+const portKeys = portContextKeySet(MATERIAL_INPUT_PORTS);
 
 const drivenKeys = $derived(
   new Set(

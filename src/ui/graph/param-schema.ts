@@ -248,33 +248,47 @@ export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
 };
 
 /**
- * Ports whose paired inline param renders directly beneath the port row —
- * a superset of DRIVEN_KEYS_BY_PORT. Most pairs are also driven (the field
- * fully replaces the inline value, e.g. direction/rootColor/tipColor/a/b);
- * `density` is paired but NOT driven — the field only modulates survival
- * probability, while the "Blade density" slider always sets the candidate
- * grid resolution, connected or not — so it stays live next to its port
- * instead of graying out.
+ * The full cluster of inline params that render directly beneath each port —
+ * every knob contextually owned by that port, in display order, not just the
+ * single fallback value. A superset of DRIVEN_KEYS_BY_PORT: most of these
+ * stay live (amplitudes/jitter/curves that compose with a connected field),
+ * only the DRIVEN subset greys out on connect. Params owned by no port fall
+ * through to the node's trailing "Layer" group. Ports absent here (model,
+ * material, groundColor) own no params.
  */
-const PORT_PAIRED_KEYS_BY_PORT: Record<string, readonly string[]> = {
-  ...DRIVEN_KEYS_BY_PORT,
-  density: ['density'],
+const PORT_CONTEXT_KEYS_BY_PORT: Record<string, readonly string[]> = {
+  height: ['growthHeightVariation', 'growthMinimumHeightScale'],
+  density: ['density', 'growthDensityVariation', 'growthDensityExponent'],
+  tilt: ['directionDegrees', 'tiltDegrees', 'tiltNoiseStrength', 'tiltVariationDegrees', 'tiltDirectionJitterDegrees'],
+  scale: ['scaleVariation'],
+  bend: ['bendDegrees', 'bendHeightInfluence', 'bendJitterDegrees'],
+  // Flower/leaf growth amplitude knobs (only the ones present in each schema
+  // are rendered; missing keys are skipped).
+  growth: ['grassHeight', 'growthHeightVariation', 'growthMinimumHeightScale'],
+  // Color/math/ramp port fallbacks (single inline value each).
+  rootColor: ['rootColor'],
+  tipColor: ['tipColor'],
+  factor: ['factor'],
+  a: ['a'],
+  b: ['b'],
 };
 
 /**
- * A port's paired descriptor(s). Node components render these directly
- * beneath the port row itself (so the relationship is visible at a glance)
- * instead of buried in the params list further down, and exclude them from
- * that list. Whether the row is disabled is a separate question — see
+ * A port's context descriptors, in the port's key-list order (so the cluster
+ * layout is explicit, not schema-order dependent). Node components render
+ * these directly beneath the port row and exclude them from the trailing
+ * list. Whether a row is *disabled* is a separate question — see
  * DRIVEN_KEYS_BY_PORT / the `driven` prop each node computes from it.
  */
 export function portDescriptorsFor(schema: readonly ParamDescriptor[], port: string): readonly ParamDescriptor[] {
-  const keys = PORT_PAIRED_KEYS_BY_PORT[port];
+  const keys = PORT_CONTEXT_KEYS_BY_PORT[port];
   if (!keys) return [];
-  return schema.filter((descriptor) => keys.includes(descriptor.key));
+  return keys
+    .map((key) => schema.find((descriptor) => descriptor.key === key))
+    .filter((descriptor): descriptor is ParamDescriptor => descriptor !== undefined);
 }
 
 /** Every schema key already surfaced next to one of the given ports. */
-export function portPairedKeySet(ports: readonly { name: string }[]): Set<string> {
-  return new Set(ports.flatMap((port) => PORT_PAIRED_KEYS_BY_PORT[port.name] ?? []));
+export function portContextKeySet(ports: readonly { name: string }[]): Set<string> {
+  return new Set(ports.flatMap((port) => PORT_CONTEXT_KEYS_BY_PORT[port.name] ?? []));
 }

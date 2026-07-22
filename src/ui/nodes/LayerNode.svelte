@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portContextKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, removeEdgeAt, setLayerEnabled, setNodeParam } from '../graph/store.js';
 import { graph } from '../graph/store.js';
 import { LAYER_INPUT_PORTS, LAYER_OUTPUT_PORT, type GraphNode, type LayerNodeKind } from '../graph/types.js';
@@ -11,10 +11,10 @@ let { node }: { node: Extract<GraphNode, { kind: LayerNodeKind }> } = $props();
 
 const inputPorts = LAYER_INPUT_PORTS[node.kind];
 const schema = paramSchemaFor(node.kind);
-const sections = [...new Set(schema.map((descriptor) => descriptor.section))];
-// Fallback-value rows move up next to their port; the sections below only
-// list params no port already claimed.
-const portKeys = portPairedKeySet(inputPorts);
+// Every param that belongs to a port renders next to that port; whatever's
+// left (seed, ground offset, wind influence…) is a standalone "Layer" group.
+const portKeys = portContextKeySet(inputPorts);
+const standaloneParams = schema.filter((descriptor) => !portKeys.has(descriptor.key));
 
 // Params whose inline values are overridden by a connected field.
 const drivenKeys = $derived(
@@ -76,19 +76,17 @@ function paramValue(key: string): number | string | boolean {
       </div>
     {/each}
   {/each}
-  {#each sections as section (section)}
-    <details>
-      <summary>{section}</summary>
-      {#each schema.filter((descriptor) => descriptor.section === section && !portKeys.has(descriptor.key)) as descriptor (descriptor.key)}
-        <ParamRow
-          {descriptor}
-          value={paramValue(descriptor.key)}
-          driven={drivenKeys.has(descriptor.key)}
-          onChange={(value) => setNodeParam(node.id, descriptor.key, value, descriptor.rebuild ? 'rebuild' : 'live')}
-        />
-      {/each}
-    </details>
-  {/each}
+  {#if standaloneParams.length > 0}
+    <div class="layer-group">Layer</div>
+    {#each standaloneParams as descriptor (descriptor.key)}
+      <ParamRow
+        {descriptor}
+        value={paramValue(descriptor.key)}
+        driven={drivenKeys.has(descriptor.key)}
+        onChange={(value) => setNodeParam(node.id, descriptor.key, value, descriptor.rebuild ? 'rebuild' : 'live')}
+      />
+    {/each}
+  {/if}
 </BaseNode>
 
 <style>
@@ -114,17 +112,14 @@ function paramValue(key: string): number | string | boolean {
   .port-param {
     padding: 0 0 4px 21px;
   }
-  details {
+  .layer-group {
+    margin-top: 4px;
+    padding: 4px 0 2px;
     border-top: 1px solid #30392c;
-    padding: 4px 0;
-  }
-  summary {
-    cursor: pointer;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #8fa17e;
-    padding: 3px 0;
   }
 </style>

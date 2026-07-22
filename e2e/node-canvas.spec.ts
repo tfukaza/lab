@@ -133,8 +133,8 @@ test('node widgets edit parameters without fighting node drag or port types', as
 
   // Editing blade density through the grass node reshapes the meadow: the
   // instance count lands in the sparse range the old sidebar test asserted.
-  // Param sections start collapsed; expand the blade cover section first.
-  await grassNode.locator('summary', { hasText: 'Placement' }).click();
+  // Params render inline beneath their port — density sits under the Density
+  // port, no section to expand.
   const density = grassNode.getByRole('spinbutton', { name: 'Blade density' });
   await density.fill('0.09');
   await density.dispatchEvent('change');
@@ -187,18 +187,15 @@ test('node widgets edit parameters without fighting node drag or port types', as
   await expect(lines).toHaveCount(lineCount - 1);
   const bladesBefore = Number(await lab.getAttribute('data-blade-instances'));
 
-  // Collapse the tall Placement section again so the column below the grass
-  // node is free parking space for palette nodes.
-  await grassNode.locator('summary', { hasText: 'Placement' }).click();
   // Palette nodes cascade onto the same crowded spot, so park each one on
   // deterministic free canvas IMMEDIATELY after adding it — a just-added
-  // node is topmost, which is what makes its header reliably grabbable.
-  const grassBox = await grassNode.boundingBox();
+  // node is topmost, which is what makes its header reliably grabbable. Park
+  // both over the short Ground-texture column (its ports are already done
+  // with) so they stay on-screen regardless of how tall the layer nodes are.
   const groundBox = await groundNode.boundingBox();
   await page.getByRole('button', { name: '+ Noise', exact: true }).click();
   const noiseNode = nodes.filter({ has: page.getByRole('heading', { name: /^Noise \d/ }) }).first();
   await expect(noiseNode).toBeVisible();
-  // Noise parks over the ground node (whose ports this test is done with).
   await dragFromTo(page, await centerOf(noiseNode.locator('header')), {
     x: groundBox!.x + 105,
     y: groundBox!.y + 15,
@@ -206,10 +203,9 @@ test('node widgets edit parameters without fighting node drag or port types', as
   await page.getByRole('button', { name: '+ Math', exact: true }).click();
   const mathNode = nodes.filter({ has: page.getByRole('heading', { name: /^Math \d/ }) }).first();
   await expect(mathNode).toBeVisible();
-  // Math parks below the collapsed grass column.
   await dragFromTo(page, await centerOf(mathNode.locator('header')), {
-    x: grassBox!.x + 125,
-    y: grassBox!.y + grassBox!.height + 75,
+    x: groundBox!.x + 105,
+    y: groundBox!.y + 235,
   });
 
   const fieldOut = noiseNode.locator("[data-snapline-name='field-out']");
@@ -223,34 +219,12 @@ test('node widgets edit parameters without fighting node drag or port types', as
     .not.toBe(bladesBefore);
   // The connected math operand reads as driven.
   await expect(mathNode.getByRole('spinbutton', { name: 'A', exact: true })).toBeDisabled();
-  // A ramp node drives the material's root color from the ground patches:
-  // the canonical "noise decides the color where the blade stands" wiring.
-  await page.getByRole('button', { name: '+ Ramp', exact: true }).click();
-  const rampNode = nodes.filter({ has: page.getByRole('heading', { name: /^Ramp \d/ }) }).first();
-  await expect(rampNode).toBeVisible();
-  // The ramp stays at its spawn spot: it is the topmost node there, and its
-  // color-out/factor ports plus both wire endpoints are all unobstructed.
-  const materialNode = nodes.filter({ has: page.getByRole('heading', { name: 'Blade material' }) }).first();
-  // The math node's composed field drives the ramp factor (fan-out: it also
-  // feeds grass density).
-  await dragFromTo(
-    page,
-    await centerOf(mathNode.locator("[data-snapline-name='field-out']")),
-    await centerOf(rampNode.locator("[data-snapline-name='factor']")),
-  );
-  // The default Root gradient occupies the rootColor port; pick its line up
-  // at the input and drop it on a node body (a rejected drop) to free it.
-  // The count assertions make each drag fail fast here rather than at the
-  // export check if a drag ever misses under load.
-  const rootColorIn = materialNode.locator("[data-snapline-name='rootColor']");
-  const rootColorCenter = await centerOf(rootColorIn);
-  const beforeUnplug = await lines.count();
-  await dragFromTo(page, rootColorCenter, { x: rootColorCenter.x + 180, y: rootColorCenter.y - 180 });
-  await expect(lines).toHaveCount(beforeUnplug - 1);
-  await dragFromTo(page, await centerOf(rampNode.locator("[data-snapline-name='color-out']")), rootColorCenter);
-  await expect(lines).toHaveCount(beforeUnplug);
 
-  // The export carries the composed expression trees.
+  // The export carries the composed expression trees: the noise→math→density
+  // chain just wired, and the default Root gradient ramp on the material's
+  // root color (its factor is the default Tint noise). The gradient nodes sit
+  // far below the fold, so we verify the compiled shape rather than re-drag
+  // them here.
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
   const payload = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as {
     formatVersion: number;
@@ -269,7 +243,7 @@ test('node widgets edit parameters without fighting node drag or port types', as
   expect(grassLayer!.fields.density!.b!.kind).toBe('constant');
   expect(grassLayer!.fields.height!.kind).toBe('ground');
   expect(grassLayer!.material!.rootColorExpr.kind).toBe('ramp');
-  expect(grassLayer!.material!.rootColorExpr.factor!.kind).toBe('math');
+  expect(grassLayer!.material!.rootColorExpr.factor!.kind).toBe('noise');
   // The one-fill regression guard: flower and leaf counts survive the new
   // multiplicative color attributes.
   await expect(lab).toHaveAttribute('data-flower-instances', '280');

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portContextKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
 import { MATH_INPUT_PORTS, NOISE_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
@@ -9,7 +9,7 @@ import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.s
 let { node }: { node: Extract<GraphNode, { kind: 'math' }> } = $props();
 
 const schema = paramSchemaFor('math');
-const portKeys = portPairedKeySet(MATH_INPUT_PORTS);
+const portKeys = portContextKeySet(MATH_INPUT_PORTS);
 
 const drivenKeys = $derived(
   new Set(
