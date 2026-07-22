@@ -184,9 +184,28 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
     } else if (kind === 'noise-texture') {
       node = { id, kind, x, y, label: `Noise ${doc.nextId}`, params: { noiseType: 'perlin', patchSize: 24, seed: 1337 } };
     } else if (kind === 'math') {
-      node = { id, kind, x, y, label: `Math ${doc.nextId}`, params: { op: 'multiply', a: 1, b: 1 } };
+      node = { id, kind, x, y, label: `Math ${doc.nextId}`, params: { op: 'multiply', a: 1, b: 1, t: 0.5 } };
     } else if (kind === 'random-field') {
       node = { id, kind, x, y, label: `Random ${doc.nextId}`, params: { seed: 1337 } };
+    } else if (kind === 'clump-field') {
+      const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
+      const clump = grass.fields.direction;
+      node = {
+        id,
+        kind,
+        x,
+        y,
+        label: `Clump ${doc.nextId}`,
+        params:
+          clump.kind === 'clump'
+            ? {
+                patchSize: clump.patchSize,
+                cellJitter: clump.cellJitter,
+                transitionWidth: clump.transitionWidth,
+                seed: 1337,
+              }
+            : { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 },
+      };
     } else if (kind === 'blade-model') {
       const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
       node = { id, kind, x, y, label: `Blade model ${doc.nextId}`, params: structuredClone(grass.models[0]!.params) };
@@ -226,6 +245,13 @@ export function removeNode(id: string): void {
     if (!node || node.kind === 'output') return;
     doc.nodes = doc.nodes.filter((candidate) => candidate.id !== id);
     doc.edges = doc.edges.filter((edge) => edge.from.node !== id && edge.to.node !== id);
+  });
+}
+
+/** The meadow-level extent lives in globals, not on any node (canvas, not brush). */
+export function setFieldSize(value: number): void {
+  mutate('rebuild', (doc) => {
+    doc.globals.fieldSize = Math.max(10, Math.min(256, value));
   });
 }
 

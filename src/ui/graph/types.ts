@@ -2,10 +2,10 @@ import type {
   BladeMaterialParams,
   ColorStop,
   FieldMathOp,
-  FlowerLayerParams,
+  FlowerPlacementParams,
   GrassPlacementParams,
   InteractionSettings,
-  LeafLayerParams,
+  LeafPlacementParams,
   OrigamiBladeParams,
   TerrainLabConfigV26,
   TerrainStageKey,
@@ -26,6 +26,7 @@ export type NodeKind =
   | 'ground-texture'
   | 'math'
   | 'random-field'
+  | 'clump-field'
   | 'blade-model'
   | 'blade-material'
   | 'color-ramp';
@@ -45,14 +46,24 @@ export interface NoiseNodeParams {
 }
 
 // Math node operands fall back to these inline constants when unconnected —
-// the same widget-or-wire pattern every field-capable input follows.
+// the same widget-or-wire pattern every field-capable input follows. t is the
+// mix weight, used only by the 'mix' op.
 export interface MathNodeParams {
   op: FieldMathOp;
   a: number;
   b: number;
+  t: number;
 }
 
 export interface RandomFieldNodeParams {
+  seed: number;
+}
+
+/** The cellular Voronoi clump field, exposed with angle + strength outputs. */
+export interface ClumpFieldNodeParams {
+  patchSize: number;
+  cellJitter: number;
+  transitionWidth: number;
   seed: number;
 }
 
@@ -75,12 +86,13 @@ interface GraphNodeBase {
 export type GraphNode =
   | (GraphNodeBase & { kind: 'output'; params: OutputNodeParams })
   | (GraphNodeBase & { kind: 'grass-layer'; enabled: boolean; params: GrassPlacementParams })
-  | (GraphNodeBase & { kind: 'flower-layer'; enabled: boolean; params: FlowerLayerParams })
-  | (GraphNodeBase & { kind: 'leaf-layer'; enabled: boolean; params: LeafLayerParams })
+  | (GraphNodeBase & { kind: 'flower-layer'; enabled: boolean; params: FlowerPlacementParams })
+  | (GraphNodeBase & { kind: 'leaf-layer'; enabled: boolean; params: LeafPlacementParams })
   | (GraphNodeBase & { kind: 'noise-texture'; params: NoiseNodeParams })
   | (GraphNodeBase & { kind: 'ground-texture'; params: GroundNodeParams })
   | (GraphNodeBase & { kind: 'math'; params: MathNodeParams })
   | (GraphNodeBase & { kind: 'random-field'; params: RandomFieldNodeParams })
+  | (GraphNodeBase & { kind: 'clump-field'; params: ClumpFieldNodeParams })
   | (GraphNodeBase & { kind: 'blade-model'; params: OrigamiBladeParams })
   | (GraphNodeBase & { kind: 'blade-material'; params: BladeMaterialParams })
   | (GraphNodeBase & { kind: 'color-ramp'; params: ColorRampNodeParams });
@@ -98,6 +110,12 @@ export interface GraphEdge {
 export interface GraphGlobals {
   /** Terrain bombing + wind phase; every other seed lives on its node. */
   seed: number;
+  /**
+   * Side length of the square all foliage layers scatter over. Deliberately
+   * NOT a node param: in the future palette-of-brushes spec an output node is
+   * a paintable preset and the field extent belongs to the canvas.
+   */
+  fieldSize: number;
   stages: Record<TerrainStageKey, boolean>;
   slots: TerrainLabConfigV26['slots'];
   bombing: TerrainLabConfigV26['bombing'];
@@ -112,7 +130,7 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export const GRAPH_DOC_VERSION = 3;
+export const GRAPH_DOC_VERSION = 4;
 
 export interface MeadowGraphDoc {
   version: typeof GRAPH_DOC_VERSION;
@@ -138,8 +156,12 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
   'grass-layer': [
     { name: 'model', type: 'model', direction: 'in', label: 'Blade model' },
     { name: 'material', type: 'material', direction: 'in', label: 'Material' },
-    { name: 'height', type: 'field', direction: 'in', label: 'Height field' },
+    { name: 'height', type: 'field', direction: 'in', label: 'Height' },
     { name: 'density', type: 'field', direction: 'in', label: 'Density' },
+    { name: 'direction', type: 'field', direction: 'in', label: 'Direction' },
+    { name: 'tilt', type: 'field', direction: 'in', label: 'Tilt' },
+    { name: 'scale', type: 'field', direction: 'in', label: 'Scale' },
+    { name: 'bend', type: 'field', direction: 'in', label: 'Bend' },
   ],
   'flower-layer': [{ name: 'growth', type: 'field', direction: 'in', label: 'Growth field' }],
   'leaf-layer': [
@@ -149,6 +171,10 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
 };
 
 export const NOISE_OUTPUT_PORT: PortSpec = { name: 'field-out', type: 'field', direction: 'out', label: 'Field' };
+export const CLUMP_OUTPUT_PORTS: readonly PortSpec[] = [
+  { name: 'angle-out', type: 'field', direction: 'out', label: 'Angle' },
+  { name: 'strength-out', type: 'field', direction: 'out', label: 'Strength' },
+];
 export const MATH_INPUT_PORTS: readonly PortSpec[] = [
   { name: 'a', type: 'field', direction: 'in', label: 'A' },
   { name: 'b', type: 'field', direction: 'in', label: 'B' },

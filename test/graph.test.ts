@@ -109,11 +109,46 @@ describe('meadow node graph', () => {
     assert.deepEqual(grass.fields.height, { kind: 'ground' });
   });
 
+  it('resolves per-blade channel ports: clump wiring, neutral fallbacks, nullable scale/bend', () => {
+    const doc = createDefaultGraph();
+    const compiledDefault = compileGraph(doc).compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(compiledDefault && compiledDefault.kind === 'blades');
+    // The default graph wires the visible Clump node into direction + tilt.
+    assert.deepEqual(compiledDefault.fields.direction, {
+      kind: 'clump',
+      channel: 'angle',
+      patchSize: 12,
+      cellJitter: 0.5,
+      transitionWidth: 0.32,
+      seed: 1337,
+    });
+    assert.equal(compiledDefault.fields.tilt.kind, 'clump');
+    // Unconnected scale/bend are null (legacy per-blade RNG), not constants.
+    assert.equal(compiledDefault.fields.scale, null);
+    assert.equal(compiledDefault.fields.bend, null);
+
+    // Unplugging direction/tilt degrades to neutral constants (uniform
+    // facing from the inline angle; neutral lean factor).
+    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && (edge.to.port === 'direction' || edge.to.port === 'tilt')));
+    const grassNode = doc.nodes.find((node) => node.kind === 'grass-layer');
+    assert.ok(grassNode && grassNode.kind === 'grass-layer');
+    grassNode.params.directionDegrees = 90;
+    // A random texture wired into scale randomizes it per position.
+    doc.nodes.push({ id: 'rand-s', kind: 'random-field', x: 0, y: 0, label: 'Random', params: { seed: 5 } });
+    doc.edges.push({ id: 'e-s', from: { node: 'rand-s', port: 'field-out' }, to: { node: 'grass', port: 'scale' } });
+    const unplugged = compileGraph(doc).compiled.layers.find((layer) => layer.id === 'grass');
+    assert.ok(unplugged && unplugged.kind === 'blades');
+    assert.deepEqual(unplugged.fields.direction, { kind: 'constant', value: 0.25 });
+    assert.deepEqual(unplugged.fields.tilt, { kind: 'constant', value: 0.5 });
+    assert.deepEqual(unplugged.fields.scale, { kind: 'random', seed: 5 });
+    assert.equal(unplugged.fields.bend, null);
+  });
+
   it('composes math and random nodes into expression trees with cycle protection', () => {
     const doc = createDefaultGraph();
     doc.nodes.push(
       { id: 'rand-1', kind: 'random-field', x: 0, y: 0, label: 'Random', params: { seed: 42 } },
-      { id: 'math-1', kind: 'math', x: 0, y: 0, label: 'Math', params: { op: 'multiply', a: 1, b: 0.25 } },
+      { id: 'math-1', kind: 'math', x: 0, y: 0, label: 'Math', params: { op: 'multiply', a: 1, b: 0.25, t: 0.5 } },
     );
     doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
     doc.edges.push(
@@ -134,8 +169,8 @@ describe('meadow node graph', () => {
     // Two math nodes feeding each other must not hang the compiler.
     const cyclic = createDefaultGraph();
     cyclic.nodes.push(
-      { id: 'math-a', kind: 'math', x: 0, y: 0, label: 'A', params: { op: 'add', a: 0, b: 0 } },
-      { id: 'math-b', kind: 'math', x: 0, y: 0, label: 'B', params: { op: 'add', a: 0, b: 0 } },
+      { id: 'math-a', kind: 'math', x: 0, y: 0, label: 'A', params: { op: 'add', a: 0, b: 0, t: 0.5 } },
+      { id: 'math-b', kind: 'math', x: 0, y: 0, label: 'B', params: { op: 'add', a: 0, b: 0, t: 0.5 } },
     );
     cyclic.edges = cyclic.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'density'));
     cyclic.edges.push(
@@ -206,30 +241,50 @@ describe('meadow node graph', () => {
   });
 
   it('migrates v2 documents by decomposing grass into model and material nodes', () => {
-    // A faithful v2 document: monolithic grass params, no model/material nodes.
+    // A faithful v2 document: monolithic grass params, no model/material,
+    // clump, or tint-noise nodes; per-layer spread instead of a global.
     const v2 = JSON.parse(JSON.stringify(createDefaultGraph())) as Record<string, unknown>;
     v2.version = 2;
     const nodes = v2.nodes as { id: string; kind: string; params: Record<string, unknown> }[];
     const grass = nodes.find((node) => node.kind === 'grass-layer')!;
     const model = nodes.find((node) => node.kind === 'blade-model')!;
     const material = nodes.find((node) => node.kind === 'blade-material')!;
-    Object.assign(grass.params, model.params, material.params);
-    v2.nodes = nodes.filter((node) => node.kind !== 'blade-model' && node.kind !== 'blade-material');
+    const clump = nodes.find((node) => node.kind === 'clump-field')!;
+    const tintNode = nodes.find((node) => node.id === 'grass-tint')!;
+    Object.assign(grass.params, model.params, material.params, {
+      tiltNoisePatchSize: clump.params.patchSize,
+      tiltCellJitter: clump.params.cellJitter,
+      tiltTransitionWidth: clump.params.transitionWidth,
+      tintNoisePatchSize: tintNode.params.patchSize,
+      tintNoiseType: tintNode.params.noiseType,
+      spread: 104,
+    });
+    delete grass.params.directionDegrees;
+    v2.nodes = nodes.filter(
+      (node) => node.kind !== 'blade-model' && node.kind !== 'blade-material' && node.kind !== 'clump-field' && node.id !== 'grass-tint',
+    );
     const edges = (v2.edges as { from: { node: string; port: string }; to: { node: string; port: string } }[]).filter(
-      (edge) => edge.from.node !== 'grass-model' && edge.from.node !== 'grass-mat',
+      (edge) =>
+        edge.from.node !== 'grass-model' &&
+        edge.from.node !== 'grass-mat' &&
+        edge.from.node !== 'grass-clump' &&
+        edge.from.node !== 'grass-tint',
     );
     // v2 wired tint/groundColor straight into the grass node.
     for (const edge of edges) if (edge.to.node === 'grass-mat') edge.to.node = 'grass';
     v2.edges = edges;
+    delete ((v2.globals ?? {}) as Record<string, unknown>).fieldSize;
 
     const migrated = validateGraph(migrateStoredGraph(v2));
     assert.ok(migrated);
-    assert.equal(migrated.version, 3);
+    assert.equal(migrated.version, 4);
     const spawnedModel = migrated.nodes.find((node) => node.kind === 'blade-model');
     const spawnedMaterial = migrated.nodes.find((node) => node.kind === 'blade-material');
-    assert.ok(spawnedModel && spawnedMaterial);
+    const spawnedClump = migrated.nodes.find((node) => node.kind === 'clump-field');
+    assert.ok(spawnedModel && spawnedMaterial && spawnedClump);
     assert.equal(spawnedModel.id, 'grass-model');
     assert.equal(spawnedMaterial.id, 'grass-mat');
+    assert.equal(migrated.globals.fieldSize, 104);
     // Compiled output is equivalent to the default meadow.
     const { compiled, issues } = compileGraph(migrated);
     assert.deepEqual(issues, []);
@@ -254,8 +309,8 @@ describe('meadow node graph', () => {
       ['grass-layer', compiledGrass.params],
       ['blade-model', { ...compiledGrass.models[0]!.params }],
       ['blade-material', materialParams],
-      ['flower-layer', defaults.layers.find((layer) => layer.kind === 'flowers')!.params],
-      ['leaf-layer', defaults.layers.find((layer) => layer.kind === 'leaves')!.params],
+      ['flower-layer', compiledDefaults.layers.find((layer) => layer.kind === 'flowers')!.params],
+      ['leaf-layer', compiledDefaults.layers.find((layer) => layer.kind === 'leaves')!.params],
       ['ground-texture', compiledDefaults.ground],
     ];
     for (const [kind, params] of templates) {
@@ -274,6 +329,19 @@ describe('meadow node graph', () => {
         .sort(),
       ['noiseType', 'patchSize', 'seed'],
     );
+    // Hand-maintained rows for node kinds whose params have no compiled template.
+    assert.deepEqual(
+      paramSchemaFor('clump-field')
+        .map((descriptor) => descriptor.key)
+        .sort(),
+      ['cellJitter', 'patchSize', 'seed', 'transitionWidth'],
+    );
+    assert.deepEqual(
+      paramSchemaFor('math')
+        .map((descriptor) => descriptor.key)
+        .sort(),
+      ['a', 'b', 'op', 't'],
+    );
     // The scheduling flags matter: material uniforms stay live while
     // placement edits are rebuild-class.
     const materialSchema = paramSchemaFor('blade-material');
@@ -290,16 +358,34 @@ describe('meadow node graph', () => {
     v1.version = 1;
     let nodes = v1.nodes as { id: string; kind: string; params: Record<string, unknown> }[];
     const monolithicGrass = nodes.find((node) => node.kind === 'grass-layer')!;
+    const v1Clump = nodes.find((node) => node.kind === 'clump-field')!;
+    const v1Tint = nodes.find((node) => node.id === 'grass-tint')!;
     Object.assign(
       monolithicGrass.params,
       nodes.find((node) => node.kind === 'blade-model')!.params,
       nodes.find((node) => node.kind === 'blade-material')!.params,
+      {
+        tiltNoisePatchSize: v1Clump.params.patchSize,
+        tiltCellJitter: v1Clump.params.cellJitter,
+        tiltTransitionWidth: v1Clump.params.transitionWidth,
+        tintNoisePatchSize: v1Tint.params.patchSize,
+        tintNoiseType: v1Tint.params.noiseType,
+        spread: 104,
+      },
     );
-    nodes = nodes.filter((node) => node.kind !== 'blade-model' && node.kind !== 'blade-material');
+    delete monolithicGrass.params.directionDegrees;
+    nodes = nodes.filter(
+      (node) => node.kind !== 'blade-model' && node.kind !== 'blade-material' && node.kind !== 'clump-field' && node.id !== 'grass-tint',
+    );
     v1.nodes = nodes;
     v1.edges = (v1.edges as { from: { node: string }; to: { node: string } }[]).filter(
-      (edge) => edge.from.node !== 'grass-model' && edge.from.node !== 'grass-mat',
+      (edge) =>
+        edge.from.node !== 'grass-model' &&
+        edge.from.node !== 'grass-mat' &&
+        edge.from.node !== 'grass-clump' &&
+        edge.from.node !== 'grass-tint',
     );
+    delete ((v1.globals ?? {}) as Record<string, unknown>).fieldSize;
     for (const edge of v1.edges as { to: { node: string } }[]) {
       if (edge.to.node === 'grass-mat') edge.to.node = 'grass';
     }
@@ -316,21 +402,24 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v1));
     assert.ok(migrated);
-    assert.equal(migrated.version, 3);
+    assert.equal(migrated.version, 4);
     assert.equal(migrated.globals.seed, 2024);
+    assert.equal(migrated.globals.fieldSize, 104);
     const output = outputNode(migrated);
     assert.ok(!('seed' in output.params));
     for (const node of migrated.nodes) {
       if (node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer')
         assert.equal(node.params.seed, 2024);
       if (node.kind === 'ground-texture') assert.equal(node.params.seed, 2024);
-      if (node.kind === 'noise-texture')
+      if (node.kind === 'noise-texture' && node.id === 'noise-v1')
         // The v1 compiler derived (globalSeed ^ SALT ^ imul(offset, MIX));
         // migration bakes that effective seed so the field looks identical.
         assert.equal(
           node.params.seed,
           (2024 ^ NOISE_FIELD_SEED_SALT ^ Math.imul(5, NOISE_NODE_SEED_MIX)) >>> 0,
         );
+      // v4 spawns the clump node from the grass layer's (fanned-out) seed.
+      if (node.kind === 'clump-field') assert.equal(node.params.seed, 2024);
     }
   });
 

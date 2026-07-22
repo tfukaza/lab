@@ -14,6 +14,7 @@ export {
   compileFieldExpr,
   fieldExprUsesGround,
   hexToLinearColor,
+  matchesBareClumpPair,
   type ColorExpr,
   type ColorStop,
   type FieldExpr,
@@ -984,7 +985,11 @@ export interface OrigamiBladeParams {
 /** List-ready: future kinds ('imported', …) and multi-model random pick slot in here. */
 export type ModelSpec = { kind: 'origami'; params: OrigamiBladeParams };
 
-/** Inline params of the Blade Material node (appearance fallbacks + uniforms). */
+/**
+ * Inline params of the Blade Material node (appearance fallbacks + uniforms).
+ * Tint spatial shape has no inline fallback — the tint port is either wired
+ * to a visible texture node or neutral; only the amplitude knobs live here.
+ */
 export interface BladeMaterialParams {
   rootColor: string;
   tipColor: string;
@@ -999,8 +1004,6 @@ export interface BladeMaterialParams {
   viewFacing: number;
   tintNoiseColor: string;
   tintNoiseStrength: number;
-  tintNoisePatchSize: number;
-  tintNoiseType: BladeNoiseType;
   groundBlend: number;
   rootGroundBlend: number;
 }
@@ -1014,12 +1017,28 @@ export interface CompiledBladeMaterial extends BladeMaterialParams {
   groundColor: boolean;
 }
 
-// Placement-only params left on the grass layer node.
+// Placement-only params left on the grass layer node. Spatial shape lives on
+// texture nodes (clump/noise), the field width is a meadow-level global, and
+// directionDegrees is the uniform-facing fallback when the direction port is
+// unconnected. Jitter amplitudes (scaleVariation, tiltVariationDegrees,
+// tiltDirectionJitterDegrees, bendJitterDegrees, tiltNoiseStrength) stay here
+// and compose with whatever fields are wired in.
 export type GrassPlacementParams = Omit<
   GrassLayerParams,
   | keyof OrigamiBladeParams
   | keyof BladeMaterialParams
->;
+  | 'spread'
+  | 'tiltNoisePatchSize'
+  | 'tiltCellJitter'
+  | 'tiltTransitionWidth'
+  | 'tintNoisePatchSize'
+  | 'tintNoiseType'
+  | 'growthNoiseType'
+  | 'growthNoisePatchSize'
+> & { directionDegrees: number };
+
+export type FlowerPlacementParams = Omit<FlowerLayerParams, 'spread' | 'growthNoiseType' | 'growthNoisePatchSize'>;
+export type LeafPlacementParams = Omit<LeafLayerParams, 'spread' | 'growthNoiseType' | 'growthNoisePatchSize'>;
 
 export interface CompiledGrassLayer {
   id: string;
@@ -1028,14 +1047,26 @@ export interface CompiledGrassLayer {
   params: GrassPlacementParams;
   models: ModelSpec[];
   material: CompiledBladeMaterial;
-  fields: { height: FieldExpr; density: FieldExpr };
+  /**
+   * direction: 0-1 angle (×360°) driving blade yaw; tilt: 0-1 driving the
+   * clump lean factor. scale/bend are null when unconnected — null means the
+   * legacy per-blade RNG draw, which a constant field deliberately is not.
+   */
+  fields: {
+    height: FieldExpr;
+    density: FieldExpr;
+    direction: FieldExpr;
+    tilt: FieldExpr;
+    scale: FieldExpr | null;
+    bend: FieldExpr | null;
+  };
 }
 
 export interface CompiledFlowerLayer {
   id: string;
   kind: 'flowers';
   enabled: boolean;
-  params: FlowerLayerParams;
+  params: FlowerPlacementParams;
   fields: { growth: FieldExpr };
 }
 
@@ -1043,7 +1074,7 @@ export interface CompiledLeafLayer {
   id: string;
   kind: 'leaves';
   enabled: boolean;
-  params: LeafLayerParams;
+  params: LeafPlacementParams;
   fields: { growth: FieldExpr };
   groundColor: boolean;
 }
@@ -1053,6 +1084,8 @@ export type CompiledFoliageLayer = CompiledGrassLayer | CompiledFlowerLayer | Co
 export interface CompiledMeadow {
   /** Terrain bombing + wind phase only; foliage layers carry their own seeds. */
   seed: number;
+  /** Side length of the square every foliage layer scatters over (world units). */
+  fieldSize: number;
   stages: Record<TerrainStageKey, boolean>;
   slots: TerrainLabConfigV26['slots'];
   bombing: TerrainLabConfigV26['bombing'];
@@ -1125,13 +1158,22 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         tintNoiseType,
         groundBlend,
         rootGroundBlend,
+        tiltNoisePatchSize,
+        tiltCellJitter,
+        tiltTransitionWidth,
+        spread: _spread,
+        growthNoiseType: _growthNoiseType,
+        growthNoisePatchSize: _growthNoisePatchSize,
         ...placement
       } = layer.params;
+      void _spread;
+      void _growthNoiseType;
+      void _growthNoisePatchSize;
       return {
         id: layer.id,
         kind: 'blades',
         enabled: layer.enabled,
-        params: placement,
+        params: { ...placement, directionDegrees: 0 },
         models: [
           {
             kind: 'origami',
@@ -1153,8 +1195,6 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
           viewFacing,
           tintNoiseColor,
           tintNoiseStrength,
-          tintNoisePatchSize,
-          tintNoiseType,
           groundBlend,
           rootGroundBlend,
           rootColorExpr: { kind: 'constant', color: rootColor },
@@ -1165,30 +1205,59 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         fields: {
           height: fieldExprFromSource(layer.bindings.height, inline, 'growth', layer.params.seed),
           density: fieldExprFromSource(layer.bindings.density, inline, 'growth', layer.params.seed),
+          direction: {
+            kind: 'clump',
+            channel: 'angle',
+            patchSize: tiltNoisePatchSize,
+            cellJitter: tiltCellJitter,
+            transitionWidth: tiltTransitionWidth,
+            seed: layer.params.seed,
+          },
+          tilt: {
+            kind: 'clump',
+            channel: 'strength',
+            patchSize: tiltNoisePatchSize,
+            cellJitter: tiltCellJitter,
+            transitionWidth: tiltTransitionWidth,
+            seed: layer.params.seed,
+          },
+          scale: null,
+          bend: null,
         },
       };
     }
     const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };
     if (layer.kind === 'flowers') {
+      const { spread: _spread, growthNoiseType: _gnType, growthNoisePatchSize: _gnPatch, ...placement } = layer.params;
+      void _spread;
+      void _gnType;
+      void _gnPatch;
       return {
         id: layer.id,
         kind: 'flowers',
         enabled: layer.enabled,
-        params: layer.params,
+        params: placement,
         fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       };
     }
+    const { spread: _spread, growthNoiseType: _gnType, growthNoisePatchSize: _gnPatch, ...placement } = layer.params;
+    void _spread;
+    void _gnType;
+    void _gnPatch;
     return {
       id: layer.id,
       kind: 'leaves',
       enabled: layer.enabled,
-      params: layer.params,
+      params: placement,
       fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       groundColor: layer.bindings.groundColor,
     };
   });
   return {
     seed: source.seed,
+    // The old per-layer spreads collapse into one global; grass wins so the
+    // dominant blade cover keeps its exact extent.
+    fieldSize: source.layers.find((layer) => layer.kind === 'blades')?.params.spread ?? 104,
     stages: source.stages,
     slots: source.slots,
     bombing: source.bombing,

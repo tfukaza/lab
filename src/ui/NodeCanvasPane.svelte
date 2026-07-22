@@ -2,8 +2,9 @@
 import { Camera, Engine } from '@snap-engine/asset-base-svelte';
 import { Select } from '@snap-engine/snapline-svelte';
 import { tick } from 'svelte';
-import { addNode, currentGraph, graph } from './graph/store.js';
+import { addNode, currentGraph, graph, setFieldSize } from './graph/store.js';
 import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
+import ClumpFieldNode from './nodes/ClumpFieldNode.svelte';
 import ColorRampNode from './nodes/ColorRampNode.svelte';
 import BladeModelNode from './nodes/BladeModelNode.svelte';
 import GroundTextureNode from './nodes/GroundTextureNode.svelte';
@@ -68,6 +69,8 @@ $effect(() => {
             <MathNode {node} />
           {:else if node.kind === 'random-field'}
             <RandomFieldNode {node} />
+          {:else if node.kind === 'clump-field'}
+            <ClumpFieldNode {node} />
           {:else if node.kind === 'blade-model'}
             <BladeModelNode {node} />
           {:else if node.kind === 'blade-material'}
@@ -81,6 +84,23 @@ $effect(() => {
       </div>
     </Camera>
   </Engine>
+  <!-- Meadow-level globals live outside the node graph on purpose: in the
+       future palette-of-brushes spec, an output node is a paintable preset
+       and the field extent belongs to the canvas, not any brush. -->
+  <div class="globals-card" onpointerdown={(event) => event.stopPropagation()}>
+    <span class="globals-title">Globals</span>
+    <label>
+      Field size
+      <input
+        type="number"
+        min="10"
+        max="256"
+        step="1"
+        value={$graph.globals.fieldSize}
+        oninput={(event) => setFieldSize(Number(event.currentTarget.value))}
+      />
+    </label>
+  </div>
   <!-- Palette floats above the engine layer; stop pointer events so adding a
        node never doubles as a canvas interaction. -->
   <div class="palette" onpointerdown={(event) => event.stopPropagation()}>
@@ -90,6 +110,7 @@ $effect(() => {
     <button onclick={() => addNode('noise-texture')}>+ Noise</button>
     <button onclick={() => addNode('math')}>+ Math</button>
     <button onclick={() => addNode('random-field')}>+ Random</button>
+    <button onclick={() => addNode('clump-field')}>+ Clump</button>
     <button onclick={() => addNode('color-ramp')}>+ Ramp</button>
     <button onclick={() => addNode('blade-model')}>+ Blade model</button>
     <button onclick={() => addNode('blade-material')}>+ Material</button>
@@ -123,6 +144,39 @@ $effect(() => {
     background:
       radial-gradient(circle at 1px 1px, #222920 1px, transparent 0) 0 0 / 24px 24px,
       #10130f;
+  }
+  .globals-card {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid #3c4737;
+    border-radius: 7px;
+    background: rgb(20 24 19 / 90%);
+    backdrop-filter: blur(7px);
+    font-size: 10px;
+    color: #aebaa2;
+  }
+  .globals-title {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #dce3d2;
+  }
+  .globals-card label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .globals-card input {
+    width: 56px;
+    padding: 2px 3px;
+    font-size: 10px;
   }
   .palette {
     position: absolute;

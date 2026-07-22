@@ -8,7 +8,7 @@ import {
   type FieldExpr,
   type ModelSpec,
 } from '../../generator/config.js';
-import { GROWTH_SEED_SALT, TINT_SEED_SALT, type BladeNoiseType } from '../../generator/blade-patch-noise.js';
+import type { BladeNoiseType } from '../../generator/blade-patch-noise.js';
 import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
 
 export interface CompileResult {
@@ -25,11 +25,11 @@ const ENGINE_KIND_FOR_LAYER = {
 /**
  * Pure translation from the graph document to the compiled meadow. Field
  * inputs resolve recursively into expression trees (math nodes compose;
- * cycles degrade to a constant with an issue); unconnected inputs synthesize
- * a concrete expr from the owner's inline fallback params, applying the same
- * seed salts the pre-expression engine used so defaults stay bit-identical.
- * Layer ids are the graph node ids, so the engine reuses cover instances
- * (and their buildKey caches) across recompiles as long as the node survives.
+ * cycles degrade to a constant with an issue). Unconnected inputs are
+ * NEUTRAL — a constant, never hidden noise: all spatial structure comes from
+ * visibly wired texture nodes. Layer ids are the graph node ids, so the
+ * engine reuses cover instances (and their buildKey caches) across
+ * recompiles as long as the node survives.
  */
 export function compileGraph(doc: MeadowGraphDoc): CompileResult {
   const issues: string[] = [];
@@ -66,15 +66,24 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
     if (node.kind === 'noise-texture') return noiseExpr(node.params.noiseType, node.params.patchSize, node.params.seed);
     if (node.kind === 'random-field') return { kind: 'random', seed: node.params.seed >>> 0 };
     if (node.kind === 'ground-texture' && port === 'patches-out') return { kind: 'ground' };
+    if (node.kind === 'clump-field') {
+      return {
+        kind: 'clump',
+        channel: port === 'strength-out' ? 'strength' : 'angle',
+        patchSize: node.params.patchSize,
+        cellJitter: node.params.cellJitter,
+        transitionWidth: node.params.transitionWidth,
+        seed: node.params.seed >>> 0,
+      };
+    }
     if (node.kind === 'math') {
       const nextVisited = new Set(visited);
       nextVisited.add(node.id);
-      return {
-        kind: 'math',
-        op: node.params.op,
-        a: resolveFieldInput(node.id, 'a', { kind: 'constant', value: node.params.a }, nextVisited),
-        b: resolveFieldInput(node.id, 'b', { kind: 'constant', value: node.params.b }, nextVisited),
-      };
+      const a = resolveFieldInput(node.id, 'a', { kind: 'constant', value: node.params.a }, nextVisited);
+      const b = resolveFieldInput(node.id, 'b', { kind: 'constant', value: node.params.b }, nextVisited);
+      if (node.params.op === 'mix')
+        return { kind: 'math', op: node.params.op, a, b, t: { kind: 'constant', value: node.params.t } };
+      return { kind: 'math', op: node.params.op, a, b };
     }
     issues.push(`node ${node.id} (${node.kind}) cannot feed a field input via ${port}`);
     return { kind: 'constant', value: 0.5 };
@@ -95,6 +104,16 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
       return fallback;
     }
     return resolveFieldOutput(source, edge.from.port, visited);
+  };
+
+  /**
+   * scale/bend distinguish "unconnected" (null → the legacy per-blade RNG
+   * draw) from a wired constant (spatially uniform), so they resolve to null
+   * rather than a neutral expr.
+   */
+  const resolveOptionalFieldInput = (nodeId: string, port: string): FieldExpr | null => {
+    if (!edgesByTarget.has(`${nodeId}:${port}`)) return null;
+    return resolveFieldInput(nodeId, port, { kind: 'constant', value: 0.5 });
   };
 
   const hasColorEdge = (nodeId: string, port: string): boolean => {
@@ -142,7 +161,7 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
   };
 
   /** The grass material port: one Blade Material node, or synthesized defaults. */
-  const resolveMaterial = (layerId: string, layerSeed: number): CompiledBladeMaterial => {
+  const resolveMaterial = (layerId: string): CompiledBladeMaterial => {
     const edge = edgesByTarget.get(`${layerId}:material`);
     const source = edge ? nodesById.get(edge.from.node) : undefined;
     let params: BladeMaterialParams;
@@ -168,15 +187,13 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
         viewFacing: blades.viewFacing,
         tintNoiseColor: blades.tintNoiseColor,
         tintNoiseStrength: blades.tintNoiseStrength,
-        tintNoisePatchSize: blades.tintNoisePatchSize,
-        tintNoiseType: blades.tintNoiseType,
         groundBlend: blades.groundBlend,
         rootGroundBlend: blades.rootGroundBlend,
       };
     }
-    // The tint fallback is seeded from the CONSUMING layer, so a material node
-    // shared by several grass layers gives the same look with per-layer phase.
-    const tintFallback = noiseExpr(params.tintNoiseType, params.tintNoisePatchSize, layerSeed ^ TINT_SEED_SALT);
+    // No hidden tint noise: an unconnected tint port is neutral (0.5); the
+    // default graph wires a visible Noise node instead.
+    const tintNeutral: FieldExpr = { kind: 'constant', value: 0.5 };
     return {
       kind: 'standard',
       ...params,
@@ -186,7 +203,7 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
       tipColorExpr: materialNodeId
         ? resolveColor(materialNodeId, 'tipColor', params.tipColor)
         : { kind: 'constant', color: params.tipColor },
-      tint: materialNodeId ? resolveFieldInput(materialNodeId, 'tint', tintFallback) : tintFallback,
+      tint: materialNodeId ? resolveFieldInput(materialNodeId, 'tint', tintNeutral) : tintNeutral,
       groundColor: materialNodeId ? hasColorEdge(materialNodeId, 'groundColor') : false,
     };
   };
@@ -202,39 +219,39 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
         continue;
       }
       if (node.kind === 'grass-layer') {
-        const growthFallback = noiseExpr(
-          node.params.growthNoiseType,
-          node.params.growthNoisePatchSize,
-          node.params.seed ^ GROWTH_SEED_SALT,
-        );
         layers.push({
           id: node.id,
           kind: ENGINE_KIND_FOR_LAYER[node.kind],
           enabled: node.enabled,
           params: structuredClone(node.params),
           models: [resolveModel(node.id)],
-          material: resolveMaterial(node.id, node.params.seed),
+          material: resolveMaterial(node.id),
           fields: {
-            height: resolveFieldInput(node.id, 'height', growthFallback),
+            // Unconnected = neutral: 0.5 leaves the height factor at 1.
+            height: resolveFieldInput(node.id, 'height', { kind: 'constant', value: 0.5 }),
             // An unconnected density port means uniform coverage: the Blade
             // density slider alone sets the rate (constant 1 survives the
             // shaping curve at probability 1 for any variation/exponent).
             density: resolveFieldInput(node.id, 'density', { kind: 'constant', value: 1 }),
+            // Unconnected direction = every blade faces the inline angle.
+            direction: resolveFieldInput(node.id, 'direction', {
+              kind: 'constant',
+              value: node.params.directionDegrees / 360,
+            }),
+            tilt: resolveFieldInput(node.id, 'tilt', { kind: 'constant', value: 0.5 }),
+            scale: resolveOptionalFieldInput(node.id, 'scale'),
+            bend: resolveOptionalFieldInput(node.id, 'bend'),
           },
         });
       } else {
-        const growthFallback = noiseExpr(
-          node.params.growthNoiseType,
-          node.params.growthNoisePatchSize,
-          node.params.seed ^ GROWTH_SEED_SALT,
-        );
+        const growthNeutral: FieldExpr = { kind: 'constant', value: 0.5 };
         if (node.kind === 'flower-layer') {
           layers.push({
             id: node.id,
             kind: ENGINE_KIND_FOR_LAYER[node.kind],
             enabled: node.enabled,
             params: structuredClone(node.params),
-            fields: { growth: resolveFieldInput(node.id, 'growth', growthFallback) },
+            fields: { growth: resolveFieldInput(node.id, 'growth', growthNeutral) },
           });
         } else {
           layers.push({
@@ -242,7 +259,7 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
             kind: ENGINE_KIND_FOR_LAYER[node.kind],
             enabled: node.enabled,
             params: structuredClone(node.params),
-            fields: { growth: resolveFieldInput(node.id, 'growth', growthFallback) },
+            fields: { growth: resolveFieldInput(node.id, 'growth', growthNeutral) },
             groundColor: hasColorEdge(node.id, 'groundColor'),
           });
         }
@@ -257,6 +274,7 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
   return {
     compiled: {
       seed: globals.seed,
+      fieldSize: globals.fieldSize,
       stages: {
         ...globals.stages,
         // The foliage stage flags are derived from the graph itself so the

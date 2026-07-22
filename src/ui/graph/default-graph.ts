@@ -35,12 +35,14 @@ export function createDefaultGraph(): MeadowGraphDoc {
     params: { ...compiled.ground },
   });
 
+  // The grass node (eight ports + sections) owns its column so expanding a
+  // section never runs under a neighbor; the compact layers stack right.
   const layerColumn = [
-    { x: 300, y: 40 },
-    { x: 300, y: 330 },
-    { x: 300, y: 560 },
-    { x: 570, y: 40 },
-    { x: 570, y: 270 },
+    { x: 300, y: 40 }, // grass
+    { x: 570, y: 40 }, // leaf
+    { x: 840, y: 40 }, // flower-white
+    { x: 570, y: 620 }, // flower-yellow
+    { x: 570, y: 330 }, // flower-blue
   ];
   compiled.layers.forEach((layer, index) => {
     const position = layerColumn[index] ?? { x: 570 + 270 * Math.floor(index / 3), y: 40 + 230 * (index % 3) };
@@ -54,7 +56,9 @@ export function createDefaultGraph(): MeadowGraphDoc {
       params: layer.params,
     } as GraphNode);
     if (layer.kind === 'blades') {
-      // The grass layer's model and material live in their own nodes.
+      // The grass layer's model and material live in their own nodes, and all
+      // spatial structure is visible: the clump field and the tint noise are
+      // explicit texture nodes, never hidden fallbacks.
       const modelId = `${layer.id}-model`;
       const materialId = `${layer.id}-mat`;
       const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = layer.material;
@@ -66,6 +70,34 @@ export function createDefaultGraph(): MeadowGraphDoc {
         { id: edgeId(), from: { node: modelId, port: 'model-out' }, to: { node: layer.id, port: 'model' } },
         { id: edgeId(), from: { node: materialId, port: 'material-out' }, to: { node: layer.id, port: 'material' } },
       );
+      if (layer.fields.direction.kind === 'clump') {
+        const clumpId = `${layer.id}-clump`;
+        const { patchSize, cellJitter, transitionWidth, seed } = layer.fields.direction;
+        nodes.push({
+          id: clumpId,
+          kind: 'clump-field',
+          x: 30,
+          y: 760,
+          label: 'Clump',
+          params: { patchSize, cellJitter, transitionWidth, seed },
+        });
+        edges.push(
+          { id: edgeId(), from: { node: clumpId, port: 'angle-out' }, to: { node: layer.id, port: 'direction' } },
+          { id: edgeId(), from: { node: clumpId, port: 'strength-out' }, to: { node: layer.id, port: 'tilt' } },
+        );
+      }
+      if (tint.kind === 'noise') {
+        const tintId = `${layer.id}-tint`;
+        nodes.push({
+          id: tintId,
+          kind: 'noise-texture',
+          x: 30,
+          y: 1000,
+          label: 'Tint noise',
+          params: { noiseType: tint.type, patchSize: tint.patchSize, seed: tint.seed },
+        });
+        edges.push({ id: edgeId(), from: { node: tintId, port: 'field-out' }, to: { node: materialId, port: 'tint' } });
+      }
       if (layer.fields.height.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'height' } });
       if (layer.fields.density.kind === 'ground')
@@ -74,7 +106,6 @@ export function createDefaultGraph(): MeadowGraphDoc {
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: materialId, port: 'groundColor' } });
       void rootColorExpr;
       void tipColorExpr;
-      void tint;
     } else {
       if (layer.fields.growth.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'growth' } });
@@ -96,19 +127,20 @@ export function createDefaultGraph(): MeadowGraphDoc {
   nodes.push({
     id: 'output',
     kind: 'output',
-    x: 570,
-    y: 500,
+    x: 840,
+    y: 330,
     label: 'Output',
     params: { inputs },
   });
 
   return {
-    version: 3,
+    version: 4,
     nextId: nextId + inputs.length,
     nodes,
     edges,
     globals: {
       seed: compiled.seed,
+      fieldSize: compiled.fieldSize,
       stages: compiled.stages,
       slots: compiled.slots,
       bombing: compiled.bombing,

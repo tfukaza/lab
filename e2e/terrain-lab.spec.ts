@@ -77,6 +77,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     graph: { version: number; nodes: { id: string; kind: string }[]; edges: unknown[] };
     compiled: {
       version: number;
+      fieldSize: number;
       slots: unknown[];
       cover: { count: number; width: number; groundOffset: number };
       ground: { baseColor: string; highlightColor: string; accentColor: string; accentStrength: number };
@@ -88,7 +89,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
         kind: string;
         enabled: boolean;
         params: Record<string, unknown>;
-        fields: Record<string, { kind: string; seed?: number }>;
+        fields: Record<string, { kind: string; channel?: string; patchSize?: number; seed?: number } | null>;
         models?: { kind: string; params: Record<string, unknown> }[];
         material?: Record<string, unknown>;
         groundColor?: boolean;
@@ -96,9 +97,9 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(3);
-  expect(payload.graph.nodes).toHaveLength(9);
-  expect(payload.graph.edges).toHaveLength(15);
+  expect(payload.graph.version).toBe(4);
+  expect(payload.graph.nodes).toHaveLength(11);
+  expect(payload.graph.edges).toHaveLength(18);
   const copied = payload.compiled;
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
@@ -124,14 +125,18 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     ['flower-yellow', 'flowers', true],
     ['flower-blue', 'flowers', true],
   ]);
+  expect(copied.fieldSize).toBe(104);
   expect(copied.layers[0]!.params).toMatchObject({
     seed: 1337,
     density: 9.2,
-    spread: 104,
     tiltDegrees: 35,
-    growthNoisePatchSize: 21,
+    directionDegrees: 0,
     windInfluence: 1,
   });
+  expect(copied.layers[0]!.fields.direction).toMatchObject({ kind: 'clump', channel: 'angle', patchSize: 12 });
+  expect(copied.layers[0]!.fields.tilt).toMatchObject({ kind: 'clump', channel: 'strength' });
+  expect(copied.layers[0]!.fields.scale).toBeNull();
+  expect(copied.layers[0]!.fields.bend).toBeNull();
   expect(copied.layers[0]!.models).toEqual([
     {
       kind: 'origami',

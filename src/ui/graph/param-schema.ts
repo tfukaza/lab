@@ -59,10 +59,14 @@ function fromControlGroup(group: string, prefix: string, section: string, exclud
 }
 
 // The grass layer keeps placement only; geometry lives on the Blade Model
-// node and appearance on the Blade Material node.
+// node, appearance on the Blade Material node, spatial structure on wired
+// texture nodes (clump/noise/random), and the field extent in the globals.
+// The remaining jitter params are amplitude knobs that compose with fields.
 const GRASS_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Placement', 0, 9999, 1),
+  numeric('directionDegrees', 'Direction angle', 'Placement', 0, 360, 1),
   ...fromControlGroup('Blade cover', 'blades', 'Placement', [
+    'spread',
     'width',
     'topWidth',
     'height',
@@ -81,12 +85,15 @@ const GRASS_SCHEMA: readonly ParamDescriptor[] = [
   numeric('windInfluence', 'Wind influence', 'Placement', 0, 1.5, 0.01, false),
   ...fromControlGroup('Blade patches', 'blades', 'Patches & growth', [
     'growthSyncToGround',
+    'growthNoisePatchSize',
+    'tiltNoisePatchSize',
+    'tiltCellJitter',
+    'tiltTransitionWidth',
     'tintNoisePatchSize',
     'tintNoiseStrength',
     'groundBlend',
     'rootGroundBlend',
   ]),
-  noiseTypeSelect('growthNoiseType', 'Growth noise type', 'Patches & growth'),
 ];
 
 function fromControl(path: string, section: string, rebuild = true): ParamDescriptor {
@@ -119,32 +126,26 @@ const BLADE_MATERIAL_SCHEMA: readonly ParamDescriptor[] = [
   fromControl('blades.viewFacing', 'Shading', false),
   color('tintNoiseColor', 'Patch tint', 'Tint', false),
   fromControl('blades.tintNoiseStrength', 'Tint', false),
-  fromControl('blades.tintNoisePatchSize', 'Tint'),
-  noiseTypeSelect('tintNoiseType', 'Tint noise type', 'Tint'),
   fromControl('blades.groundBlend', 'Ground blend'),
   fromControl('blades.rootGroundBlend', 'Ground blend', false),
 ];
 
 const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Flower cover', 0, 9999, 1),
-  ...fromControlGroup('Flower cover', 'flowers', 'Flower cover', ['blueClumpFraction', 'yellowClumpFraction']),
+  ...fromControlGroup('Flower cover', 'flowers', 'Flower cover', ['spread', 'blueClumpFraction', 'yellowClumpFraction']),
   color('petalColor', 'Petal color', 'Flower cover'),
   color('centerColor', 'Center color', 'Flower cover'),
   numeric('grassHeight', 'Reference grass height', 'Growth', 0.1, 5, 0.05),
   numeric('growthHeightVariation', 'Growth height variation', 'Growth', 0, 1.5, 0.01),
   numeric('growthMinimumHeightScale', 'Growth minimum height', 'Growth', 0.05, 2, 0.01),
-  noiseTypeSelect('growthNoiseType', 'Growth noise type', 'Growth'),
-  numeric('growthNoisePatchSize', 'Growth patch size', 'Growth', 4, 128, 1),
 ];
 
 const LEAF_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Broadleaf cover', 0, 9999, 1),
-  ...fromControlGroup('Broadleaf cover', 'leaves', 'Broadleaf cover'),
+  ...fromControlGroup('Broadleaf cover', 'leaves', 'Broadleaf cover', ['spread']),
   color('edgeColor', 'Edge color', 'Broadleaf cover'),
   color('bodyColor', 'Body color', 'Broadleaf cover'),
   color('centerColor', 'Center color', 'Broadleaf cover'),
-  noiseTypeSelect('growthNoiseType', 'Growth noise type', 'Growth'),
-  numeric('growthNoisePatchSize', 'Growth patch size', 'Growth', 4, 128, 1),
 ];
 
 const GROUND_SCHEMA: readonly ParamDescriptor[] = [
@@ -179,15 +180,24 @@ const MATH_SCHEMA: readonly ParamDescriptor[] = [
     min: 0,
     max: 0,
     step: 0,
-    options: ['add', 'subtract', 'multiply', 'min', 'max'],
+    options: ['add', 'subtract', 'multiply', 'min', 'max', 'mix'],
     rebuild: true,
     section: 'Math',
   },
   numeric('a', 'A', 'Math', -10, 10, 0.01),
   numeric('b', 'B', 'Math', -10, 10, 0.01),
+  // The mix weight; the widget is only rendered while op === 'mix'.
+  numeric('t', 'Mix weight', 'Math', 0, 1, 0.01),
 ];
 
 const RANDOM_FIELD_SCHEMA: readonly ParamDescriptor[] = [numeric('seed', 'Seed', 'Random', 0, 9999, 1)];
+
+const CLUMP_FIELD_SCHEMA: readonly ParamDescriptor[] = [
+  numeric('patchSize', 'Clump width', 'Clump', 4, 128, 1),
+  numeric('cellJitter', 'Boundary irregularity', 'Clump', 0, 1, 0.01),
+  numeric('transitionWidth', 'Boundary softness', 'Clump', 0, 0.5, 0.01),
+  numeric('seed', 'Seed', 'Clump', 0, 9999, 1),
+];
 
 // The ramp's stops render through a dedicated gradient editor; only the
 // inline factor is a plain widget row.
@@ -199,6 +209,7 @@ type SchemaKind =
   | 'noise-texture'
   | 'math'
   | 'random-field'
+  | 'clump-field'
   | 'blade-model'
   | 'blade-material'
   | 'color-ramp';
@@ -211,6 +222,7 @@ const SCHEMAS: Record<SchemaKind, readonly ParamDescriptor[]> = {
   'noise-texture': NOISE_SCHEMA,
   math: MATH_SCHEMA,
   'random-field': RANDOM_FIELD_SCHEMA,
+  'clump-field': CLUMP_FIELD_SCHEMA,
   'blade-model': BLADE_MODEL_SCHEMA,
   'blade-material': BLADE_MATERIAL_SCHEMA,
   'color-ramp': COLOR_RAMP_SCHEMA,
@@ -225,9 +237,9 @@ export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
  * keyed by the input port that drives them.
  */
 export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
-  height: ['growthNoiseType', 'growthNoisePatchSize'],
-  tint: ['tintNoiseType', 'tintNoisePatchSize'],
-  growth: ['growthNoiseType', 'growthNoisePatchSize'],
+  // Jitter amplitudes (scaleVariation, bendJitterDegrees, tiltNoiseStrength…)
+  // keep scaling a connected field, so they are deliberately NOT driven.
+  direction: ['directionDegrees'],
   rootColor: ['rootColor'],
   tipColor: ['tipColor'],
   factor: ['factor'],

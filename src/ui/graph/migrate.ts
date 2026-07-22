@@ -1,4 +1,4 @@
-import { NOISE_FIELD_SEED_SALT, NOISE_NODE_SEED_MIX } from '../../generator/blade-patch-noise.js';
+import { NOISE_FIELD_SEED_SALT, NOISE_NODE_SEED_MIX, TINT_SEED_SALT } from '../../generator/blade-patch-noise.js';
 
 // Stored-document migrations. Each step is a pure function over the loosely
 // typed previous shape; validation happens after the chain in persist.ts, and
@@ -119,11 +119,101 @@ export function migrateGraphV2toV3(doc: LooseDoc & { edges?: LooseEdge[]; nextId
   return doc;
 }
 
+/**
+ * v3 -> v4: no hidden noise, per-blade channels as fields, global field size.
+ * - Each grass node spawns a Clump node (the tilt cellular field's shape
+ *   params + the layer seed) wired into the new direction/tilt ports, and
+ *   gains the uniform-facing fallback param directionDegrees.
+ * - `spread` leaves every layer; the grass value becomes globals.fieldSize.
+ * - Growth/tint fallback-shape params disappear; a material whose tint port
+ *   is unconnected spawns a visible Noise node reproducing the old hidden
+ *   tint noise (seeded from the first consuming layer, matching the old
+ *   per-consumer phase for single-consumer materials).
+ */
+export function migrateGraphV3toV4(doc: LooseDoc & { edges?: LooseEdge[]; nextId?: number }): LooseDoc {
+  const nodes = (doc.nodes ?? []) as (LooseNode & { id?: string; x?: number; y?: number })[];
+  const edges = doc.edges ?? [];
+  const spawned: LooseNode[] = [];
+  const usedIds = new Set(nodes.map((node) => node.id ?? ''));
+  const freshId = (base: string): string => {
+    let id = base;
+    while (usedIds.has(id)) id = `${id}x`;
+    usedIds.add(id);
+    return id;
+  };
+  const nextEdgeId = (): string => {
+    const nextId = typeof doc.nextId === 'number' ? doc.nextId : 1;
+    doc.nextId = nextId + 1;
+    return `e${nextId}`;
+  };
+
+  let fieldSize = 104;
+  for (const node of nodes) {
+    if (!node.params) continue;
+    if (node.kind === 'grass-layer') {
+      if (typeof node.params.spread === 'number') fieldSize = node.params.spread as number;
+      const grassId = node.id ?? 'grass';
+      const clumpId = freshId(`${grassId}-clump`);
+      spawned.push({
+        kind: 'clump-field',
+        params: {
+          patchSize: node.params.tiltNoisePatchSize ?? 12,
+          cellJitter: node.params.tiltCellJitter ?? 0.5,
+          transitionWidth: node.params.tiltTransitionWidth ?? 0.32,
+          seed: node.params.seed ?? 1337,
+        },
+        ...{ id: clumpId, x: (node.x ?? 0) - 260, y: (node.y ?? 0) + 440, label: 'Clump' },
+      });
+      edges.push(
+        { id: nextEdgeId(), from: { node: clumpId, port: 'angle-out' }, to: { node: grassId, port: 'direction' } },
+        { id: nextEdgeId(), from: { node: clumpId, port: 'strength-out' }, to: { node: grassId, port: 'tilt' } },
+      );
+      node.params.directionDegrees = 0;
+      delete node.params.tiltNoisePatchSize;
+      delete node.params.tiltCellJitter;
+      delete node.params.tiltTransitionWidth;
+    }
+    if (node.kind === 'grass-layer' || node.kind === 'flower-layer' || node.kind === 'leaf-layer') {
+      delete node.params.spread;
+      delete node.params.growthNoiseType;
+      delete node.params.growthNoisePatchSize;
+    }
+  }
+  // Materials with an unwired tint port get their old hidden noise as a node.
+  for (const node of nodes) {
+    if (node.kind !== 'blade-material' || !node.params) continue;
+    const materialId = node.id ?? '';
+    const tintWired = edges.some((edge) => edge.to?.node === materialId && edge.to.port === 'tint');
+    const tintType = node.params.tintNoiseType ?? 'perlin';
+    const tintPatchSize = node.params.tintNoisePatchSize ?? 24;
+    delete node.params.tintNoiseType;
+    delete node.params.tintNoisePatchSize;
+    if (tintWired) continue;
+    const consumerEdge = edges.find((edge) => edge.from?.node === materialId && edge.from.port === 'material-out');
+    const consumer = consumerEdge ? nodes.find((candidate) => candidate.id === consumerEdge.to?.node) : undefined;
+    const consumerSeed = typeof consumer?.params?.seed === 'number' ? (consumer.params.seed as number) : 1337;
+    const noiseId = freshId(`${materialId}-tint`);
+    spawned.push({
+      kind: 'noise-texture',
+      params: { noiseType: tintType, patchSize: tintPatchSize, seed: (consumerSeed ^ TINT_SEED_SALT) >>> 0 },
+      ...{ id: noiseId, x: ((node as { x?: number }).x ?? 0) - 260, y: ((node as { y?: number }).y ?? 0) + 120, label: 'Tint noise' },
+    });
+    edges.push({ id: nextEdgeId(), from: { node: noiseId, port: 'field-out' }, to: { node: materialId, port: 'tint' } });
+  }
+  nodes.push(...spawned);
+  doc.nodes = nodes;
+  (doc as { edges?: LooseEdge[] }).edges = edges;
+  if (doc.globals && typeof doc.globals === 'object') doc.globals.fieldSize = fieldSize;
+  doc.version = 4;
+  return doc;
+}
+
 /** Runs whatever migration steps the stored version needs. */
 export function migrateStoredGraph(candidate: unknown): unknown {
   if (typeof candidate !== 'object' || candidate === null) return candidate;
   let doc = candidate as LooseDoc;
   if (doc.version === 1) doc = migrateGraphV1toV2(doc);
   if (doc.version === 2) doc = migrateGraphV2toV3(doc);
+  if (doc.version === 3) doc = migrateGraphV3toV4(doc);
   return doc;
 }

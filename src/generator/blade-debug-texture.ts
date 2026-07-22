@@ -1,6 +1,5 @@
-import { sampleBladeTiltPatch } from './blade-patch-noise.js';
 import type { CompiledGrassLayer, TerrainLabConfigV26 } from './config.js';
-import { compileFieldExpr, fieldExprUsesGround } from './field-expr.js';
+import { compileFieldExpr, fieldExprUsesGround, type FieldExpr } from './field-expr.js';
 import { createGroundColorSampler } from './ground-color.js';
 import type { TerrainDebugView } from './config.js';
 
@@ -19,14 +18,17 @@ export function bladeDebugFieldForView(view: TerrainDebugView): BladeDebugField 
  * loop as generateGroundTextureData, so the overlay aligns with blade
  * placement by construction. Bytes are raw (no gamma) because the debug
  * override outputs them directly. Texels outside the blade field are dimmed so
- * the spread extent stays visible. The overlay reads the given compiled grass
- * layer (the first enabled one); with no grass layer it renders neutral gray.
+ * the field-size extent stays visible. The overlay reads the given compiled
+ * grass layer (the first enabled one); with no grass layer it renders neutral
+ * gray. The tilt view maps the direction expr's angle to an RG direction
+ * vector and the tilt expr to B, matching the old clump rgb visualization.
  */
 export function generateBladeDebugTextureData(
   field: BladeDebugField,
   resolution: number,
   worldSize: number,
   layer: CompiledGrassLayer | null,
+  fieldSize: number,
   ground: TerrainLabConfigV26['ground'] & { seed: number },
 ): Uint8Array {
   const data = new Uint8Array(resolution * resolution * 4);
@@ -39,14 +41,13 @@ export function generateBladeDebugTextureData(
     }
     return data;
   }
-  const blades = layer.params;
-  const expr = field === 'growth' ? layer.fields.height : layer.material.tint;
-  const groundSampler = field !== 'tilt' && fieldExprUsesGround(expr) ? createGroundColorSampler(ground.seed, ground) : null;
-  const sampleExpr =
-    field === 'tilt'
-      ? null
-      : compileFieldExpr(expr, { groundPatches: (x, z) => groundSampler?.samplePatches(x, z) ?? 0 });
-  const halfSpread = blades.spread / 2;
+  const exprs: FieldExpr[] =
+    field === 'tilt' ? [layer.fields.direction, layer.fields.tilt] : [field === 'growth' ? layer.fields.height : layer.material.tint];
+  const usesGround = exprs.some((expr) => fieldExprUsesGround(expr));
+  const groundSampler = usesGround ? createGroundColorSampler(ground.seed, ground) : null;
+  const context = { groundPatches: (x: number, z: number) => groundSampler?.samplePatches(x, z) ?? 0 };
+  const samplers = exprs.map((expr) => compileFieldExpr(expr, context));
+  const halfSpread = fieldSize / 2;
   const texelToWorld = worldSize / resolution;
   let offset = 0;
   for (let row = 0; row < resolution; row++) {
@@ -57,16 +58,12 @@ export function generateBladeDebugTextureData(
       let green: number;
       let blue: number;
       if (field === 'tilt') {
-        [red, green, blue] = sampleBladeTiltPatch(
-          x,
-          z,
-          blades.seed,
-          blades.tiltNoisePatchSize,
-          blades.tiltCellJitter,
-          blades.tiltTransitionWidth,
-        ).rgb;
+        const angle = samplers[0]!(x, z) * Math.PI * 2;
+        red = Math.sin(angle) * 0.5 + 0.5;
+        green = Math.cos(angle) * 0.5 + 0.5;
+        blue = samplers[1]!(x, z);
       } else {
-        red = green = blue = sampleExpr!(x, z);
+        red = green = blue = samplers[0]!(x, z);
       }
       const insideField = Math.abs(x) <= halfSpread && Math.abs(z) <= halfSpread;
       const dim = insideField ? 1 : 0.35;

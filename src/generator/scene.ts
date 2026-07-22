@@ -34,7 +34,7 @@ import { buildBroadleafVertexData, generateBroadleafGradientData } from './broad
 import { buildFlowerDiscVertexData } from './flower-geometry.js';
 import { BladeLightingPlugin } from './blade-lighting-plugin.js';
 import { bladeDensityProbability, sampleBladeTiltPatch } from './blade-patch-noise.js';
-import { compileColorExpr, compileFieldExpr, type FieldExprContext } from './field-expr.js';
+import { compileColorExpr, compileFieldExpr, matchesBareClumpPair, type FieldExprContext } from './field-expr.js';
 import { createGroundColorSampler, generateGroundTextureData, type GroundColorSampler } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
@@ -46,6 +46,7 @@ import {
   type CompiledLeafLayer,
   type CompiledMeadow,
   type InteractionSettings,
+  type LeafPlacementParams,
   type TerrainDebugView,
   type TerrainLabConfigV26,
   type WindSettings,
@@ -213,6 +214,8 @@ const DEFAULT_ORIGAMI_BLADE = {
 // fieldContext resolves {kind:'ground'} field expressions against that sampler.
 interface FoliageGlobals {
   seed: number;
+  /** Side length of the square every foliage layer scatters over. */
+  fieldSize: number;
   wind: WindSettings;
   interaction: InteractionSettings;
   ground: TerrainLabConfigV26['ground'];
@@ -430,7 +433,7 @@ class LabFlowerCover {
         flowerInteraction,
         globals.seed,
       );
-    const key = JSON.stringify([enabled, layer.params, layer.fields, globals.ground]);
+    const key = JSON.stringify([enabled, layer.params, layer.fields, globals.fieldSize, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -458,7 +461,7 @@ class LabFlowerCover {
     const scatterRandom = seeded(flower.seed ^ 0xf10e32 ^ layerSalt);
     const placementModeRandom = seeded(flower.seed ^ 0xf10e33 ^ layerSalt);
     const clumpCount = Math.max(1, Math.min(flower.count, Math.round(flower.clumpCount)));
-    const fieldRadius = Math.max(0, flower.spread * 0.5 - flower.clumpRadius);
+    const fieldRadius = Math.max(0, globals.fieldSize * 0.5 - flower.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const petalLinear = Color3.FromHexString(flower.petalColor).toLinearSpace();
     const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
@@ -693,7 +696,7 @@ class LabBroadleafCover {
       globals.seed,
     );
 
-    const key = JSON.stringify([enabled, layer.params, layer.fields, layer.groundColor, globals.ground]);
+    const key = JSON.stringify([enabled, layer.params, layer.fields, layer.groundColor, globals.fieldSize, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -726,7 +729,7 @@ class LabBroadleafCover {
     const tintNoiseValues = new Float32Array(maximumLeaves);
     const bendAngles = new Float32Array(maximumLeaves);
     const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
-    const fieldRadius = Math.max(0, leaf.spread * 0.5 - leaf.clumpRadius);
+    const fieldRadius = Math.max(0, globals.fieldSize * 0.5 - leaf.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, leaf.pocketClumpFraction)));
     const pocketModes = [
@@ -863,7 +866,7 @@ class LabBroadleafCover {
     this.lightingPlugin.setInteractionCenter(x, z);
   }
 
-  private createMesh(settings: TerrainLabConfigV26['leaves']): Mesh {
+  private createMesh(settings: LeafPlacementParams): Mesh {
     const leaf = buildBroadleafVertexData(settings);
     const mesh = new Mesh(`broadleaf-cover:${this.layerId}`, this.scene);
     const data = new VertexData();
@@ -974,16 +977,13 @@ class LabBladeCover {
       enabled,
       blade.seed,
       blade.density,
-      blade.spread,
+      globals.fieldSize,
       blade.groundOffset,
       blade.scaleVariation,
       blade.tiltDegrees,
       blade.bendDegrees,
       blade.bendHeightInfluence,
       blade.bendJitterDegrees,
-      blade.tiltNoisePatchSize,
-      blade.tiltCellJitter,
-      blade.tiltTransitionWidth,
       blade.tiltNoiseStrength,
       blade.tiltVariationDegrees,
       blade.tiltDirectionJitterDegrees,
@@ -1005,7 +1005,8 @@ class LabBladeCover {
       return;
     }
 
-    const { spread, groundOffset, scaleVariation, tiltDegrees } = blade;
+    const { groundOffset, scaleVariation, tiltDegrees } = blade;
+    const spread = globals.fieldSize;
     // Density (blades per square world unit) sets the candidate count; patch
     // noise thinning below may reject candidates, so the accepted count can
     // land under density * area.
@@ -1063,6 +1064,18 @@ class LabBladeCover {
     const sampleHeight = compileFieldExpr(layer.fields.height, globals.fieldContext);
     const densityMatchesHeight = JSON.stringify(layer.fields.density) === JSON.stringify(layer.fields.height);
     const sampleDensity = densityMatchesHeight ? null : compileFieldExpr(layer.fields.density, globals.fieldContext);
+    // Orientation: the canonical wiring — a bare clump 'angle' on direction
+    // plus the same clump's 'strength' on tilt — fast-paths through a single
+    // Voronoi sample per candidate using the raw atan2 angle. The generic
+    // path (any other wiring) maps direction 0-1 onto a full turn; its
+    // wrap/unwrap round trip is not float-exact, which is why the fast path
+    // exists: it keeps the default meadow bit-identical to the old sampler.
+    const bareClump = matchesBareClumpPair(layer.fields.direction, layer.fields.tilt);
+    const clumpExpr = bareClump && layer.fields.direction.kind === 'clump' ? layer.fields.direction : null;
+    const sampleDirection = clumpExpr ? null : compileFieldExpr(layer.fields.direction, globals.fieldContext);
+    const sampleTiltField = clumpExpr ? null : compileFieldExpr(layer.fields.tilt, globals.fieldContext);
+    const sampleScale = layer.fields.scale ? compileFieldExpr(layer.fields.scale, globals.fieldContext) : null;
+    const sampleBend = layer.fields.bend ? compileFieldExpr(layer.fields.bend, globals.fieldContext) : null;
     const sampleTint = compileFieldExpr(material.tint, globals.fieldContext);
     const sampleRootColor = compileColorExpr(material.rootColorExpr, globals.fieldContext);
     const sampleTipColor = compileColorExpr(material.tipColorExpr, globals.fieldContext);
@@ -1070,15 +1083,23 @@ class LabBladeCover {
     for (let index = 0; index < count; index++) {
       const column = index % side,
         row = Math.floor(index / side);
+      // The RNG stream order is a compatibility contract: every draw happens
+      // unconditionally per candidate, even when a connected field replaces
+      // its use — otherwise wiring one channel would reshuffle all the
+      // others' randomness.
       const jitterX = (random() - 0.5) * cell * 0.78;
       const jitterZ = (random() - 0.5) * cell * 0.78;
       const densityRoll = random();
-      const scale = 1 + (random() * 2 - 1) * scaleVariation;
+      const scaleRoll = random();
       const bladeDirectionJitter = (random() * 2 - 1) * directionJitter;
       const bladeTiltJitter = (random() * 2 - 1) * tiltVariation;
-      const bladeBendJitter = (bendRandom() * 2 - 1) * bendJitter;
+      const bendRoll = bendRandom();
       const x = -spread / 2 + (column + 0.5) * cell + jitterX;
       const z = -spread / 2 + (row + 0.5) * cell + jitterZ;
+      // Connected fields replace the random draw with the field's spatial
+      // value; the amplitude knobs keep scaling either way.
+      const scale = 1 + ((sampleScale ? sampleScale(x, z) : scaleRoll) * 2 - 1) * scaleVariation;
+      const bladeBendJitter = ((sampleBend ? sampleBend(x, z) : bendRoll) * 2 - 1) * bendJitter;
       const heightGrowth = sampleHeight(x, z);
       const densityGrowth = sampleDensity ? sampleDensity(x, z) : heightGrowth;
       const heightFactor = Math.max(0.12, 1 + blade.growthHeightVariation * (heightGrowth * 2 - 1));
@@ -1087,22 +1108,23 @@ class LabBladeCover {
         blade.growthDensityVariation,
         blade.growthDensityExponent,
       );
-      const tiltPatch = sampleBladeTiltPatch(
-        x,
-        z,
-        blade.seed,
-        blade.tiltNoisePatchSize,
-        blade.tiltCellJitter,
-        blade.tiltTransitionWidth,
-      );
       if (densityRoll > densityProbability) continue;
       // Discrete RG from the cellular clump field orients the flat blade and
       // its +Z wilt direction together. B varies the shared clump lean around
       // the 35° default. Small independent direction and tilt jitters soften
       // cell interiors without turning their irregular boundaries back into
       // one continuously flowing vector field.
-      const yaw = Math.atan2(tiltPatch.directionX, tiltPatch.directionZ) + bladeDirectionJitter;
-      const clumpTiltFactor = 1 + (tiltPatch.strength * 2 - 1) * blade.tiltNoiseStrength;
+      let yaw: number;
+      let tiltStrength: number;
+      if (clumpExpr) {
+        const tiltPatch = sampleBladeTiltPatch(x, z, clumpExpr.seed, clumpExpr.patchSize, clumpExpr.cellJitter, clumpExpr.transitionWidth);
+        yaw = Math.atan2(tiltPatch.directionX, tiltPatch.directionZ) + bladeDirectionJitter;
+        tiltStrength = tiltPatch.strength;
+      } else {
+        yaw = sampleDirection!(x, z) * Math.PI * 2 + bladeDirectionJitter;
+        tiltStrength = sampleTiltField!(x, z);
+      }
+      const clumpTiltFactor = 1 + (tiltStrength * 2 - 1) * blade.tiltNoiseStrength;
       const lean = Math.max(0, Math.min(Math.PI * 0.49, baseTilt * clumpTiltFactor + bladeTiltJitter));
       Quaternion.RotationYawPitchRollToRef(yaw, lean, 0, rotation);
       const retainedHeightScale = Math.max(blade.growthMinimumHeightScale, scale * heightFactor);
@@ -1688,13 +1710,8 @@ export class TerrainLabScene {
         bladeDebugField,
         debugLayer?.id,
         debugLayer?.params.seed,
-        debugLayer?.params.spread,
+        config.fieldSize,
         debugLayer?.material.tint,
-        debugLayer?.params.growthNoiseType,
-        debugLayer?.params.growthNoisePatchSize,
-        debugLayer?.params.tiltNoisePatchSize,
-        debugLayer?.params.tiltCellJitter,
-        debugLayer?.params.tiltTransitionWidth,
         debugLayer?.fields,
         config.ground,
       ]);
@@ -1706,6 +1723,7 @@ export class TerrainLabScene {
             BLADE_DEBUG_TEXTURE_RESOLUTION,
             GROUND_WORLD_SIZE,
             debugLayer ?? null,
+            config.fieldSize,
             config.ground,
           ),
         );
@@ -1741,6 +1759,7 @@ export class TerrainLabScene {
     const groundSampler = createGroundColorSampler(config.ground.seed, config.ground);
     const globals: FoliageGlobals = {
       seed: config.seed,
+      fieldSize: config.fieldSize,
       wind: config.wind,
       interaction: config.interaction,
       ground: config.ground,
@@ -1946,7 +1965,7 @@ export class TerrainLabScene {
       if (layer.kind === 'blades' && layer.params.density <= 0) continue;
       if (layer.kind === 'flowers' && layer.params.count <= 0) continue;
       if (layer.kind === 'leaves' && layer.params.clumpCount <= 0) continue;
-      const half = layer.params.spread / 2;
+      const half = this.config.fieldSize / 2;
       bounds.push({ minimumX: -half, maximumX: half, minimumZ: -half, maximumZ: half });
     }
     if (bounds.length === 0) return { minimumX: -128, maximumX: 128, minimumZ: -128, maximumZ: 128 };

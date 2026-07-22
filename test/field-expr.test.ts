@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sampleBladeGrowthNoise, sampleBladeTintNoise, GROWTH_SEED_SALT, TINT_SEED_SALT } from '../src/generator/blade-patch-noise.js';
-import { compileColorExpr, compileFieldExpr, fieldExprUsesGround, hexToLinearColor, type FieldExpr } from '../src/generator/field-expr.js';
+import {
+  sampleBladeGrowthNoise,
+  sampleBladeTiltPatch,
+  sampleBladeTintNoise,
+  GROWTH_SEED_SALT,
+  TINT_SEED_SALT,
+} from '../src/generator/blade-patch-noise.js';
+import {
+  compileColorExpr,
+  compileFieldExpr,
+  fieldExprUsesGround,
+  hexToLinearColor,
+  matchesBareClumpPair,
+  type FieldExpr,
+} from '../src/generator/field-expr.js';
 
 const context = { groundPatches: (x: number, z: number) => (x + z) / 10 };
 
@@ -77,6 +90,84 @@ describe('field expressions', () => {
 
     assert.equal(fieldExprUsesGround(expr), true);
     assert.equal(fieldExprUsesGround({ kind: 'random', seed: 1 }), false);
+  });
+
+  it('evaluates clump channels against the Voronoi sampler', () => {
+    const shape = { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 };
+    const angle = compileFieldExpr({ kind: 'clump', channel: 'angle', ...shape }, context);
+    const strength = compileFieldExpr({ kind: 'clump', channel: 'strength', ...shape }, context);
+    for (const [x, z] of [
+      [0, 0],
+      [3.7, -12.2],
+      [51.5, 44.1],
+      [-80.25, 17.75],
+    ] as const) {
+      const reference = sampleBladeTiltPatch(x, z, shape.seed, shape.patchSize, shape.cellJitter, shape.transitionWidth);
+      // strength passes through bit-exactly; angle is the wrapped 0-1 form.
+      assert.equal(strength(x, z), reference.strength);
+      const angleValue = angle(x, z);
+      assert.ok(angleValue >= 0 && angleValue < 1);
+      const reconstructedX = Math.sin(angleValue * Math.PI * 2);
+      const reconstructedZ = Math.cos(angleValue * Math.PI * 2);
+      assert.ok(Math.abs(reconstructedX - reference.directionX) < 1e-9);
+      assert.ok(Math.abs(reconstructedZ - reference.directionZ) < 1e-9);
+    }
+  });
+
+  it('detects the bare clump wiring the engine fast-paths', () => {
+    const shape = { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 } as const;
+    const angle: FieldExpr = { kind: 'clump', channel: 'angle', ...shape };
+    const strength: FieldExpr = { kind: 'clump', channel: 'strength', ...shape };
+    assert.equal(matchesBareClumpPair(angle, strength), true);
+    assert.equal(matchesBareClumpPair(angle, { ...strength, seed: 7 }), false);
+    assert.equal(matchesBareClumpPair(angle, { kind: 'constant', value: 0.5 }), false);
+    assert.equal(
+      matchesBareClumpPair({ kind: 'math', op: 'add', a: angle, b: { kind: 'constant', value: 0 } }, strength),
+      false,
+    );
+  });
+
+  it('mixes two fields by a weight field', () => {
+    const mix = compileFieldExpr(
+      {
+        kind: 'math',
+        op: 'mix',
+        a: { kind: 'constant', value: 0.2 },
+        b: { kind: 'constant', value: 0.8 },
+        t: { kind: 'constant', value: 0.25 },
+      },
+      context,
+    );
+    assert.ok(Math.abs(mix(0, 0) - (0.2 * 0.75 + 0.8 * 0.25)) < 1e-12);
+    // The jitter idiom: mix(structure, random, w) stays within the envelope.
+    const jittered = compileFieldExpr(
+      {
+        kind: 'math',
+        op: 'mix',
+        a: { kind: 'noise', type: 'perlin', patchSize: 20, seed: 77 },
+        b: { kind: 'random', seed: 7 },
+        t: { kind: 'constant', value: 0.3 },
+      },
+      context,
+    );
+    const base = compileFieldExpr({ kind: 'noise', type: 'perlin', patchSize: 20, seed: 77 }, context);
+    for (const [x, z] of [
+      [1.5, 2.5],
+      [10.1, -4.4],
+    ] as const) {
+      assert.ok(Math.abs(jittered(x, z) - base(x, z)) <= 0.3 + 1e-12);
+    }
+    // t propagates through the ground-usage walk.
+    assert.equal(
+      fieldExprUsesGround({
+        kind: 'math',
+        op: 'mix',
+        a: { kind: 'constant', value: 0 },
+        b: { kind: 'constant', value: 1 },
+        t: { kind: 'ground' },
+      }),
+      true,
+    );
   });
 
   it('converts hex colors with Babylon-compatible gamma', () => {

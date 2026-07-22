@@ -47,12 +47,15 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
     </div>
   {/each}
   {#each schema as descriptor (descriptor.key)}
-    <ParamRow
-      {descriptor}
-      value={(node.params as unknown as Record<string, number | string>)[descriptor.key] ?? 0}
-      driven={drivenKeys.has(descriptor.key)}
-      onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
-    />
+    <!-- t is the mix weight; it only means something while op is 'mix'. -->
+    {#if descriptor.key !== 't' || node.params.op === 'mix'}
+      <ParamRow
+        {descriptor}
+        value={(node.params as unknown as Record<string, number | string>)[descriptor.key] ?? 0}
+        driven={drivenKeys.has(descriptor.key)}
+        onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
+      />
+    {/if}
   {/each}
 </BaseNode>
 
