@@ -273,6 +273,24 @@ export function migrateGraphV4toV5(doc: LooseDoc & { edges?: LooseEdge[]; nextId
   return doc;
 }
 
+/**
+ * v6: the grass direction + tilt scalar ports collapse into ONE `tilt` vector
+ * (RGB map) port, and the Clump node's two scalar outputs (angle-out/
+ * strength-out) become one `tilt-out` RGB output. Rewire in place: drop the
+ * old angle-out→direction edge and repoint the strength-out→tilt edge to
+ * tilt-out→tilt (one edge into the vector port; no ids spawned).
+ */
+export function migrateGraphV5toV6(doc: LooseDoc & { edges?: LooseEdge[] }): LooseDoc {
+  const edges = (doc.edges ?? []) as LooseEdge[];
+  const kept = edges.filter((edge) => !(edge.from?.port === 'angle-out' || edge.to?.port === 'direction'));
+  for (const edge of kept) {
+    if (edge.from?.port === 'strength-out') edge.from.port = 'tilt-out';
+  }
+  (doc as { edges?: LooseEdge[] }).edges = kept;
+  doc.version = 6;
+  return doc;
+}
+
 /** Runs whatever migration steps the stored version needs. */
 export function migrateStoredGraph(candidate: unknown): unknown {
   if (typeof candidate !== 'object' || candidate === null) return candidate;
@@ -281,5 +299,6 @@ export function migrateStoredGraph(candidate: unknown): unknown {
   if (doc.version === 2) doc = migrateGraphV2toV3(doc);
   if (doc.version === 3) doc = migrateGraphV3toV4(doc);
   if (doc.version === 4) doc = migrateGraphV4toV5(doc);
+  if (doc.version === 5) doc = migrateGraphV5toV6(doc);
   return doc;
 }

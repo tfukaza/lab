@@ -97,9 +97,9 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(5);
+  expect(payload.graph.version).toBe(6);
   expect(payload.graph.nodes).toHaveLength(13);
-  expect(payload.graph.edges).toHaveLength(21);
+  expect(payload.graph.edges).toHaveLength(20);
   const copied = payload.compiled;
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
@@ -133,8 +133,7 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     directionDegrees: 0,
     windInfluence: 1,
   });
-  expect(copied.layers[0]!.fields.direction).toMatchObject({ kind: 'clump', channel: 'angle', patchSize: 12 });
-  expect(copied.layers[0]!.fields.tilt).toMatchObject({ kind: 'clump', channel: 'strength' });
+  expect(copied.layers[0]!.fields.tiltDirection).toMatchObject({ kind: 'clump', patchSize: 12, cellJitter: 0.5 });
   expect(copied.layers[0]!.fields.scale).toBeNull();
   expect(copied.layers[0]!.fields.bend).toBeNull();
   expect(copied.layers[0]!.models).toEqual([

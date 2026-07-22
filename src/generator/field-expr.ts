@@ -16,10 +16,6 @@ export type FieldExpr =
   | { kind: 'noise'; type: BladeNoiseType; patchSize: number; seed: number }
   | { kind: 'random'; seed: number }
   | { kind: 'ground' }
-  // The cellular Voronoi clump field: each jittered cell owns a facing angle
-  // and a strength value. 'angle' is the blended cell angle wrapped to 0-1
-  // (degrees/360); 'strength' is the 0-1 tilt-variation channel.
-  | { kind: 'clump'; channel: 'angle' | 'strength'; patchSize: number; cellJitter: number; transitionWidth: number; seed: number }
   // t is only present for op 'mix': a*(1-t) + b*t.
   | { kind: 'math'; op: FieldMathOp; a: FieldExpr; b: FieldExpr; t?: FieldExpr };
 
@@ -51,17 +47,6 @@ export function compileFieldExpr(expr: FieldExpr, context: FieldExprContext): (x
     }
     case 'ground':
       return (x, z) => context.groundPatches(x, z);
-    case 'clump': {
-      const { channel, cellJitter, transitionWidth, seed } = expr;
-      const patchSize = expr.patchSize;
-      if (channel === 'strength')
-        return (x, z) => sampleBladeTiltPatch(x, z, seed, patchSize, cellJitter, transitionWidth).strength;
-      return (x, z) => {
-        const sample = sampleBladeTiltPatch(x, z, seed, patchSize, cellJitter, transitionWidth);
-        const angle = Math.atan2(sample.directionX, sample.directionZ) / (Math.PI * 2);
-        return angle - Math.floor(angle); // wrap (-0.5, 0.5] into [0, 1)
-      };
-    }
     case 'math': {
       const a = compileFieldExpr(expr.a, context);
       const b = compileFieldExpr(expr.b, context);
@@ -95,24 +80,35 @@ export function fieldExprUsesGround(expr: FieldExpr): boolean {
   return false;
 }
 
-/**
- * The engine fast-paths the canonical clump wiring (a bare clump 'angle'
- * driving direction plus the same clump's 'strength' driving tilt): one
- * Voronoi scan per candidate, and yaw uses the raw atan2 result — the
- * 0-1 wrap/unwrap round trip is not float-exact, so this is what keeps the
- * default meadow bit-identical to the pre-node-graph sampler.
- */
-export function matchesBareClumpPair(direction: FieldExpr, tilt: FieldExpr): boolean {
-  return (
-    direction.kind === 'clump' &&
-    direction.channel === 'angle' &&
-    tilt.kind === 'clump' &&
-    tilt.channel === 'strength' &&
-    direction.patchSize === tilt.patchSize &&
-    direction.cellJitter === tilt.cellJitter &&
-    direction.transitionWidth === tilt.transitionWidth &&
-    direction.seed === tilt.seed
-  );
+// ---------------------------------------------------------------------------
+// Vector expressions: an RGB-valued spatial field (a "map"). The blade tilt
+// input is one of these — RG pack the facing direction (dir = channel*2-1),
+// B is lean strength — like a normal/flow map. Parallel to FieldExpr and
+// ColorExpr: pure serializable data compiled to a per-sample closure once.
+// ---------------------------------------------------------------------------
+
+export interface Vec3 {
+  r: number;
+  g: number;
+  b: number;
+}
+
+export type VectorExpr =
+  | { kind: 'constant'; r: number; g: number; b: number }
+  // The cellular Voronoi clump field, emitted as literal 0-1 RGB:
+  // [directionX*0.5+0.5, directionZ*0.5+0.5, strength].
+  | { kind: 'clump'; patchSize: number; cellJitter: number; transitionWidth: number; seed: number };
+
+export function compileVectorExpr(expr: VectorExpr): (x: number, z: number) => Vec3 {
+  if (expr.kind === 'constant') {
+    const value: Vec3 = { r: expr.r, g: expr.g, b: expr.b };
+    return () => value;
+  }
+  const { patchSize, cellJitter, transitionWidth, seed } = expr;
+  return (x, z) => {
+    const [r, g, b] = sampleBladeTiltPatch(x, z, seed, patchSize, cellJitter, transitionWidth).rgb;
+    return { r, g, b };
+  };
 }
 
 // ---------------------------------------------------------------------------

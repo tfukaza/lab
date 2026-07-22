@@ -7,6 +7,7 @@ import {
   type CompiledMeadow,
   type FieldExpr,
   type ModelSpec,
+  type VectorExpr,
 } from '../../generator/config.js';
 import type { BladeNoiseType } from '../../generator/blade-patch-noise.js';
 import type { GraphEdge, GraphNode, MeadowGraphDoc } from './types.js';
@@ -66,16 +67,6 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
     if (node.kind === 'noise-texture') return noiseExpr(node.params.noiseType, node.params.patchSize, node.params.seed);
     if (node.kind === 'random-field') return { kind: 'random', seed: node.params.seed >>> 0 };
     if (node.kind === 'ground-texture' && port === 'patches-out') return { kind: 'ground' };
-    if (node.kind === 'clump-field') {
-      return {
-        kind: 'clump',
-        channel: port === 'strength-out' ? 'strength' : 'angle',
-        patchSize: node.params.patchSize,
-        cellJitter: node.params.cellJitter,
-        transitionWidth: node.params.transitionWidth,
-        seed: node.params.seed >>> 0,
-      };
-    }
     if (node.kind === 'math') {
       const nextVisited = new Set(visited);
       nextVisited.add(node.id);
@@ -114,6 +105,33 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
   const resolveOptionalFieldInput = (nodeId: string, port: string): FieldExpr | null => {
     if (!edgesByTarget.has(`${nodeId}:${port}`)) return null;
     return resolveFieldInput(nodeId, port, { kind: 'constant', value: 0.5 });
+  };
+
+  /** Resolves whatever feeds a vector (RGB-map) output port. */
+  const resolveVectorOutput = (node: GraphNode, port: string): VectorExpr => {
+    if (node.kind === 'clump-field') {
+      return {
+        kind: 'clump',
+        patchSize: node.params.patchSize,
+        cellJitter: node.params.cellJitter,
+        transitionWidth: node.params.transitionWidth,
+        seed: node.params.seed >>> 0,
+      };
+    }
+    issues.push(`node ${node.id} (${node.kind}) cannot feed a vector input via ${port}`);
+    return { kind: 'constant', r: 0.5, g: 0.5, b: 0.5 };
+  };
+
+  /** A vector-typed INPUT port: connected edge or the fallback RGB. */
+  const resolveVectorInput = (nodeId: string, port: string, fallback: VectorExpr): VectorExpr => {
+    const edge = edgesByTarget.get(`${nodeId}:${port}`);
+    if (!edge) return fallback;
+    const source = nodesById.get(edge.from.node);
+    if (!source) {
+      issues.push(`edge ${edge.id} references missing node ${edge.from.node}`);
+      return fallback;
+    }
+    return resolveVectorOutput(source, edge.from.port);
   };
 
   const hasColorEdge = (nodeId: string, port: string): boolean => {
@@ -227,12 +245,9 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
             // density slider alone sets the rate (constant 1 survives the
             // shaping curve at probability 1 for any variation/exponent).
             density: resolveFieldInput(node.id, 'density', { kind: 'constant', value: 1 }),
-            // Unconnected direction = every blade faces the inline angle.
-            direction: resolveFieldInput(node.id, 'direction', {
-              kind: 'constant',
-              value: node.params.directionDegrees / 360,
-            }),
-            tilt: resolveFieldInput(node.id, 'tilt', { kind: 'constant', value: 0.5 }),
+            // Unconnected tilt = a constant RGB: every blade faces the inline
+            // angle (RG) with neutral lean strength (B = 0.5).
+            tiltDirection: resolveVectorInput(node.id, 'tilt', constantTiltDirection(node.params.directionDegrees)),
             scale: resolveOptionalFieldInput(node.id, 'scale'),
             bend: resolveOptionalFieldInput(node.id, 'bend'),
           },
@@ -293,6 +308,13 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
     },
     issues,
   };
+}
+
+// The unconnected-tilt fallback: a uniform RGB map facing the inline angle
+// (RG = direction encoded as channel*2-1) with neutral lean strength (B=0.5).
+function constantTiltDirection(directionDegrees: number): VectorExpr {
+  const radians = (directionDegrees * Math.PI) / 180;
+  return { kind: 'constant', r: Math.sin(radians) * 0.5 + 0.5, g: Math.cos(radians) * 0.5 + 0.5, b: 0.5 };
 }
 
 // Ground settings used when the (singleton) ground node has been deleted:

@@ -6,22 +6,24 @@ import {
   type BladeNoiseType,
   type FieldSource,
 } from './blade-patch-noise.js';
-import { tintToRampStops, type ColorExpr, type FieldExpr } from './field-expr.js';
+import { tintToRampStops, type ColorExpr, type FieldExpr, type VectorExpr } from './field-expr.js';
 
 export { BLADE_NOISE_TYPES, type BladeNoiseType, type FieldSource } from './blade-patch-noise.js';
 export {
   compileColorExpr,
   compileFieldExpr,
+  compileVectorExpr,
   fieldExprUsesGround,
   hexToLinearColor,
   linearColorToHex,
-  matchesBareClumpPair,
   tintToRampStops,
   type ColorExpr,
   type ColorStop,
   type FieldExpr,
   type FieldMathOp,
   type LinearColor,
+  type Vec3,
+  type VectorExpr,
 } from './field-expr.js';
 
 export const TERRAIN_STAGE_KEYS = [
@@ -1048,15 +1050,15 @@ export interface CompiledGrassLayer {
   models: ModelSpec[];
   material: CompiledBladeMaterial;
   /**
-   * direction: 0-1 angle (×360°) driving blade yaw; tilt: 0-1 driving the
-   * clump lean factor. scale/bend are null when unconnected — null means the
-   * legacy per-blade RNG draw, which a constant field deliberately is not.
+   * tiltDirection: an RGB map — RG pack the facing direction (dir =
+   * channel*2-1 → yaw), B is the 0-1 lean strength scaled by tiltNoiseStrength.
+   * scale/bend are null when unconnected — null means the legacy per-blade RNG
+   * draw, which a constant field deliberately is not.
    */
   fields: {
     height: FieldExpr;
     density: FieldExpr;
-    direction: FieldExpr;
-    tilt: FieldExpr;
+    tiltDirection: VectorExpr;
     scale: FieldExpr | null;
     bend: FieldExpr | null;
   };
@@ -1212,17 +1214,8 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         fields: {
           height: fieldExprFromSource(layer.bindings.height, inline, 'growth', layer.params.seed),
           density: fieldExprFromSource(layer.bindings.density, inline, 'growth', layer.params.seed),
-          direction: {
+          tiltDirection: {
             kind: 'clump',
-            channel: 'angle',
-            patchSize: tiltNoisePatchSize,
-            cellJitter: tiltCellJitter,
-            transitionWidth: tiltTransitionWidth,
-            seed: layer.params.seed,
-          },
-          tilt: {
-            kind: 'clump',
-            channel: 'strength',
             patchSize: tiltNoisePatchSize,
             cellJitter: tiltCellJitter,
             transitionWidth: tiltTransitionWidth,

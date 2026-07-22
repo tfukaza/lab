@@ -16,7 +16,7 @@ import type {
 // stable ids, owned by the graph store. Snapline objects are session-only
 // views of it and are never persisted.
 
-export type PortType = 'layer' | 'field' | 'color' | 'model' | 'material';
+export type PortType = 'layer' | 'field' | 'color' | 'model' | 'material' | 'vector';
 
 export type LayerNodeKind = 'grass-layer' | 'flower-layer' | 'leaf-layer';
 export type NodeKind =
@@ -130,7 +130,7 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export const GRAPH_DOC_VERSION = 5;
+export const GRAPH_DOC_VERSION = 6;
 
 export interface MeadowGraphDoc {
   version: typeof GRAPH_DOC_VERSION;
@@ -158,8 +158,7 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
     { name: 'material', type: 'material', direction: 'in', label: 'Material' },
     { name: 'height', type: 'field', direction: 'in', label: 'Height' },
     { name: 'density', type: 'field', direction: 'in', label: 'Density' },
-    { name: 'direction', type: 'field', direction: 'in', label: 'Direction' },
-    { name: 'tilt', type: 'field', direction: 'in', label: 'Tilt' },
+    { name: 'tilt', type: 'vector', direction: 'in', label: 'Tilt' },
     { name: 'scale', type: 'field', direction: 'in', label: 'Scale' },
     { name: 'bend', type: 'field', direction: 'in', label: 'Bend' },
   ],
@@ -172,8 +171,7 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
 
 export const NOISE_OUTPUT_PORT: PortSpec = { name: 'field-out', type: 'field', direction: 'out', label: 'Field' };
 export const CLUMP_OUTPUT_PORTS: readonly PortSpec[] = [
-  { name: 'angle-out', type: 'field', direction: 'out', label: 'Angle' },
-  { name: 'strength-out', type: 'field', direction: 'out', label: 'Strength' },
+  { name: 'tilt-out', type: 'vector', direction: 'out', label: 'Tilt' },
 ];
 export const MATH_INPUT_PORTS: readonly PortSpec[] = [
   { name: 'a', type: 'field', direction: 'in', label: 'A' },

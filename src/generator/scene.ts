@@ -33,8 +33,8 @@ import { buildBladeVertexData } from './blade-geometry.js';
 import { buildBroadleafVertexData, generateBroadleafGradientData } from './broadleaf-geometry.js';
 import { buildFlowerDiscVertexData } from './flower-geometry.js';
 import { BladeLightingPlugin } from './blade-lighting-plugin.js';
-import { bladeDensityProbability, sampleBladeTiltPatch } from './blade-patch-noise.js';
-import { compileColorExpr, compileFieldExpr, matchesBareClumpPair, type FieldExprContext } from './field-expr.js';
+import { bladeDensityProbability } from './blade-patch-noise.js';
+import { compileColorExpr, compileFieldExpr, compileVectorExpr, type FieldExprContext } from './field-expr.js';
 import { createGroundColorSampler, generateGroundTextureData, type GroundColorSampler } from './ground-color.js';
 import { cameraRelativeGroundDirection, encodeCrushDirection } from './interaction-motion.js';
 import { TERRAIN_REFERENCE_ASSETS } from './catalog.js';
@@ -1052,16 +1052,9 @@ class LabBladeCover {
     const sampleHeight = compileFieldExpr(layer.fields.height, globals.fieldContext);
     const densityMatchesHeight = JSON.stringify(layer.fields.density) === JSON.stringify(layer.fields.height);
     const sampleDensity = densityMatchesHeight ? null : compileFieldExpr(layer.fields.density, globals.fieldContext);
-    // Orientation: the canonical wiring — a bare clump 'angle' on direction
-    // plus the same clump's 'strength' on tilt — fast-paths through a single
-    // Voronoi sample per candidate using the raw atan2 angle. The generic
-    // path (any other wiring) maps direction 0-1 onto a full turn; its
-    // wrap/unwrap round trip is not float-exact, which is why the fast path
-    // exists: it keeps the default meadow bit-identical to the old sampler.
-    const bareClump = matchesBareClumpPair(layer.fields.direction, layer.fields.tilt);
-    const clumpExpr = bareClump && layer.fields.direction.kind === 'clump' ? layer.fields.direction : null;
-    const sampleDirection = clumpExpr ? null : compileFieldExpr(layer.fields.direction, globals.fieldContext);
-    const sampleTiltField = clumpExpr ? null : compileFieldExpr(layer.fields.tilt, globals.fieldContext);
+    // Orientation is one RGB map: RG pack the facing direction
+    // (dir = channel*2-1 → yaw), B is the 0-1 lean strength.
+    const sampleTilt = compileVectorExpr(layer.fields.tiltDirection);
     const sampleScale = layer.fields.scale ? compileFieldExpr(layer.fields.scale, globals.fieldContext) : null;
     const sampleBend = layer.fields.bend ? compileFieldExpr(layer.fields.bend, globals.fieldContext) : null;
     const sampleRootColor = compileColorExpr(material.rootColorExpr, globals.fieldContext);
@@ -1096,22 +1089,13 @@ class LabBladeCover {
         blade.growthDensityExponent,
       );
       if (densityRoll > densityProbability) continue;
-      // Discrete RG from the cellular clump field orients the flat blade and
-      // its +Z wilt direction together. B varies the shared clump lean around
-      // the 35° default. Small independent direction and tilt jitters soften
-      // cell interiors without turning their irregular boundaries back into
-      // one continuously flowing vector field.
-      let yaw: number;
-      let tiltStrength: number;
-      if (clumpExpr) {
-        const tiltPatch = sampleBladeTiltPatch(x, z, clumpExpr.seed, clumpExpr.patchSize, clumpExpr.cellJitter, clumpExpr.transitionWidth);
-        yaw = Math.atan2(tiltPatch.directionX, tiltPatch.directionZ) + bladeDirectionJitter;
-        tiltStrength = tiltPatch.strength;
-      } else {
-        yaw = sampleDirection!(x, z) * Math.PI * 2 + bladeDirectionJitter;
-        tiltStrength = sampleTiltField!(x, z);
-      }
-      const clumpTiltFactor = 1 + (tiltStrength * 2 - 1) * blade.tiltNoiseStrength;
+      // The tilt map's RG decode to the facing/wilt direction, B to lean
+      // strength. Small independent direction and tilt jitters soften cell
+      // interiors without turning irregular clump boundaries back into one
+      // continuously flowing vector field.
+      const tiltMap = sampleTilt(x, z);
+      const yaw = Math.atan2(tiltMap.r * 2 - 1, tiltMap.g * 2 - 1) + bladeDirectionJitter;
+      const clumpTiltFactor = 1 + (tiltMap.b * 2 - 1) * blade.tiltNoiseStrength;
       const lean = Math.max(0, Math.min(Math.PI * 0.49, baseTilt * clumpTiltFactor + bladeTiltJitter));
       Quaternion.RotationYawPitchRollToRef(yaw, lean, 0, rotation);
       const retainedHeightScale = Math.max(blade.growthMinimumHeightScale, scale * heightFactor);

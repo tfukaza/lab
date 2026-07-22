@@ -70,9 +70,9 @@ export function createDefaultGraph(): MeadowGraphDoc {
         { id: edgeId(), from: { node: modelId, port: 'model-out' }, to: { node: layer.id, port: 'model' } },
         { id: edgeId(), from: { node: materialId, port: 'material-out' }, to: { node: layer.id, port: 'material' } },
       );
-      if (layer.fields.direction.kind === 'clump') {
+      if (layer.fields.tiltDirection.kind === 'clump') {
         const clumpId = `${layer.id}-clump`;
-        const { patchSize, cellJitter, transitionWidth, seed } = layer.fields.direction;
+        const { patchSize, cellJitter, transitionWidth, seed } = layer.fields.tiltDirection;
         nodes.push({
           id: clumpId,
           kind: 'clump-field',
@@ -81,10 +81,7 @@ export function createDefaultGraph(): MeadowGraphDoc {
           label: 'Clump',
           params: { patchSize, cellJitter, transitionWidth, seed },
         });
-        edges.push(
-          { id: edgeId(), from: { node: clumpId, port: 'angle-out' }, to: { node: layer.id, port: 'direction' } },
-          { id: edgeId(), from: { node: clumpId, port: 'strength-out' }, to: { node: layer.id, port: 'tilt' } },
-        );
+        edges.push({ id: edgeId(), from: { node: clumpId, port: 'tilt-out' }, to: { node: layer.id, port: 'tilt' } });
       }
       // Color variation, Substance-style: one noise texture drives the root
       // and tip gradients, which feed the material color ports.
@@ -160,7 +157,7 @@ export function createDefaultGraph(): MeadowGraphDoc {
   });
 
   return {
-    version: 5,
+    version: 6,
     nextId: nextId + inputs.length,
     nodes,
     edges,

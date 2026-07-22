@@ -189,7 +189,7 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
       node = { id, kind, x, y, label: `Random ${doc.nextId}`, params: { seed: 1337 } };
     } else if (kind === 'clump-field') {
       const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
-      const clump = grass.fields.direction;
+      const clump = grass.fields.tiltDirection;
       node = {
         id,
         kind,

@@ -237,7 +237,9 @@ export function paramSchemaFor(kind: SchemaKind): readonly ParamDescriptor[] {
 export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   // Jitter amplitudes (scaleVariation, bendJitterDegrees, tiltNoiseStrength…)
   // keep scaling a connected field, so they are deliberately NOT driven.
-  direction: ['directionDegrees'],
+  // A connected tilt map supplies the facing direction, so the inline
+  // directionDegrees goes inert.
+  tilt: ['directionDegrees'],
   rootColor: ['rootColor'],
   tipColor: ['tipColor'],
   factor: ['factor'],

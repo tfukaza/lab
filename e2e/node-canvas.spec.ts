@@ -25,7 +25,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
 
   // The default graph: ground + decomposed grass (model + material + clump +
   // tint noise + root/tip gradients) + leaf + three flower layers + output,
-  // fully wired (21 edges), 280 flowers. Every texture and gradient is a
+  // fully wired (20 edges), 280 flowers. Every texture and gradient is a
   // visible node — nothing hidden.
   const nodes = page.locator("[data-snapline-type='node']");
   await expect(nodes).toHaveCount(13);
@@ -47,7 +47,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
     await expect(nodes.filter({ hasText: title }).first()).toBeVisible();
   }
   const lines = page.locator("[data-snapline-type='connector-line']");
-  await expect(lines).toHaveCount(21);
+  await expect(lines).toHaveCount(20);
   await expect(lab).toHaveAttribute('data-flower-instances', '280');
 
   // Disabling one flower layer removes exactly its share of instances.
@@ -73,7 +73,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   const patchesOut = groundNode.locator("[data-snapline-name='patches-out']");
   const scaleIn = grassScaleNode.locator("[data-snapline-name='scale']");
   await dragFromTo(page, await centerOf(patchesOut), await centerOf(scaleIn));
-  await expect(lines).toHaveCount(22);
+  await expect(lines).toHaveCount(21);
 
   // Split orientation still toggles with the graph live.
   const workspace = page.locator('.workspace');
@@ -99,16 +99,16 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await expect(layerRows).toHaveCount(6);
   await outputNode.getByRole('button', { name: 'Remove layer input 1' }).click();
   await expect(layerRows).toHaveCount(5);
-  await expect(lines).toHaveCount(21);
+  await expect(lines).toHaveCount(20);
   await expect
     .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
     .toBe(0);
 
   // Leave a clean slate for other tests before checking console health.
   // Reset drops the extra scale edge (its stale line is swept) and re-adds
-  // the grass layer edge removed above: back to the default 21.
+  // the grass layer edge removed above: back to the default 20.
   await page.getByRole('button', { name: 'Reset all', exact: true }).click();
-  await expect(lines).toHaveCount(21);
+  await expect(lines).toHaveCount(20);
   await expect(lab).toHaveAttribute('data-flower-instances', '280', { timeout: 10_000 });
   await expect
     .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })

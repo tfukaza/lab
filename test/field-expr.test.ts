@@ -10,10 +10,10 @@ import {
 import {
   compileColorExpr,
   compileFieldExpr,
+  compileVectorExpr,
   fieldExprUsesGround,
   hexToLinearColor,
   linearColorToHex,
-  matchesBareClumpPair,
   tintToRampStops,
   type FieldExpr,
 } from '../src/generator/field-expr.js';
@@ -94,10 +94,9 @@ describe('field expressions', () => {
     assert.equal(fieldExprUsesGround({ kind: 'random', seed: 1 }), false);
   });
 
-  it('evaluates clump channels against the Voronoi sampler', () => {
-    const shape = { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 };
-    const angle = compileFieldExpr({ kind: 'clump', channel: 'angle', ...shape }, context);
-    const strength = compileFieldExpr({ kind: 'clump', channel: 'strength', ...shape }, context);
+  it('compiles a clump vector map as literal 0-1 RGB from the Voronoi sampler', () => {
+    const shape = { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 } as const;
+    const sampleTilt = compileVectorExpr({ kind: 'clump', ...shape });
     for (const [x, z] of [
       [0, 0],
       [3.7, -12.2],
@@ -105,28 +104,23 @@ describe('field expressions', () => {
       [-80.25, 17.75],
     ] as const) {
       const reference = sampleBladeTiltPatch(x, z, shape.seed, shape.patchSize, shape.cellJitter, shape.transitionWidth);
-      // strength passes through bit-exactly; angle is the wrapped 0-1 form.
-      assert.equal(strength(x, z), reference.strength);
-      const angleValue = angle(x, z);
-      assert.ok(angleValue >= 0 && angleValue < 1);
-      const reconstructedX = Math.sin(angleValue * Math.PI * 2);
-      const reconstructedZ = Math.cos(angleValue * Math.PI * 2);
-      assert.ok(Math.abs(reconstructedX - reference.directionX) < 1e-9);
-      assert.ok(Math.abs(reconstructedZ - reference.directionZ) < 1e-9);
+      const tilt = sampleTilt(x, z);
+      // RGB is bit-exact against the sampler's rgb triple.
+      assert.equal(tilt.r, reference.rgb[0]);
+      assert.equal(tilt.g, reference.rgb[1]);
+      assert.equal(tilt.b, reference.rgb[2]);
+      // RG decode to the facing direction; B is the strength.
+      assert.ok(tilt.r >= 0 && tilt.r <= 1 && tilt.g >= 0 && tilt.g <= 1);
+      assert.ok(Math.abs((tilt.r * 2 - 1) - reference.directionX) < 1e-12);
+      assert.ok(Math.abs((tilt.g * 2 - 1) - reference.directionZ) < 1e-12);
+      assert.equal(tilt.b, reference.strength);
     }
   });
 
-  it('detects the bare clump wiring the engine fast-paths', () => {
-    const shape = { patchSize: 12, cellJitter: 0.5, transitionWidth: 0.32, seed: 1337 } as const;
-    const angle: FieldExpr = { kind: 'clump', channel: 'angle', ...shape };
-    const strength: FieldExpr = { kind: 'clump', channel: 'strength', ...shape };
-    assert.equal(matchesBareClumpPair(angle, strength), true);
-    assert.equal(matchesBareClumpPair(angle, { ...strength, seed: 7 }), false);
-    assert.equal(matchesBareClumpPair(angle, { kind: 'constant', value: 0.5 }), false);
-    assert.equal(
-      matchesBareClumpPair({ kind: 'math', op: 'add', a: angle, b: { kind: 'constant', value: 0 } }, strength),
-      false,
-    );
+  it('compiles a constant vector map', () => {
+    const sample = compileVectorExpr({ kind: 'constant', r: 0.25, g: 0.5, b: 0.75 });
+    assert.deepEqual(sample(1, 2), { r: 0.25, g: 0.5, b: 0.75 });
+    assert.deepEqual(sample(9, -4), { r: 0.25, g: 0.5, b: 0.75 });
   });
 
   it('mixes two fields by a weight field', () => {

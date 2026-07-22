@@ -109,27 +109,25 @@ describe('meadow node graph', () => {
     assert.deepEqual(grass.fields.height, { kind: 'ground' });
   });
 
-  it('resolves per-blade channel ports: clump wiring, neutral fallbacks, nullable scale/bend', () => {
+  it('resolves per-blade channel ports: clump tilt map, neutral fallbacks, nullable scale/bend', () => {
     const doc = createDefaultGraph();
     const compiledDefault = compileGraph(doc).compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(compiledDefault && compiledDefault.kind === 'blades');
-    // The default graph wires the visible Clump node into direction + tilt.
-    assert.deepEqual(compiledDefault.fields.direction, {
+    // The default graph wires the visible Clump node into the tilt RGB port.
+    assert.deepEqual(compiledDefault.fields.tiltDirection, {
       kind: 'clump',
-      channel: 'angle',
       patchSize: 12,
       cellJitter: 0.5,
       transitionWidth: 0.32,
       seed: 1337,
     });
-    assert.equal(compiledDefault.fields.tilt.kind, 'clump');
     // Unconnected scale/bend are null (legacy per-blade RNG), not constants.
     assert.equal(compiledDefault.fields.scale, null);
     assert.equal(compiledDefault.fields.bend, null);
 
-    // Unplugging direction/tilt degrades to neutral constants (uniform
-    // facing from the inline angle; neutral lean factor).
-    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && (edge.to.port === 'direction' || edge.to.port === 'tilt')));
+    // Unplugging tilt degrades to a constant RGB: the inline direction angle
+    // packed into RG, neutral lean strength in B.
+    doc.edges = doc.edges.filter((edge) => !(edge.to.node === 'grass' && edge.to.port === 'tilt'));
     const grassNode = doc.nodes.find((node) => node.kind === 'grass-layer');
     assert.ok(grassNode && grassNode.kind === 'grass-layer');
     grassNode.params.directionDegrees = 90;
@@ -138,8 +136,12 @@ describe('meadow node graph', () => {
     doc.edges.push({ id: 'e-s', from: { node: 'rand-s', port: 'field-out' }, to: { node: 'grass', port: 'scale' } });
     const unplugged = compileGraph(doc).compiled.layers.find((layer) => layer.id === 'grass');
     assert.ok(unplugged && unplugged.kind === 'blades');
-    assert.deepEqual(unplugged.fields.direction, { kind: 'constant', value: 0.25 });
-    assert.deepEqual(unplugged.fields.tilt, { kind: 'constant', value: 0.5 });
+    // sin90·.5+.5 = 1, cos90·.5+.5 ≈ 0.5, b = 0.5.
+    assert.equal(unplugged.fields.tiltDirection.kind, 'constant');
+    assert.ok(unplugged.fields.tiltDirection.kind === 'constant');
+    assert.ok(Math.abs(unplugged.fields.tiltDirection.r - 1) < 1e-12);
+    assert.ok(Math.abs(unplugged.fields.tiltDirection.g - 0.5) < 1e-12);
+    assert.equal(unplugged.fields.tiltDirection.b, 0.5);
     assert.deepEqual(unplugged.fields.scale, { kind: 'random', seed: 5 });
     assert.equal(unplugged.fields.bend, null);
   });
@@ -291,7 +293,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v2));
     assert.ok(migrated);
-    assert.equal(migrated.version, 5);
+    assert.equal(migrated.version, 6);
     const spawnedModel = migrated.nodes.find((node) => node.kind === 'blade-model');
     const spawnedMaterial = migrated.nodes.find((node) => node.kind === 'blade-material');
     const spawnedClump = migrated.nodes.find((node) => node.kind === 'clump-field');
@@ -424,7 +426,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v1));
     assert.ok(migrated);
-    assert.equal(migrated.version, 5);
+    assert.equal(migrated.version, 6);
     assert.equal(migrated.globals.seed, 2024);
     assert.equal(migrated.globals.fieldSize, 104);
     const output = outputNode(migrated);
