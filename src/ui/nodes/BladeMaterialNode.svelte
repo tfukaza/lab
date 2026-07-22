@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
 import { MATERIAL_INPUT_PORTS, MATERIAL_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
@@ -10,6 +10,7 @@ let { node }: { node: Extract<GraphNode, { kind: 'blade-material' }> } = $props(
 
 const schema = paramSchemaFor('blade-material');
 const sections = [...new Set(schema.map((descriptor) => descriptor.section))];
+const portKeys = portPairedKeySet(MATERIAL_INPUT_PORTS);
 
 const drivenKeys = $derived(
   new Set(
@@ -52,11 +53,21 @@ function paramValue(key: string): number | string | boolean {
       />
       <span>{port.label}</span>
     </div>
+    {#each portDescriptorsFor(schema, port.name) as descriptor (descriptor.key)}
+      <div class="port-param">
+        <ParamRow
+          {descriptor}
+          value={paramValue(descriptor.key)}
+          driven={drivenKeys.has(descriptor.key)}
+          onChange={(value) => setNodeParam(node.id, descriptor.key, value, descriptor.rebuild ? 'rebuild' : 'live')}
+        />
+      </div>
+    {/each}
   {/each}
   {#each sections as section (section)}
     <details>
       <summary>{section}</summary>
-      {#each schema.filter((descriptor) => descriptor.section === section) as descriptor (descriptor.key)}
+      {#each schema.filter((descriptor) => descriptor.section === section && !portKeys.has(descriptor.key)) as descriptor (descriptor.key)}
         <ParamRow
           {descriptor}
           value={paramValue(descriptor.key)}
@@ -91,6 +102,9 @@ function paramValue(key: string): number | string | boolean {
   .swatch + .swatch {
     margin-right: auto;
     margin-left: -4px;
+  }
+  .port-param {
+    padding: 0 0 4px 21px;
   }
   details {
     border-top: 1px solid #30392c;

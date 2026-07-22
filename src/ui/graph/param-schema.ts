@@ -244,3 +244,35 @@ export const DRIVEN_KEYS_BY_PORT: Record<string, readonly string[]> = {
   a: ['a'],
   b: ['b'],
 };
+
+/**
+ * Ports whose paired inline param renders directly beneath the port row —
+ * a superset of DRIVEN_KEYS_BY_PORT. Most pairs are also driven (the field
+ * fully replaces the inline value, e.g. direction/rootColor/tipColor/a/b);
+ * `density` is paired but NOT driven — the field only modulates survival
+ * probability, while the "Blade density" slider always sets the candidate
+ * grid resolution, connected or not — so it stays live next to its port
+ * instead of graying out.
+ */
+const PORT_PAIRED_KEYS_BY_PORT: Record<string, readonly string[]> = {
+  ...DRIVEN_KEYS_BY_PORT,
+  density: ['density'],
+};
+
+/**
+ * A port's paired descriptor(s). Node components render these directly
+ * beneath the port row itself (so the relationship is visible at a glance)
+ * instead of buried in the params list further down, and exclude them from
+ * that list. Whether the row is disabled is a separate question — see
+ * DRIVEN_KEYS_BY_PORT / the `driven` prop each node computes from it.
+ */
+export function portDescriptorsFor(schema: readonly ParamDescriptor[], port: string): readonly ParamDescriptor[] {
+  const keys = PORT_PAIRED_KEYS_BY_PORT[port];
+  if (!keys) return [];
+  return schema.filter((descriptor) => keys.includes(descriptor.key));
+}
+
+/** Every schema key already surfaced next to one of the given ports. */
+export function portPairedKeySet(ports: readonly { name: string }[]): Set<string> {
+  return new Set(ports.flatMap((port) => PORT_PAIRED_KEYS_BY_PORT[port.name] ?? []));
+}

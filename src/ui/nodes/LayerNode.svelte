@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, removeEdgeAt, setLayerEnabled, setNodeParam } from '../graph/store.js';
 import { graph } from '../graph/store.js';
 import { LAYER_INPUT_PORTS, LAYER_OUTPUT_PORT, type GraphNode, type LayerNodeKind } from '../graph/types.js';
@@ -12,6 +12,9 @@ let { node }: { node: Extract<GraphNode, { kind: LayerNodeKind }> } = $props();
 const inputPorts = LAYER_INPUT_PORTS[node.kind];
 const schema = paramSchemaFor(node.kind);
 const sections = [...new Set(schema.map((descriptor) => descriptor.section))];
+// Fallback-value rows move up next to their port; the sections below only
+// list params no port already claimed.
+const portKeys = portPairedKeySet(inputPorts);
 
 // Params whose inline values are overridden by a connected field.
 const drivenKeys = $derived(
@@ -62,11 +65,21 @@ function paramValue(key: string): number | string | boolean {
       />
       <span>{port.label}</span>
     </div>
+    {#each portDescriptorsFor(schema, port.name) as descriptor (descriptor.key)}
+      <div class="port-param">
+        <ParamRow
+          {descriptor}
+          value={paramValue(descriptor.key)}
+          driven={drivenKeys.has(descriptor.key)}
+          onChange={(value) => setNodeParam(node.id, descriptor.key, value, descriptor.rebuild ? 'rebuild' : 'live')}
+        />
+      </div>
+    {/each}
   {/each}
   {#each sections as section (section)}
     <details>
       <summary>{section}</summary>
-      {#each schema.filter((descriptor) => descriptor.section === section) as descriptor (descriptor.key)}
+      {#each schema.filter((descriptor) => descriptor.section === section && !portKeys.has(descriptor.key)) as descriptor (descriptor.key)}
         <ParamRow
           {descriptor}
           value={paramValue(descriptor.key)}
@@ -97,6 +110,9 @@ function paramValue(key: string): number | string | boolean {
     gap: 5px;
     margin-right: auto;
     cursor: pointer;
+  }
+  .port-param {
+    padding: 0 0 4px 21px;
   }
   details {
     border-top: 1px solid #30392c;

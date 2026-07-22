@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, portPairedKeySet, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
 import { MATH_INPUT_PORTS, NOISE_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
@@ -9,6 +9,7 @@ import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.s
 let { node }: { node: Extract<GraphNode, { kind: 'math' }> } = $props();
 
 const schema = paramSchemaFor('math');
+const portKeys = portPairedKeySet(MATH_INPUT_PORTS);
 
 const drivenKeys = $derived(
   new Set(
@@ -45,8 +46,18 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
       />
       <span>{port.label}</span>
     </div>
+    {#each portDescriptorsFor(schema, port.name) as descriptor (descriptor.key)}
+      <div class="port-param">
+        <ParamRow
+          {descriptor}
+          value={(node.params as unknown as Record<string, number | string>)[descriptor.key] ?? 0}
+          driven={drivenKeys.has(descriptor.key)}
+          onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
+        />
+      </div>
+    {/each}
   {/each}
-  {#each schema as descriptor (descriptor.key)}
+  {#each schema.filter((descriptor) => !portKeys.has(descriptor.key)) as descriptor (descriptor.key)}
     <!-- t is the mix weight; it only means something while op is 'mix'. -->
     {#if descriptor.key !== 't' || node.params.op === 'mix'}
       <ParamRow
@@ -71,5 +82,8 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
     padding-bottom: 6px;
     border-bottom: 1px solid #30392c;
     margin-bottom: 6px;
+  }
+  .port-param {
+    padding: 0 0 4px 21px;
   }
 </style>

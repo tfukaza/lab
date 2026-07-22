@@ -1,5 +1,5 @@
 <script lang="ts">
-import { paramSchemaFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
+import { paramSchemaFor, portDescriptorsFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
 import { addEdge, addRampStop, graph, removeEdgeAt, removeRampStop, setNodeParam, setRampStop } from '../graph/store.js';
 import { RAMP_FACTOR_PORT, RAMP_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
@@ -77,13 +77,15 @@ function connectFactor(peer: TypedConnectorComponent): void {
     />
     <span>{RAMP_FACTOR_PORT.label}</span>
   </div>
-  {#each schema as descriptor (descriptor.key)}
-    <ParamRow
-      {descriptor}
-      value={(node.params as unknown as Record<string, number>)[descriptor.key] ?? 0}
-      driven={drivenKeys.has(descriptor.key)}
-      onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
-    />
+  {#each portDescriptorsFor(schema, RAMP_FACTOR_PORT.name) as descriptor (descriptor.key)}
+    <div class="port-param">
+      <ParamRow
+        {descriptor}
+        value={(node.params as unknown as Record<string, number>)[descriptor.key] ?? 0}
+        driven={drivenKeys.has(descriptor.key)}
+        onChange={(value) => setNodeParam(node.id, descriptor.key, value, 'rebuild')}
+      />
+    </div>
   {/each}
 </BaseNode>
 
@@ -131,5 +133,8 @@ function connectFactor(peer: TypedConnectorComponent): void {
     margin: 4px 0 6px;
     padding: 3px;
     font-size: 10px;
+  }
+  .port-param {
+    padding: 0 0 4px 21px;
   }
 </style>
