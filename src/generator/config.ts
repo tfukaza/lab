@@ -1039,8 +1039,14 @@ export type GrassPlacementParams = Omit<
   | 'growthNoisePatchSize'
 > & { directionDegrees: number };
 
-export type FlowerPlacementParams = Omit<FlowerLayerParams, 'spread' | 'growthNoiseType' | 'growthNoisePatchSize'>;
-export type LeafPlacementParams = Omit<LeafLayerParams, 'spread' | 'growthNoiseType' | 'growthNoisePatchSize'>;
+export type FlowerPlacementParams = Omit<
+  FlowerLayerParams,
+  'spread' | 'growthNoiseType' | 'growthNoisePatchSize' | 'pocketClumpFraction' | 'pocketGrowthThreshold'
+>;
+export type LeafPlacementParams = Omit<
+  LeafLayerParams,
+  'spread' | 'growthNoiseType' | 'growthNoisePatchSize' | 'pocketClumpFraction' | 'shortGrassThreshold'
+>;
 
 export interface CompiledGrassLayer {
   id: string;
@@ -1077,7 +1083,8 @@ export interface CompiledLeafLayer {
   kind: 'leaves';
   enabled: boolean;
   params: LeafPlacementParams;
-  fields: { growth: FieldExpr };
+  // Leaves place uniformly (no growth-driven placement); the only external
+  // input is the optional ground-color blend.
   groundColor: boolean;
 }
 
@@ -1228,10 +1235,19 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
     }
     const inline = { type: layer.params.growthNoiseType, patchSize: layer.params.growthNoisePatchSize };
     if (layer.kind === 'flowers') {
-      const { spread: _spread, growthNoiseType: _gnType, growthNoisePatchSize: _gnPatch, ...placement } = layer.params;
+      const {
+        spread: _spread,
+        growthNoiseType: _gnType,
+        growthNoisePatchSize: _gnPatch,
+        pocketClumpFraction: _pcf,
+        pocketGrowthThreshold: _pgt,
+        ...placement
+      } = layer.params;
       void _spread;
       void _gnType;
       void _gnPatch;
+      void _pcf;
+      void _pgt;
       return {
         id: layer.id,
         kind: 'flowers',
@@ -1240,16 +1256,24 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
         fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       };
     }
-    const { spread: _spread, growthNoiseType: _gnType, growthNoisePatchSize: _gnPatch, ...placement } = layer.params;
+    const {
+      spread: _spread,
+      growthNoiseType: _gnType,
+      growthNoisePatchSize: _gnPatch,
+      pocketClumpFraction: _pcf,
+      shortGrassThreshold: _sgt,
+      ...placement
+    } = layer.params;
     void _spread;
     void _gnType;
     void _gnPatch;
+    void _pcf;
+    void _sgt;
     return {
       id: layer.id,
       kind: 'leaves',
       enabled: layer.enabled,
       params: placement,
-      fields: { growth: fieldExprFromSource(layer.bindings.growth, inline, 'growth', layer.params.seed) },
       groundColor: layer.bindings.groundColor,
     };
   });

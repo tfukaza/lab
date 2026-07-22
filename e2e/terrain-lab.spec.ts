@@ -97,9 +97,9 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(6);
+  expect(payload.graph.version).toBe(7);
   expect(payload.graph.nodes).toHaveLength(13);
-  expect(payload.graph.edges).toHaveLength(20);
+  expect(payload.graph.edges).toHaveLength(19);
   const copied = payload.compiled;
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
@@ -176,11 +176,13 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     clumpCount: 16,
     maxPlantsPerClump: 8,
     maxLeavesPerPlant: 5,
-    shortGrassThreshold: 0.42,
     edgeColor: '#6b9654',
     bodyColor: '#7faa62',
     centerColor: '#acca7a',
   });
+  // Pockets retired: the leaf placement params are gone from the compiled output.
+  expect(copied.layers[1]!.params).not.toHaveProperty('shortGrassThreshold');
+  expect(copied.layers[1]!.params).not.toHaveProperty('pocketClumpFraction');
   expect(
     copied.layers
       .filter((layer) => layer.kind === 'flowers')

@@ -291,6 +291,25 @@ export function migrateGraphV5toV6(doc: LooseDoc & { edges?: LooseEdge[] }): Loo
   return doc;
 }
 
+/**
+ * v7: leaves lose their growth port (it only ever drove the retired pocket
+ * placement). Drop any edge feeding a leaf-layer's growth port. Leaf nodes
+ * are identified structurally — kind 'leaf-layer' — so any edge into one of
+ * their `growth` ports is removed.
+ */
+export function migrateGraphV6toV7(doc: LooseDoc & { edges?: LooseEdge[] }): LooseDoc {
+  const nodes = doc.nodes ?? [];
+  const leafIds = new Set(
+    (nodes as (LooseNode & { id?: string })[]).filter((node) => node.kind === 'leaf-layer').map((node) => node.id),
+  );
+  const edges = (doc.edges ?? []) as LooseEdge[];
+  (doc as { edges?: LooseEdge[] }).edges = edges.filter(
+    (edge) => !(edge.to?.port === 'growth' && leafIds.has(edge.to?.node)),
+  );
+  doc.version = 7;
+  return doc;
+}
+
 /** Runs whatever migration steps the stored version needs. */
 export function migrateStoredGraph(candidate: unknown): unknown {
   if (typeof candidate !== 'object' || candidate === null) return candidate;
@@ -300,5 +319,6 @@ export function migrateStoredGraph(candidate: unknown): unknown {
   if (doc.version === 3) doc = migrateGraphV3toV4(doc);
   if (doc.version === 4) doc = migrateGraphV4toV5(doc);
   if (doc.version === 5) doc = migrateGraphV5toV6(doc);
+  if (doc.version === 6) doc = migrateGraphV6toV7(doc);
   return doc;
 }

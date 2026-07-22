@@ -34,7 +34,8 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
       allowDragOut={true}
     />
   </div>
-  {#each MATH_INPUT_PORTS as port (port.name)}
+  <!-- invert is unary (1 - a): the b operand is hidden. -->
+  {#each MATH_INPUT_PORTS.filter((port) => port.name !== 'b' || node.params.op !== 'invert') as port (port.name)}
     <div class="port-row">
       <TypedConnector
         name={port.name}

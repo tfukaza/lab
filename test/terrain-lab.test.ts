@@ -372,8 +372,9 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /centerMesh\.thinInstanceAdd\(matrices\)/);
     assert.match(scene, /petalMesh\.thinInstanceSetBuffer\('color', petalColors, 4, true\)/);
     assert.match(scene, /const petalLinear = Color3\.FromHexString\(flower\.petalColor\)\.toLinearSpace\(\)/);
-    assert.match(scene, /growth <= flower\.pocketGrowthThreshold/);
-    assert.match(scene, /const scatterRandom = seeded\(flower\.seed \^ 0xf10e32 \^ layerSalt\)/);
+    // Pocket placement is retired: flower clumps scatter uniformly.
+    assert.doesNotMatch(scene, /pocketGrowthThreshold|prefersPocket|pocketModes/);
+    assert.match(scene, /const centerRandom = seeded\(flower\.seed \^ 0xf10e32 \^ layerSalt\)/);
     assert.match(scene, /flower\.grassHeightRatio \+ \(random\(\) \* 2 - 1\) \* flower\.grassHeightRatioVariation/);
     assert.match(scene, /Math\.max\(blade\.growthMinimumHeightScale, scale \* heightFactor\)/);
     assert.match(scene, /this\.shadowGenerator\.addShadowCaster\(mesh\)/);
@@ -421,7 +422,8 @@ describe('independent terrain laboratory', () => {
     );
     const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
     assert.match(scene, /generateBroadleafGradientData\(32, 64/);
-    assert.match(scene, /growth <= leaf\.shortGrassThreshold/);
+    // Pocket placement is retired: leaf clumps scatter uniformly, no growth input.
+    assert.doesNotMatch(scene, /shortGrassThreshold|prefersPocket|pocketModes/);
     assert.match(scene, /Math\.min\(8, Math\.round\(leaf\.maxPlantsPerClump\)\)/);
     assert.match(scene, /Math\.min\(5, Math\.round\(leaf\.maxLeavesPerPlant\)\)/);
     assert.match(scene, /for \(const cover of this\.foliage\.values\(\)\) cover\.advanceWind\(deltaSeconds\)/);
@@ -429,7 +431,7 @@ describe('independent terrain laboratory', () => {
     assert.match(scene, /this\.mesh\.thinInstanceRefreshBoundingInfo\(true\);\s+this\.shadowGenerator\.addShadowCaster\(this\.mesh\)/);
     assert.match(scene, /this\.mesh\.thinInstanceSetBuffer\('color', instanceColors\.subarray/);
     assert.match(scene, /const colorRandom = seeded\(leaf\.seed \^ 0xc01eaf \^ layerSalt\)/);
-    assert.match(scene, /const scatterRandom = seeded\(leaf\.seed \^ 0x1eaf252 \^ layerSalt\)/);
+    assert.match(scene, /const centerRandom = seeded\(leaf\.seed \^ 0x1eaf252 \^ layerSalt\)/);
   });
 
   it('animates root-pinned RGB vector wind entirely in the blade vertex shader', () => {

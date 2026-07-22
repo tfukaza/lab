@@ -84,6 +84,20 @@ describe('meadow node graph', () => {
     assert.equal(compiled.stages.flowerCover, true);
   });
 
+  it('leaves have no growth port: uniform placement, only a ground-color input', () => {
+    const doc = createDefaultGraph();
+    // The default graph wires no ground→leaf growth edge, and the compiled
+    // leaf carries no fields (flowers keep their growth field for size).
+    assert.equal(doc.edges.some((edge) => edge.to.node === 'leaf' && edge.to.port === 'growth'), false);
+    const { compiled } = compileGraph(doc);
+    const leaf = compiled.layers.find((layer) => layer.id === 'leaf');
+    assert.ok(leaf && leaf.kind === 'leaves');
+    assert.equal('fields' in leaf, false);
+    const flower = compiled.layers.find((layer) => layer.kind === 'flowers');
+    assert.ok(flower && flower.kind === 'flowers');
+    assert.ok('growth' in flower.fields);
+  });
+
   it('resolves noise-node edges into noise field expressions', () => {
     const doc = createDefaultGraph();
     doc.nodes.push({
@@ -293,7 +307,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v2));
     assert.ok(migrated);
-    assert.equal(migrated.version, 6);
+    assert.equal(migrated.version, 7);
     const spawnedModel = migrated.nodes.find((node) => node.kind === 'blade-model');
     const spawnedMaterial = migrated.nodes.find((node) => node.kind === 'blade-material');
     const spawnedClump = migrated.nodes.find((node) => node.kind === 'clump-field');
@@ -426,7 +440,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v1));
     assert.ok(migrated);
-    assert.equal(migrated.version, 6);
+    assert.equal(migrated.version, 7);
     assert.equal(migrated.globals.seed, 2024);
     assert.equal(migrated.globals.fieldSize, 104);
     const output = outputNode(migrated);

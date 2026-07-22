@@ -8,7 +8,7 @@ import { latticeHash, sampleBladeTiltPatch, scalarNoise2D, type BladeNoiseType }
 // per-sample cost inside the instance loops stays flat.
 // ---------------------------------------------------------------------------
 
-export type FieldMathOp = 'add' | 'subtract' | 'multiply' | 'min' | 'max' | 'mix';
+export type FieldMathOp = 'add' | 'subtract' | 'multiply' | 'min' | 'max' | 'mix' | 'invert';
 
 export type FieldExpr =
   | { kind: 'constant'; value: number }
@@ -66,6 +66,10 @@ export function compileFieldExpr(expr: FieldExpr, context: FieldExprContext): (x
             return a(x, z) * (1 - weight) + b(x, z) * weight;
           };
         }
+        // invert ignores b: 1 - a. The idiomatic way to turn a noise map into
+        // a "patch" (low where the noise is high) before wiring it to a field.
+        case 'invert':
+          return (x, z) => 1 - a(x, z);
         default:
           return (x, z) => Math.max(a(x, z), b(x, z));
       }

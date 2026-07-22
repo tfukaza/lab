@@ -129,11 +129,12 @@ export function createDefaultGraph(): MeadowGraphDoc {
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: materialId, port: 'groundColor' } });
       void rootColorExpr;
       void tipColorExpr;
-    } else {
+    } else if (layer.kind === 'flowers') {
       if (layer.fields.growth.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'growth' } });
-      if (layer.kind === 'leaves' && layer.groundColor)
-        edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: layer.id, port: 'groundColor' } });
+    } else if (layer.groundColor) {
+      // Leaves have no growth port; only the optional ground-color blend.
+      edges.push({ id: edgeId(), from: { node: 'ground', port: 'color-out' }, to: { node: layer.id, port: 'groundColor' } });
     }
   });
 
@@ -157,7 +158,7 @@ export function createDefaultGraph(): MeadowGraphDoc {
   });
 
   return {
-    version: 6,
+    version: 7,
     nextId: nextId + inputs.length,
     nodes,
     edges,

@@ -130,7 +130,7 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export const GRAPH_DOC_VERSION = 6;
+export const GRAPH_DOC_VERSION = 7;
 
 export interface MeadowGraphDoc {
   version: typeof GRAPH_DOC_VERSION;
@@ -163,10 +163,7 @@ export const LAYER_INPUT_PORTS: Record<LayerNodeKind, readonly PortSpec[]> = {
     { name: 'bend', type: 'field', direction: 'in', label: 'Bend' },
   ],
   'flower-layer': [{ name: 'growth', type: 'field', direction: 'in', label: 'Growth field' }],
-  'leaf-layer': [
-    { name: 'growth', type: 'field', direction: 'in', label: 'Growth field' },
-    { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
-  ],
+  'leaf-layer': [{ name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' }],
 };
 
 export const NOISE_OUTPUT_PORT: PortSpec = { name: 'field-out', type: 'field', direction: 'out', label: 'Field' };

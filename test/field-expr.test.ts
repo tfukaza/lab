@@ -123,6 +123,26 @@ describe('field expressions', () => {
     assert.deepEqual(sample(9, -4), { r: 0.25, g: 0.5, b: 0.75 });
   });
 
+  it('inverts a field with the unary invert op (1 - a, ignoring b)', () => {
+    const invert = compileFieldExpr(
+      {
+        kind: 'math',
+        op: 'invert',
+        a: { kind: 'noise', type: 'perlin', patchSize: 20, seed: 77 },
+        b: { kind: 'constant', value: 0.9 }, // ignored
+      },
+      context,
+    );
+    const noise = compileFieldExpr({ kind: 'noise', type: 'perlin', patchSize: 20, seed: 77 }, context);
+    for (const [x, z] of [
+      [0, 0],
+      [5, 9],
+      [-12.3, 4.1],
+    ] as const) {
+      assert.ok(Math.abs(invert(x, z) - (1 - noise(x, z))) < 1e-12);
+    }
+  });
+
   it('mixes two fields by a weight field', () => {
     const mix = compileFieldExpr(
       {

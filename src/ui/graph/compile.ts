@@ -253,8 +253,8 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
           },
         });
       } else {
-        const growthNeutral: FieldExpr = { kind: 'constant', value: 0.5 };
         if (node.kind === 'flower-layer') {
+          const growthNeutral: FieldExpr = { kind: 'constant', value: 0.5 };
           layers.push({
             id: node.id,
             kind: ENGINE_KIND_FOR_LAYER[node.kind],
@@ -263,12 +263,12 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
             fields: { growth: resolveFieldInput(node.id, 'growth', growthNeutral) },
           });
         } else {
+          // Leaves place uniformly — no growth input, just the ground-color blend.
           layers.push({
             id: node.id,
             kind: ENGINE_KIND_FOR_LAYER[node.kind],
             enabled: node.enabled,
             params: structuredClone(node.params),
-            fields: { growth: resolveFieldInput(node.id, 'growth', growthNeutral) },
             groundColor: hasColorEdge(node.id, 'groundColor'),
           });
         }

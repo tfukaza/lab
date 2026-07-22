@@ -455,44 +455,20 @@ class LabFlowerCover {
 
     const layerSalt = hashLayerId(this.layerId);
     const random = seeded(flower.seed ^ 0xf10e3 ^ layerSalt);
-    const pocketRandom = seeded(flower.seed ^ 0xf10e31 ^ layerSalt);
-    const scatterRandom = seeded(flower.seed ^ 0xf10e32 ^ layerSalt);
-    const placementModeRandom = seeded(flower.seed ^ 0xf10e33 ^ layerSalt);
+    const centerRandom = seeded(flower.seed ^ 0xf10e32 ^ layerSalt);
     const clumpCount = Math.max(1, Math.min(flower.count, Math.round(flower.clumpCount)));
     const fieldRadius = Math.max(0, globals.fieldSize * 0.5 - flower.clumpRadius);
     const clumpCenters: Vector3[] = [];
     const petalLinear = Color3.FromHexString(flower.petalColor).toLinearSpace();
     const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
-    const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, flower.pocketClumpFraction)));
-    const pocketModes = [
-      ...Array<boolean>(pocketClumps).fill(true),
-      ...Array<boolean>(clumpCount - pocketClumps).fill(false),
-    ];
-    for (let index = pocketModes.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(placementModeRandom() * (index + 1));
-      [pocketModes[index], pocketModes[swapIndex]] = [pocketModes[swapIndex]!, pocketModes[index]!];
-    }
+    // Clumps scatter uniformly. Growth-driven patchiness (concentrating flowers
+    // in clearings) is now expressed the general way — wire an inverted noise
+    // map into a coverage field — not via a hardcoded pocket heuristic. The
+    // growth field still modulates each flower's size in the loop below.
     for (let index = 0; index < clumpCount; index++) {
-      const prefersPocket = pocketModes[index]!;
-      const centerRandom = prefersPocket ? pocketRandom : scatterRandom;
-      let selectedX = 0;
-      let selectedZ = 0;
-      let selectedGrowth = Number.POSITIVE_INFINITY;
-      const attempts = prefersPocket ? 24 : 1;
-      for (let attempt = 0; attempt < attempts; attempt++) {
-        const distance = Math.sqrt(centerRandom()) * fieldRadius;
-        const angle = centerRandom() * Math.PI * 2;
-        const x = Math.cos(angle) * distance;
-        const z = Math.sin(angle) * distance;
-        const growth = sampleGrowth(x, z);
-        if (growth < selectedGrowth) {
-          selectedX = x;
-          selectedZ = z;
-          selectedGrowth = growth;
-        }
-        if (prefersPocket && growth <= flower.pocketGrowthThreshold) break;
-      }
-      clumpCenters.push(new Vector3(selectedX, 0, selectedZ));
+      const distance = Math.sqrt(centerRandom()) * fieldRadius;
+      const angle = centerRandom() * Math.PI * 2;
+      clumpCenters.push(new Vector3(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
     }
 
     const matrices: Matrix[] = [];
@@ -690,7 +666,7 @@ class LabBroadleafCover {
       globals.seed,
     );
 
-    const key = JSON.stringify([enabled, layer.params, layer.fields, layer.groundColor, globals.fieldSize, globals.ground]);
+    const key = JSON.stringify([enabled, layer.params, layer.groundColor, globals.fieldSize, globals.ground]);
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.clear();
@@ -708,9 +684,7 @@ class LabBroadleafCover {
     const layerSalt = hashLayerId(this.layerId);
     const random = seeded(leaf.seed ^ 0x1eaf25 ^ layerSalt);
     const colorRandom = seeded(leaf.seed ^ 0xc01eaf ^ layerSalt);
-    const pocketRandom = seeded(leaf.seed ^ 0x1eaf251 ^ layerSalt);
-    const scatterRandom = seeded(leaf.seed ^ 0x1eaf252 ^ layerSalt);
-    const placementModeRandom = seeded(leaf.seed ^ 0x1eaf253 ^ layerSalt);
+    const centerRandom = seeded(leaf.seed ^ 0x1eaf252 ^ layerSalt);
     const clumpCount = Math.max(0, Math.round(leaf.clumpCount));
     const minPlants = Math.max(1, Math.min(8, Math.round(leaf.minPlantsPerClump)));
     const maxPlants = Math.max(minPlants, Math.min(8, Math.round(leaf.maxPlantsPerClump)));
@@ -721,48 +695,29 @@ class LabBroadleafCover {
     const instanceColors = new Float32Array(maximumLeaves * 4);
     const rootGroundColors = new Float32Array(maximumLeaves * 3);
     const bendAngles = new Float32Array(maximumLeaves);
-    const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
     const fieldRadius = Math.max(0, globals.fieldSize * 0.5 - leaf.clumpRadius);
     const clumpCenters: Vector3[] = [];
-    const pocketClumps = Math.round(clumpCount * Math.max(0, Math.min(1, leaf.pocketClumpFraction)));
-    const pocketModes = [
-      ...Array<boolean>(pocketClumps).fill(true),
-      ...Array<boolean>(clumpCount - pocketClumps).fill(false),
-    ];
-    for (let index = pocketModes.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(placementModeRandom() * (index + 1));
-      [pocketModes[index], pocketModes[swapIndex]] = [pocketModes[swapIndex]!, pocketModes[index]!];
-    }
+    // Clumps scatter uniformly, keeping the mutual-separation preference so they
+    // don't pile up. Growth-driven placement patterning is retired — for a
+    // patchy meadow, wire an inverted noise map into a coverage field.
     for (let clumpIndex = 0; clumpIndex < clumpCount; clumpIndex++) {
-      const prefersPocket = pocketModes[clumpIndex]!;
-      const centerRandom = prefersPocket ? pocketRandom : scatterRandom;
       let selectedX = 0;
       let selectedZ = 0;
-      let selectedGrowth = Number.POSITIVE_INFINITY;
       let accepted = false;
-      const attempts = prefersPocket ? 96 : 32;
-      for (let attempt = 0; attempt < attempts; attempt++) {
+      for (let attempt = 0; attempt < 32; attempt++) {
         const distance = Math.sqrt(centerRandom()) * fieldRadius;
         const angle = centerRandom() * Math.PI * 2;
-        const x = Math.cos(angle) * distance;
-        const z = Math.sin(angle) * distance;
+        selectedX = Math.cos(angle) * distance;
+        selectedZ = Math.sin(angle) * distance;
         const separated = clumpCenters.every(
-          (center) => Math.hypot(center.x - x, center.z - z) >= leaf.clumpRadius * 2,
+          (center) => Math.hypot(center.x - selectedX, center.z - selectedZ) >= leaf.clumpRadius * 2,
         );
-        const growth = sampleGrowth(x, z);
-        if (separated && (prefersPocket ? growth < selectedGrowth : !accepted)) {
-          selectedX = x;
-          selectedZ = z;
-          selectedGrowth = growth;
-        }
-        if (separated && (!prefersPocket || growth <= leaf.shortGrassThreshold)) {
-          selectedX = x;
-          selectedZ = z;
+        if (separated) {
           accepted = true;
           break;
         }
       }
-      if (!accepted && !Number.isFinite(selectedGrowth)) {
+      if (!accepted) {
         const angle = centerRandom() * Math.PI * 2;
         selectedX = Math.cos(angle) * fieldRadius;
         selectedZ = Math.sin(angle) * fieldRadius;

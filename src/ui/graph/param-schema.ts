@@ -130,7 +130,13 @@ const BLADE_MATERIAL_SCHEMA: readonly ParamDescriptor[] = [
 
 const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Flower cover', 0, 9999, 1),
-  ...fromControlGroup('Flower cover', 'flowers', 'Flower cover', ['spread', 'blueClumpFraction', 'yellowClumpFraction']),
+  ...fromControlGroup('Flower cover', 'flowers', 'Flower cover', [
+    'spread',
+    'blueClumpFraction',
+    'yellowClumpFraction',
+    'pocketClumpFraction',
+    'pocketGrowthThreshold',
+  ]),
   color('petalColor', 'Petal color', 'Flower cover'),
   color('centerColor', 'Center color', 'Flower cover'),
   numeric('grassHeight', 'Reference grass height', 'Growth', 0.1, 5, 0.05),
@@ -140,7 +146,7 @@ const FLOWER_SCHEMA: readonly ParamDescriptor[] = [
 
 const LEAF_SCHEMA: readonly ParamDescriptor[] = [
   numeric('seed', 'Layer seed', 'Broadleaf cover', 0, 9999, 1),
-  ...fromControlGroup('Broadleaf cover', 'leaves', 'Broadleaf cover', ['spread']),
+  ...fromControlGroup('Broadleaf cover', 'leaves', 'Broadleaf cover', ['spread', 'pocketClumpFraction', 'shortGrassThreshold']),
   color('edgeColor', 'Edge color', 'Broadleaf cover'),
   color('bodyColor', 'Body color', 'Broadleaf cover'),
   color('centerColor', 'Center color', 'Broadleaf cover'),
@@ -178,7 +184,7 @@ const MATH_SCHEMA: readonly ParamDescriptor[] = [
     min: 0,
     max: 0,
     step: 0,
-    options: ['add', 'subtract', 'multiply', 'min', 'max', 'mix'],
+    options: ['add', 'subtract', 'multiply', 'min', 'max', 'mix', 'invert'],
     rebuild: true,
     section: 'Math',
   },
