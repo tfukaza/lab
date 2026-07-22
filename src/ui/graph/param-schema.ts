@@ -124,8 +124,6 @@ const BLADE_MATERIAL_SCHEMA: readonly ParamDescriptor[] = [
   fromControl('blades.diffuseDirectionality', 'Shading', false),
   fromControl('blades.rootOcclusion', 'Shading', false),
   fromControl('blades.viewFacing', 'Shading', false),
-  color('tintNoiseColor', 'Patch tint', 'Tint', false),
-  fromControl('blades.tintNoiseStrength', 'Tint', false),
   fromControl('blades.groundBlend', 'Ground blend'),
   fromControl('blades.rootGroundBlend', 'Ground blend', false),
 ];

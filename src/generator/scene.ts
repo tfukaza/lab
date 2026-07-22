@@ -427,8 +427,6 @@ class LabFlowerCover {
         0.1,
         0,
         0,
-        { r: 1, g: 1, b: 1 },
-        0,
         flowerWind,
         flowerInteraction,
         globals.seed,
@@ -548,13 +546,11 @@ class LabFlowerCover {
     // ONE-filled here — zeros would render every petal black.
     const rootGroundZeros = new Float32Array(flower.count * 3);
     const gradientOnes = new Float32Array(flower.count * 3).fill(1);
-    const tintNoiseZeros = new Float32Array(flower.count);
     const bendZeros = new Float32Array(flower.count);
     for (const mesh of [petalMesh, centerMesh]) {
       mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundZeros, 3, true);
       mesh.thinInstanceSetBuffer('bladeRootColor', gradientOnes, 3, true);
       mesh.thinInstanceSetBuffer('bladeTipColor', gradientOnes, 3, true);
-      mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseZeros, 1, true);
       mesh.thinInstanceSetBuffer('bladeBend', bendZeros, 1, true);
     }
     this.meshes.push(petalMesh, centerMesh);
@@ -676,8 +672,6 @@ class LabBroadleafCover {
       leaf.width,
       0,
       layer.groundColor ? leaf.rootGroundBlend : 0,
-      { r: 1, g: 1, b: 1 },
-      0,
       {
         noisePatchSize: globals.wind.noisePatchSize,
         tiltDegrees: globals.wind.tiltDegrees * leaf.windInfluence,
@@ -726,7 +720,6 @@ class LabBroadleafCover {
     const matrices = new Float32Array(maximumLeaves * 16);
     const instanceColors = new Float32Array(maximumLeaves * 4);
     const rootGroundColors = new Float32Array(maximumLeaves * 3);
-    const tintNoiseValues = new Float32Array(maximumLeaves);
     const bendAngles = new Float32Array(maximumLeaves);
     const sampleGrowth = compileFieldExpr(layer.fields.growth, globals.fieldContext);
     const fieldRadius = Math.max(0, globals.fieldSize * 0.5 - leaf.clumpRadius);
@@ -846,7 +839,6 @@ class LabBroadleafCover {
     // Multiplicative gradient attributes: ONE-filled (zeros would blacken).
     this.mesh.thinInstanceSetBuffer('bladeRootColor', new Float32Array(writtenLeaves * 3).fill(1), 3, true);
     this.mesh.thinInstanceSetBuffer('bladeTipColor', new Float32Array(writtenLeaves * 3).fill(1), 3, true);
-    this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, writtenLeaves), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, writtenLeaves), 1, true);
     // The visible pass is forced active, but the shadow render target still
     // frustum-tests its explicit render list. Refresh the aggregate thin-
@@ -950,8 +942,6 @@ class LabBladeCover {
       model.topWidth,
       model.tipDropRatio,
       material.groundColor ? material.rootGroundBlend : 0,
-      Color3.FromHexString(material.tintNoiseColor).toLinearSpace(),
-      material.tintNoiseStrength,
       {
         noisePatchSize: globals.wind.noisePatchSize,
         tiltDegrees: globals.wind.tiltDegrees * blade.windInfluence,
@@ -971,7 +961,7 @@ class LabBladeCover {
     );
     // Shader-only material settings update uniforms above without paying to
     // regenerate the static geometry, placement matrices, or patch colors.
-    // The key lists only rebuild-class inputs so tint color/strength, glint,
+    // The key lists only rebuild-class inputs so glint,
     // roughness, view facing, and the wind/interaction globals stay live.
     const key = JSON.stringify([
       enabled,
@@ -990,7 +980,6 @@ class LabBladeCover {
       layer.models,
       material.rootColorExpr,
       material.tipColorExpr,
-      material.tint,
       material.groundBlend,
       material.groundColor,
       layer.fields,
@@ -1042,7 +1031,6 @@ class LabBladeCover {
     const rootGroundColors = new Float32Array(count * 3);
     const rootColors = new Float32Array(count * 3);
     const tipColors = new Float32Array(count * 3);
-    const tintNoiseValues = new Float32Array(count);
     const bendAngles = new Float32Array(count);
     const matrix = Matrix.Identity();
     const scaleVector = new Vector3();
@@ -1076,7 +1064,6 @@ class LabBladeCover {
     const sampleTiltField = clumpExpr ? null : compileFieldExpr(layer.fields.tilt, globals.fieldContext);
     const sampleScale = layer.fields.scale ? compileFieldExpr(layer.fields.scale, globals.fieldContext) : null;
     const sampleBend = layer.fields.bend ? compileFieldExpr(layer.fields.bend, globals.fieldContext) : null;
-    const sampleTint = compileFieldExpr(material.tint, globals.fieldContext);
     const sampleRootColor = compileColorExpr(material.rootColorExpr, globals.fieldContext);
     const sampleTipColor = compileColorExpr(material.tipColorExpr, globals.fieldContext);
     let accepted = 0;
@@ -1167,7 +1154,6 @@ class LabBladeCover {
       instanceColors[colorOffset + 1] = multiplierG;
       instanceColors[colorOffset + 2] = multiplierB;
       instanceColors[colorOffset + 3] = 1;
-      tintNoiseValues[accepted] = sampleTint(x, z);
       const rootOffset = accepted * 3;
       rootGroundColors[rootOffset] = ground.r;
       rootGroundColors[rootOffset + 1] = ground.g;
@@ -1179,7 +1165,6 @@ class LabBladeCover {
     this.mesh.thinInstanceSetBuffer('bladeRootGround', rootGroundColors.subarray(0, accepted * 3), 3, true);
     this.mesh.thinInstanceSetBuffer('bladeRootColor', rootColors.subarray(0, accepted * 3), 3, true);
     this.mesh.thinInstanceSetBuffer('bladeTipColor', tipColors.subarray(0, accepted * 3), 3, true);
-    this.mesh.thinInstanceSetBuffer('bladeTintNoise', tintNoiseValues.subarray(0, accepted), 1, true);
     this.mesh.thinInstanceSetBuffer('bladeBend', bendAngles.subarray(0, accepted), 1, true);
     this.instanceCount = accepted;
     this.lastBuildMs = performance.now() - buildStartedAt;
@@ -1711,7 +1696,6 @@ export class TerrainLabScene {
         debugLayer?.id,
         debugLayer?.params.seed,
         config.fieldSize,
-        debugLayer?.material.tint,
         debugLayer?.fields,
         config.ground,
       ]);

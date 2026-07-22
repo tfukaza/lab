@@ -75,13 +75,10 @@ uniform float bladeAuthoredHeight;
 uniform vec3 bladeFoldOrigin;
 uniform vec3 bladeFoldAxis;
 uniform float bladeRootGroundBlend;
-uniform vec3 bladeTintColor;
-uniform float bladeTintStrength;
 attribute vec3 bladeSpecNormal;
 attribute vec3 bladeRootGround;
 attribute vec3 bladeRootColor;
 attribute vec3 bladeTipColor;
-attribute float bladeTintNoise;
 attribute float bladeBend;
 attribute float bladeFoldWeight;
 varying vec3 vBladeSpecW;
@@ -319,8 +316,6 @@ vBladeGlintWeight = mix(
   // Per-instance root->tip gradient: mesh vertex colors are white, so this
   // multiply composes with Babylon's instanceColor (the ground multiplier).
   vColor.rgb *= mix(bladeRootColor, bladeTipColor, bladeHeightRatio);
-  float bladeTintInfluence = clamp(bladeTintStrength * bladeTintNoise, 0.0, 1.0);
-  vColor.rgb = mix(vColor.rgb, bladeTintColor, bladeTintInfluence);
   #endif
   vColor.rgb *= 1.0 - bladeRootOcclusion * bladeOcclusionScale * (1.0 - bladeHeightRatio);
   #ifdef INSTANCES
@@ -364,8 +359,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
   private foldOrigin = { x: -0.5, y: 0, z: 0 };
   private foldAxis = { x: 1, y: 1, z: 0 };
   private rootGroundBlend = 0;
-  private tintColor = { r: 1, g: 1, b: 1 };
-  private tintStrength = 0;
   private glintColor = { r: 1, g: 1, b: 1 };
   private windSeed = 0;
   private windOffsetX = 0;
@@ -423,8 +416,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     authoredTopWidth: number,
     tipDropRatio: number,
     rootGroundBlend: number,
-    tintColor: { r: number; g: number; b: number },
-    tintStrength: number,
     wind: BladeWindSettings,
     interaction: BladeInteractionSettings,
     windSeed: number,
@@ -445,8 +436,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     this.foldOrigin = { x: -halfWidth, y: 0, z: 0 };
     this.foldAxis = { x: axisX / axisLength, y: shoulderHeight / axisLength, z: 0 };
     this.rootGroundBlend = Math.max(0, Math.min(1, rootGroundBlend));
-    this.tintColor = { r: tintColor.r, g: tintColor.g, b: tintColor.b };
-    this.tintStrength = Math.max(0, Math.min(2, tintStrength));
     if (windSeed !== this.windSeed) {
       this.windOffsetX = 0;
       this.windOffsetZ = 0;
@@ -512,8 +501,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
         'bladeFoldOrigin',
         'bladeFoldAxis',
         'bladeRootGroundBlend',
-        'bladeTintColor',
-        'bladeTintStrength',
       ],
     };
   }
@@ -524,7 +511,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
       'bladeRootGround',
       'bladeRootColor',
       'bladeTipColor',
-      'bladeTintNoise',
       'bladeBend',
       'bladeFoldWeight',
     );
@@ -577,8 +563,6 @@ export class BladeLightingPlugin extends MaterialPluginBase {
     effect.setFloat3('bladeFoldOrigin', this.foldOrigin.x, this.foldOrigin.y, this.foldOrigin.z);
     effect.setFloat3('bladeFoldAxis', this.foldAxis.x, this.foldAxis.y, this.foldAxis.z);
     effect.setFloat('bladeRootGroundBlend', this.rootGroundBlend);
-    effect.setFloat3('bladeTintColor', this.tintColor.r, this.tintColor.g, this.tintColor.b);
-    effect.setFloat('bladeTintStrength', this.tintStrength);
     const camera = scene.activeCamera;
     if (camera) {
       const eye = camera.globalPosition;

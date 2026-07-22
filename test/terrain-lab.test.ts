@@ -278,7 +278,6 @@ describe('independent terrain laboratory', () => {
     assert.match(bladeGeometry, /indices: \[0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6\]/);
     assert.match(scene, /thinInstanceSetBuffer\('matrix', matrices\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('instanceColor', instanceColors\.subarray/);
-    assert.match(scene, /thinInstanceSetBuffer\('bladeTintNoise', tintNoiseValues\.subarray/);
     assert.match(scene, /thinInstanceSetBuffer\('bladeBend', bendAngles\.subarray/);
     assert.match(scene, /baseBend \* heightBendMultiplier \+ bladeBendJitter/);
     const bladeLighting = fs.readFileSync('src/generator/blade-lighting-plugin.ts', 'utf8');
@@ -286,18 +285,20 @@ describe('independent terrain laboratory', () => {
     assert.match(bladeLighting, /positionUpdated - bladeFoldOrigin/);
     assert.match(
       bladeLighting,
-      /attributes\.push\(\s*'bladeSpecNormal',\s*'bladeRootGround',\s*'bladeRootColor',\s*'bladeTipColor',\s*'bladeTintNoise',\s*'bladeBend',\s*'bladeFoldWeight',\s*\)/,
+      /attributes\.push\(\s*'bladeSpecNormal',\s*'bladeRootGround',\s*'bladeRootColor',\s*'bladeTipColor',\s*'bladeBend',\s*'bladeFoldWeight',\s*\)/,
     );
-    assert.match(bladeLighting, /clamp\(bladeTintStrength \* bladeTintNoise, 0\.0, 1\.0\)/);
-    assert.match(bladeLighting, /mix\(vColor\.rgb, bladeTintColor, bladeTintInfluence\)/);
+    // The tint system is retired: color variation flows exclusively through
+    // the per-instance root/tip gradient attributes fed by color expressions.
+    assert.doesNotMatch(bladeLighting, /bladeTintNoise|bladeTintColor|bladeTintStrength/);
+    assert.doesNotMatch(scene, /bladeTintNoise|tintNoiseValues|sampleTint/);
     assert.match(
       bladeLighting,
       /bladeRootGroundBlend \* \(1\.0 - smoothstep\(0\.0, 0\.65, bladeHeightRatio\)\)/,
     );
-    const tintBlendIndex = bladeLighting.indexOf('mix(vColor.rgb, bladeTintColor, bladeTintInfluence)');
+    const gradientIndex = bladeLighting.indexOf('mix(bladeRootColor, bladeTipColor, bladeHeightRatio)');
     const rootOcclusionIndex = bladeLighting.indexOf('vColor.rgb *= 1.0 - bladeRootOcclusion');
     const rootGroundIndex = bladeLighting.indexOf('mix(vColor.rgb, bladeRootGround, bladeRootGroundWeight)');
-    assert.ok(tintBlendIndex >= 0 && tintBlendIndex < rootOcclusionIndex);
+    assert.ok(gradientIndex >= 0 && gradientIndex < rootOcclusionIndex);
     assert.ok(rootOcclusionIndex < rootGroundIndex);
     assert.doesNotMatch(scene, /tintLuminance|tintBrightness|tintMultiplier/);
     assert.match(scene, /this\.material = new PBRMaterial\(`blade-cover-material:\$\{layerId\}`/);

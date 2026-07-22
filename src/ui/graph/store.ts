@@ -226,10 +226,9 @@ export function addNode(kind: Exclude<NodeKind, 'output'>): void {
       };
     } else if (kind === 'blade-material') {
       const grass = defaults.layers.find((layer) => layer.kind === 'blades')!;
-      const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = grass.material;
+      const { kind: _kind, rootColorExpr, tipColorExpr, groundColor, ...materialParams } = grass.material;
       void rootColorExpr;
       void tipColorExpr;
-      void tint;
       void groundColor;
       node = { id, kind, x, y, label: `Blade material ${doc.nextId}`, params: structuredClone(materialParams) };
     } else {

@@ -144,6 +144,43 @@ export function hexToLinearColor(hex: string): LinearColor {
   return { r: gamma((value >> 16) & 0xff), g: gamma((value >> 8) & 0xff), b: gamma(value & 0xff) };
 }
 
+/** Inverse of hexToLinearColor (gamma 1/2.2, 8-bit rounded). */
+export function linearColorToHex(color: LinearColor): string {
+  const byte = (channel: number): number =>
+    Math.max(0, Math.min(255, Math.round(Math.pow(Math.max(0, Math.min(1, channel)), 1 / 2.2) * 255)));
+  const value = (byte(color.r) << 16) | (byte(color.g) << 8) | byte(color.b);
+  return `#${value.toString(16).padStart(6, '0')}`;
+}
+
+/**
+ * Converts the retired tint system's per-endpoint effect into ramp stops.
+ * The old shader lerped the composed gradient color toward the tint swatch by
+ * clamp(strength * noise); by bilinearity that equals lerping EACH gradient
+ * endpoint toward the swatch by the same weight, which is exactly a
+ * piecewise-linear ramp over the noise factor: below strength 1 the ramp
+ * never reaches the swatch, above it the clamp becomes a knee at 1/strength.
+ * Stops mix in linear space (like compileColorExpr and the shader), then
+ * round to hex — parity within 8-bit precision.
+ */
+export function tintToRampStops(baseHex: string, tintHex: string, strength: number): ColorStop[] {
+  const base = hexToLinearColor(baseHex);
+  const tint = hexToLinearColor(tintHex);
+  const clamped = Math.max(0, strength);
+  const mixTowardTint = (weight: number): string =>
+    linearColorToHex({
+      r: base.r + (tint.r - base.r) * weight,
+      g: base.g + (tint.g - base.g) * weight,
+      b: base.b + (tint.b - base.b) * weight,
+    });
+  if (clamped <= 1) return [{ t: 0, color: baseHex }, { t: 1, color: mixTowardTint(clamped) }];
+  const knee = Math.round((1 / clamped) * 100) / 100; // ramp UI works in 0.01 steps
+  return [
+    { t: 0, color: baseHex },
+    { t: knee, color: tintHex },
+    { t: 1, color: tintHex },
+  ];
+}
+
 export function compileColorExpr(expr: ColorExpr, context: FieldExprContext): (x: number, z: number) => LinearColor {
   if (expr.kind === 'constant') {
     const color = hexToLinearColor(expr.color);

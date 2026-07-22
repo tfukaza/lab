@@ -97,9 +97,9 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     };
   };
   expect(payload.formatVersion).toBe(2);
-  expect(payload.graph.version).toBe(4);
-  expect(payload.graph.nodes).toHaveLength(11);
-  expect(payload.graph.edges).toHaveLength(18);
+  expect(payload.graph.version).toBe(5);
+  expect(payload.graph.nodes).toHaveLength(13);
+  expect(payload.graph.edges).toHaveLength(21);
   const copied = payload.compiled;
   expect(copied.slots).toHaveLength(4);
   expect(copied.cover).toMatchObject({ count: 1200, width: 7, groundOffset: -0.08 });
@@ -153,14 +153,24 @@ test('terrain laboratory composes, inspects, and exports terrain independently',
     glintTipBias: 0.85,
     sideLightEvenness: 1,
     rootOcclusion: 0.88,
-    tintNoiseColor: '#ffde0a',
-    tintNoiseStrength: 1.35,
     rootGroundBlend: 0.7,
     groundColor: true,
-    rootColorExpr: { kind: 'constant', color: '#587f49' },
-    tipColorExpr: { kind: 'constant', color: '#91b86f' },
   });
-  expect(copied.layers[0]!.material!.tint).toMatchObject({ kind: 'noise', type: 'perlin', patchSize: 25 });
+  // The retired tint system's exact ramp decomposition: root/tip gradients
+  // driven by the visible tint-noise texture.
+  const rootColorExpr = copied.layers[0]!.material!.rootColorExpr as {
+    kind: string;
+    stops: { t: number; color: string }[];
+    factor: { kind: string; type?: string; patchSize?: number };
+  };
+  expect(rootColorExpr.kind).toBe('ramp');
+  expect(rootColorExpr.stops.map((stop) => stop.t)).toEqual([0, 0.74, 1]);
+  expect(rootColorExpr.stops[0]!.color).toBe('#587f49');
+  expect(rootColorExpr.stops[1]!.color).toBe('#ffde0a');
+  expect(rootColorExpr.factor).toMatchObject({ kind: 'noise', type: 'perlin', patchSize: 25 });
+  const tipColorExpr = copied.layers[0]!.material!.tipColorExpr as { kind: string; stops: { color: string }[] };
+  expect(tipColorExpr.kind).toBe('ramp');
+  expect(tipColorExpr.stops[0]!.color).toBe('#91b86f');
   expect(copied.layers[0]!.fields.height).toEqual({ kind: 'ground' });
   expect(copied.layers[0]!.fields.density).toEqual({ kind: 'ground' });
   expect(copied.layers[1]!.params).toMatchObject({

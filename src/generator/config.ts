@@ -6,7 +6,7 @@ import {
   type BladeNoiseType,
   type FieldSource,
 } from './blade-patch-noise.js';
-import type { ColorExpr, FieldExpr } from './field-expr.js';
+import { tintToRampStops, type ColorExpr, type FieldExpr } from './field-expr.js';
 
 export { BLADE_NOISE_TYPES, type BladeNoiseType, type FieldSource } from './blade-patch-noise.js';
 export {
@@ -14,7 +14,9 @@ export {
   compileFieldExpr,
   fieldExprUsesGround,
   hexToLinearColor,
+  linearColorToHex,
   matchesBareClumpPair,
+  tintToRampStops,
   type ColorExpr,
   type ColorStop,
   type FieldExpr,
@@ -48,7 +50,6 @@ export const TERRAIN_DEBUG_VIEWS = [
   'normal',
   'roughness',
   'ao',
-  'bladeTint',
   'bladeGrowth',
   'bladeTilt',
 ] as const;
@@ -1002,8 +1003,6 @@ export interface BladeMaterialParams {
   diffuseDirectionality: number;
   rootOcclusion: number;
   viewFacing: number;
-  tintNoiseColor: string;
-  tintNoiseStrength: number;
   groundBlend: number;
   rootGroundBlend: number;
 }
@@ -1013,7 +1012,6 @@ export interface CompiledBladeMaterial extends BladeMaterialParams {
   kind: 'standard';
   rootColorExpr: ColorExpr;
   tipColorExpr: ColorExpr;
-  tint: FieldExpr;
   groundColor: boolean;
 }
 
@@ -1033,6 +1031,8 @@ export type GrassPlacementParams = Omit<
   | 'tiltTransitionWidth'
   | 'tintNoisePatchSize'
   | 'tintNoiseType'
+  | 'tintNoiseColor'
+  | 'tintNoiseStrength'
   | 'growthNoiseType'
   | 'growthNoisePatchSize'
 > & { directionDegrees: number };
@@ -1193,13 +1193,20 @@ export function compileTerrainLayersConfig(config: TerrainLayersConfigV27): Comp
           diffuseDirectionality,
           rootOcclusion,
           viewFacing,
-          tintNoiseColor,
-          tintNoiseStrength,
           groundBlend,
           rootGroundBlend,
-          rootColorExpr: { kind: 'constant', color: rootColor },
-          tipColorExpr: { kind: 'constant', color: tipColor },
-          tint: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
+          // The retired tint system decomposes exactly into per-endpoint
+          // ramps over the old tint field (bilinearity of the shader lerp).
+          rootColorExpr: {
+            kind: 'ramp',
+            stops: tintToRampStops(rootColor, tintNoiseColor, tintNoiseStrength),
+            factor: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
+          },
+          tipColorExpr: {
+            kind: 'ramp',
+            stops: tintToRampStops(tipColor, tintNoiseColor, tintNoiseStrength),
+            factor: fieldExprFromSource(layer.bindings.tint, tintInline, 'tint', layer.params.seed),
+          },
           groundColor: layer.bindings.groundColor,
         },
         fields: {

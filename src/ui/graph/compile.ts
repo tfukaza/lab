@@ -185,15 +185,10 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
         diffuseDirectionality: blades.diffuseDirectionality,
         rootOcclusion: blades.rootOcclusion,
         viewFacing: blades.viewFacing,
-        tintNoiseColor: blades.tintNoiseColor,
-        tintNoiseStrength: blades.tintNoiseStrength,
         groundBlend: blades.groundBlend,
         rootGroundBlend: blades.rootGroundBlend,
       };
     }
-    // No hidden tint noise: an unconnected tint port is neutral (0.5); the
-    // default graph wires a visible Noise node instead.
-    const tintNeutral: FieldExpr = { kind: 'constant', value: 0.5 };
     return {
       kind: 'standard',
       ...params,
@@ -203,7 +198,6 @@ export function compileGraph(doc: MeadowGraphDoc): CompileResult {
       tipColorExpr: materialNodeId
         ? resolveColor(materialNodeId, 'tipColor', params.tipColor)
         : { kind: 'constant', color: params.tipColor },
-      tint: materialNodeId ? resolveFieldInput(materialNodeId, 'tint', tintNeutral) : tintNeutral,
       groundColor: materialNodeId ? hasColorEdge(materialNodeId, 'groundColor') : false,
     };
   };

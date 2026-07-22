@@ -24,16 +24,19 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
   // The default graph: ground + decomposed grass (model + material + clump +
-  // tint noise) + leaf + three flower layers + output, fully wired (18
-  // edges), 280 flowers. Every texture is a visible node — nothing hidden.
+  // tint noise + root/tip gradients) + leaf + three flower layers + output,
+  // fully wired (21 edges), 280 flowers. Every texture and gradient is a
+  // visible node — nothing hidden.
   const nodes = page.locator("[data-snapline-type='node']");
-  await expect(nodes).toHaveCount(11);
+  await expect(nodes).toHaveCount(13);
   for (const title of [
     'Ground texture',
     'Blade model',
     'Blade material',
     'Clump',
     'Tint noise',
+    'Root gradient',
+    'Tip gradient',
     'Grass',
     'Leaf',
     'Flower White',
@@ -44,7 +47,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
     await expect(nodes.filter({ hasText: title }).first()).toBeVisible();
   }
   const lines = page.locator("[data-snapline-type='connector-line']");
-  await expect(lines).toHaveCount(18);
+  await expect(lines).toHaveCount(21);
   await expect(lab).toHaveAttribute('data-flower-instances', '280');
 
   // Disabling one flower layer removes exactly its share of instances.
@@ -64,13 +67,13 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await expect(page.getByRole('checkbox', { name: 'Flower Blue enabled' })).toBeChecked();
 
   // A new typed connection: ground patches (field) into the grass scale port
-  // (the material's tint port is already fed by the visible Tint noise node).
+  // (the material's color ports are already fed by the gradient nodes).
   const groundNode = nodes.filter({ has: page.getByRole('heading', { name: 'Ground texture' }) }).first();
   const grassScaleNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();
   const patchesOut = groundNode.locator("[data-snapline-name='patches-out']");
   const scaleIn = grassScaleNode.locator("[data-snapline-name='scale']");
   await dragFromTo(page, await centerOf(patchesOut), await centerOf(scaleIn));
-  await expect(lines).toHaveCount(19);
+  await expect(lines).toHaveCount(22);
 
   // Split orientation still toggles with the graph live.
   const workspace = page.locator('.workspace');
@@ -78,7 +81,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await page.getByRole('button', { name: 'Toggle split orientation' }).click();
   await expect(workspace).toHaveAttribute('data-split', 'horizontal');
   await expect(page.locator('.viewport canvas')).toBeVisible();
-  await expect(nodes).toHaveCount(11);
+  await expect(nodes).toHaveCount(13);
   await page.getByRole('button', { name: 'Toggle split orientation' }).click();
   await expect(workspace).toHaveAttribute('data-split', 'vertical');
 
@@ -96,16 +99,16 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   await expect(layerRows).toHaveCount(6);
   await outputNode.getByRole('button', { name: 'Remove layer input 1' }).click();
   await expect(layerRows).toHaveCount(5);
-  await expect(lines).toHaveCount(18);
+  await expect(lines).toHaveCount(21);
   await expect
     .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
     .toBe(0);
 
   // Leave a clean slate for other tests before checking console health.
   // Reset drops the extra scale edge (its stale line is swept) and re-adds
-  // the grass layer edge removed above: back to the default 18.
+  // the grass layer edge removed above: back to the default 21.
   await page.getByRole('button', { name: 'Reset all', exact: true }).click();
-  await expect(lines).toHaveCount(18);
+  await expect(lines).toHaveCount(21);
   await expect(lab).toHaveAttribute('data-flower-instances', '280', { timeout: 10_000 });
   await expect
     .poll(async () => Number(await lab.getAttribute('data-blade-instances')), { timeout: 20_000 })
@@ -235,11 +238,17 @@ test('node widgets edit parameters without fighting node drag or port types', as
     await centerOf(mathNode.locator("[data-snapline-name='field-out']")),
     await centerOf(rampNode.locator("[data-snapline-name='factor']")),
   );
-  await dragFromTo(
-    page,
-    await centerOf(rampNode.locator("[data-snapline-name='color-out']")),
-    await centerOf(materialNode.locator("[data-snapline-name='rootColor']")),
-  );
+  // The default Root gradient occupies the rootColor port; pick its line up
+  // at the input and drop it on a node body (a rejected drop) to free it.
+  // The count assertions make each drag fail fast here rather than at the
+  // export check if a drag ever misses under load.
+  const rootColorIn = materialNode.locator("[data-snapline-name='rootColor']");
+  const rootColorCenter = await centerOf(rootColorIn);
+  const beforeUnplug = await lines.count();
+  await dragFromTo(page, rootColorCenter, { x: rootColorCenter.x + 180, y: rootColorCenter.y - 180 });
+  await expect(lines).toHaveCount(beforeUnplug - 1);
+  await dragFromTo(page, await centerOf(rampNode.locator("[data-snapline-name='color-out']")), rootColorCenter);
+  await expect(lines).toHaveCount(beforeUnplug);
 
   // The export carries the composed expression trees.
   await page.getByRole('button', { name: 'Copy JSON', exact: true }).click();
@@ -279,13 +288,13 @@ test('canvas pans and zooms while nodes stay deletable and connectable', async (
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const nodes = page.locator("[data-snapline-type='node']");
-  await expect(nodes).toHaveCount(11);
+  await expect(nodes).toHaveCount(13);
 
   // Palette add + header ✕ delete round-trips the node count.
   await page.getByRole('button', { name: '+ Noise', exact: true }).click();
-  await expect(nodes).toHaveCount(12);
+  await expect(nodes).toHaveCount(14);
   await page.getByRole('button', { name: /^Delete Noise/ }).click();
-  await expect(nodes).toHaveCount(11);
+  await expect(nodes).toHaveCount(13);
 
   // Background drag pans the canvas: nodes shift on screen.
   const grassNode = nodes.filter({ has: page.getByRole('heading', { name: 'Grass', exact: true }) }).first();

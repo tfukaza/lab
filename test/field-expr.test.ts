@@ -12,7 +12,9 @@ import {
   compileFieldExpr,
   fieldExprUsesGround,
   hexToLinearColor,
+  linearColorToHex,
   matchesBareClumpPair,
+  tintToRampStops,
   type FieldExpr,
 } from '../src/generator/field-expr.js';
 
@@ -168,6 +170,54 @@ describe('field expressions', () => {
       }),
       true,
     );
+  });
+
+  it('round-trips hex colors through linear space', () => {
+    for (const hex of ['#587f49', '#91b86f', '#ffde0a', '#000000', '#ffffff', '#123456']) {
+      assert.equal(linearColorToHex(hexToLinearColor(hex)), hex);
+    }
+  });
+
+  it('decomposes the retired tint lerp into per-endpoint ramp stops', () => {
+    // strength <= 1: two stops, never reaching the tint swatch.
+    const gentle = tintToRampStops('#587f49', '#ffde0a', 0.5);
+    assert.equal(gentle.length, 2);
+    assert.equal(gentle[0]!.color, '#587f49');
+    // strength > 1: clamp knee at 1/strength, then flat at the swatch.
+    const strong = tintToRampStops('#91b86f', '#ffde0a', 1.35);
+    assert.equal(strong.length, 3);
+    assert.deepEqual(strong.map((stop) => stop.t), [0, 0.74, 1]);
+    assert.equal(strong[1]!.color, '#ffde0a');
+    assert.equal(strong[2]!.color, '#ffde0a');
+
+    // Parity with the old shader: mix(mix(root,tip,h), tint, clamp(s*t))
+    // equals mix(rampRoot(t), rampTip(t), h) within 8-bit stop rounding.
+    const root = hexToLinearColor('#587f49');
+    const tip = hexToLinearColor('#91b86f');
+    const tint = hexToLinearColor('#ffde0a');
+    const strength = 1.35;
+    const rampRoot = compileColorExpr(
+      { kind: 'ramp', stops: tintToRampStops('#587f49', '#ffde0a', strength), factor: { kind: 'ground' } },
+      { groundPatches: (x) => x },
+    );
+    const rampTip = compileColorExpr(
+      { kind: 'ramp', stops: tintToRampStops('#91b86f', '#ffde0a', strength), factor: { kind: 'ground' } },
+      { groundPatches: (x) => x },
+    );
+    const mix = (a: number, b: number, w: number): number => a + (b - a) * w;
+    for (const t of [0, 0.2, 0.5, 0.74, 0.9, 1]) {
+      for (const h of [0, 0.35, 1]) {
+        const influence = Math.min(1, Math.max(0, strength * t));
+        const oldR = mix(mix(root.r, tip.r, h), tint.r, influence);
+        const oldG = mix(mix(root.g, tip.g, h), tint.g, influence);
+        const oldB = mix(mix(root.b, tip.b, h), tint.b, influence);
+        const newRoot = rampRoot(t, 0);
+        const newTip = rampTip(t, 0);
+        assert.ok(Math.abs(mix(newRoot.r, newTip.r, h) - oldR) < 0.02);
+        assert.ok(Math.abs(mix(newRoot.g, newTip.g, h) - oldG) < 0.02);
+        assert.ok(Math.abs(mix(newRoot.b, newTip.b, h) - oldB) < 0.02);
+      }
+    }
   });
 
   it('converts hex colors with Babylon-compatible gamma', () => {

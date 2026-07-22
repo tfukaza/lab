@@ -130,7 +130,7 @@ export interface GraphGlobals {
   lighting: TerrainLabConfigV26['lighting'];
 }
 
-export const GRAPH_DOC_VERSION = 4;
+export const GRAPH_DOC_VERSION = 5;
 
 export interface MeadowGraphDoc {
   version: typeof GRAPH_DOC_VERSION;
@@ -190,6 +190,5 @@ export const RAMP_FACTOR_PORT: PortSpec = { name: 'factor', type: 'field', direc
 export const MATERIAL_INPUT_PORTS: readonly PortSpec[] = [
   { name: 'rootColor', type: 'color', direction: 'in', label: 'Root color' },
   { name: 'tipColor', type: 'color', direction: 'in', label: 'Tip color' },
-  { name: 'tint', type: 'field', direction: 'in', label: 'Tint field' },
   { name: 'groundColor', type: 'color', direction: 'in', label: 'Ground color' },
 ];

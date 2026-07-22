@@ -1,4 +1,5 @@
 import { NOISE_FIELD_SEED_SALT, NOISE_NODE_SEED_MIX, TINT_SEED_SALT } from '../../generator/blade-patch-noise.js';
+import { tintToRampStops } from '../../generator/field-expr.js';
 
 // Stored-document migrations. Each step is a pure function over the loosely
 // typed previous shape; validation happens after the chain in persist.ts, and
@@ -208,6 +209,70 @@ export function migrateGraphV3toV4(doc: LooseDoc & { edges?: LooseEdge[]; nextId
   return doc;
 }
 
+/**
+ * v4 -> v5: the tint system retires; color variation flows through the
+ * material color ports. Each material's tint setup (tintNoiseColor/Strength
+ * plus whatever fed the tint port) converts into Root/Tip gradient
+ * (color-ramp) nodes wired into rootColor/tipColor — an exact decomposition
+ * of the old shader lerp (see tintToRampStops). Already-wired color ports are
+ * left alone.
+ */
+export function migrateGraphV4toV5(doc: LooseDoc & { edges?: LooseEdge[]; nextId?: number }): LooseDoc {
+  const nodes = (doc.nodes ?? []) as (LooseNode & { id?: string; x?: number; y?: number })[];
+  let edges = doc.edges ?? [];
+  const spawned: LooseNode[] = [];
+  const usedIds = new Set(nodes.map((node) => node.id ?? ''));
+  const freshId = (base: string): string => {
+    let id = base;
+    while (usedIds.has(id)) id = `${id}x`;
+    usedIds.add(id);
+    return id;
+  };
+  const nextEdgeId = (): string => {
+    const nextId = typeof doc.nextId === 'number' ? doc.nextId : 1;
+    doc.nextId = nextId + 1;
+    return `e${nextId}`;
+  };
+
+  for (const node of nodes) {
+    if (node.kind !== 'blade-material' || !node.params) continue;
+    const materialId = node.id ?? '';
+    const tintColor = typeof node.params.tintNoiseColor === 'string' ? (node.params.tintNoiseColor as string) : '#ffde0a';
+    const tintStrength = typeof node.params.tintNoiseStrength === 'number' ? (node.params.tintNoiseStrength as number) : 0;
+    delete node.params.tintNoiseColor;
+    delete node.params.tintNoiseStrength;
+    const tintEdge = edges.find((edge) => edge.to?.node === materialId && edge.to.port === 'tint');
+    const tintSource =
+      tintEdge?.from && typeof tintEdge.from.node === 'string' && typeof tintEdge.from.port === 'string'
+        ? { node: tintEdge.from.node, port: tintEdge.from.port }
+        : null;
+    edges = edges.filter((edge) => !(edge.to?.node === materialId && edge.to.port === 'tint'));
+    const ports: readonly ['rootColor' | 'tipColor', string, number][] = [
+      ['rootColor', 'Root gradient', 240],
+      ['tipColor', 'Tip gradient', 480],
+    ];
+    for (const [port, label, yOffset] of ports) {
+      if (edges.some((edge) => edge.to?.node === materialId && edge.to.port === port)) continue;
+      const baseKey = port === 'rootColor' ? 'rootColor' : 'tipColor';
+      const base = typeof node.params[baseKey] === 'string' ? (node.params[baseKey] as string) : '#587f49';
+      const rampId = freshId(`${materialId}-${port === 'rootColor' ? 'root' : 'tip'}-ramp`);
+      spawned.push({
+        kind: 'color-ramp',
+        params: { stops: tintToRampStops(base, tintColor, tintStrength), factor: 0.5 },
+        ...{ id: rampId, x: (node.x ?? 0) - 260, y: (node.y ?? 0) + yOffset, label },
+      });
+      edges.push({ id: nextEdgeId(), from: { node: rampId, port: 'color-out' }, to: { node: materialId, port: port } });
+      if (tintSource)
+        edges.push({ id: nextEdgeId(), from: { node: tintSource.node, port: tintSource.port }, to: { node: rampId, port: 'factor' } });
+    }
+  }
+  nodes.push(...spawned);
+  doc.nodes = nodes;
+  (doc as { edges?: LooseEdge[] }).edges = edges;
+  doc.version = 5;
+  return doc;
+}
+
 /** Runs whatever migration steps the stored version needs. */
 export function migrateStoredGraph(candidate: unknown): unknown {
   if (typeof candidate !== 'object' || candidate === null) return candidate;
@@ -215,5 +280,6 @@ export function migrateStoredGraph(candidate: unknown): unknown {
   if (doc.version === 1) doc = migrateGraphV1toV2(doc);
   if (doc.version === 2) doc = migrateGraphV2toV3(doc);
   if (doc.version === 3) doc = migrateGraphV3toV4(doc);
+  if (doc.version === 4) doc = migrateGraphV4toV5(doc);
   return doc;
 }

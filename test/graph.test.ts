@@ -201,6 +201,11 @@ describe('meadow node graph', () => {
         factor: 0.25,
       },
     });
+    // Displace the default Root/Tip gradient wiring so the color ports are
+    // free: root gets this test's ramp, tip falls back to the inline swatch.
+    doc.edges = doc.edges.filter(
+      (edge) => !(edge.to.node === 'grass-mat' && (edge.to.port === 'rootColor' || edge.to.port === 'tipColor')),
+    );
     doc.edges.push(
       { id: 'e-r1', from: { node: 'ground', port: 'patches-out' }, to: { node: 'ramp-1', port: 'factor' } },
       { id: 'e-r2', from: { node: 'ramp-1', port: 'color-out' }, to: { node: 'grass-mat', port: 'rootColor' } },
@@ -257,18 +262,27 @@ describe('meadow node graph', () => {
       tiltTransitionWidth: clump.params.transitionWidth,
       tintNoisePatchSize: tintNode.params.patchSize,
       tintNoiseType: tintNode.params.noiseType,
+      tintNoiseColor: '#ffde0a',
+      tintNoiseStrength: 1.35,
       spread: 104,
     });
     delete grass.params.directionDegrees;
     v2.nodes = nodes.filter(
-      (node) => node.kind !== 'blade-model' && node.kind !== 'blade-material' && node.kind !== 'clump-field' && node.id !== 'grass-tint',
+      (node) =>
+        node.kind !== 'blade-model' &&
+        node.kind !== 'blade-material' &&
+        node.kind !== 'clump-field' &&
+        node.kind !== 'color-ramp' &&
+        node.id !== 'grass-tint',
     );
     const edges = (v2.edges as { from: { node: string; port: string }; to: { node: string; port: string } }[]).filter(
       (edge) =>
         edge.from.node !== 'grass-model' &&
         edge.from.node !== 'grass-mat' &&
         edge.from.node !== 'grass-clump' &&
-        edge.from.node !== 'grass-tint',
+        edge.from.node !== 'grass-tint' &&
+        edge.from.node !== 'grass-root-ramp' &&
+        edge.from.node !== 'grass-tip-ramp',
     );
     // v2 wired tint/groundColor straight into the grass node.
     for (const edge of edges) if (edge.to.node === 'grass-mat') edge.to.node = 'grass';
@@ -277,7 +291,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v2));
     assert.ok(migrated);
-    assert.equal(migrated.version, 4);
+    assert.equal(migrated.version, 5);
     const spawnedModel = migrated.nodes.find((node) => node.kind === 'blade-model');
     const spawnedMaterial = migrated.nodes.find((node) => node.kind === 'blade-material');
     const spawnedClump = migrated.nodes.find((node) => node.kind === 'clump-field');
@@ -296,11 +310,10 @@ describe('meadow node graph', () => {
     const compiledDefaults = createDefaultCompiledMeadow();
     const compiledGrass = compiledDefaults.layers.find((layer) => layer.kind === 'blades')!;
     assert.ok(compiledGrass.kind === 'blades');
-    const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = compiledGrass.material;
+    const { kind: _kind, rootColorExpr, tipColorExpr, groundColor, ...materialParams } = compiledGrass.material;
     void _kind;
     void rootColorExpr;
     void tipColorExpr;
-    void tint;
     void groundColor;
     const templates: readonly [
       LayerNodeKind | 'ground-texture' | 'blade-model' | 'blade-material',
@@ -370,12 +383,19 @@ describe('meadow node graph', () => {
         tiltTransitionWidth: v1Clump.params.transitionWidth,
         tintNoisePatchSize: v1Tint.params.patchSize,
         tintNoiseType: v1Tint.params.noiseType,
+        tintNoiseColor: '#ffde0a',
+        tintNoiseStrength: 1.35,
         spread: 104,
       },
     );
     delete monolithicGrass.params.directionDegrees;
     nodes = nodes.filter(
-      (node) => node.kind !== 'blade-model' && node.kind !== 'blade-material' && node.kind !== 'clump-field' && node.id !== 'grass-tint',
+      (node) =>
+        node.kind !== 'blade-model' &&
+        node.kind !== 'blade-material' &&
+        node.kind !== 'clump-field' &&
+        node.kind !== 'color-ramp' &&
+        node.id !== 'grass-tint',
     );
     v1.nodes = nodes;
     v1.edges = (v1.edges as { from: { node: string }; to: { node: string } }[]).filter(
@@ -383,7 +403,9 @@ describe('meadow node graph', () => {
         edge.from.node !== 'grass-model' &&
         edge.from.node !== 'grass-mat' &&
         edge.from.node !== 'grass-clump' &&
-        edge.from.node !== 'grass-tint',
+        edge.from.node !== 'grass-tint' &&
+        edge.from.node !== 'grass-root-ramp' &&
+        edge.from.node !== 'grass-tip-ramp',
     );
     delete ((v1.globals ?? {}) as Record<string, unknown>).fieldSize;
     for (const edge of v1.edges as { to: { node: string } }[]) {
@@ -402,7 +424,7 @@ describe('meadow node graph', () => {
 
     const migrated = validateGraph(migrateStoredGraph(v1));
     assert.ok(migrated);
-    assert.equal(migrated.version, 4);
+    assert.equal(migrated.version, 5);
     assert.equal(migrated.globals.seed, 2024);
     assert.equal(migrated.globals.fieldSize, 104);
     const output = outputNode(migrated);

@@ -3,10 +3,9 @@ import { compileFieldExpr, fieldExprUsesGround, type FieldExpr } from './field-e
 import { createGroundColorSampler } from './ground-color.js';
 import type { TerrainDebugView } from './config.js';
 
-export type BladeDebugField = 'tint' | 'growth' | 'tilt';
+export type BladeDebugField = 'growth' | 'tilt';
 
 export function bladeDebugFieldForView(view: TerrainDebugView): BladeDebugField | null {
-  if (view === 'bladeTint') return 'tint';
   if (view === 'bladeGrowth') return 'growth';
   if (view === 'bladeTilt') return 'tilt';
   return null;
@@ -41,8 +40,7 @@ export function generateBladeDebugTextureData(
     }
     return data;
   }
-  const exprs: FieldExpr[] =
-    field === 'tilt' ? [layer.fields.direction, layer.fields.tilt] : [field === 'growth' ? layer.fields.height : layer.material.tint];
+  const exprs: FieldExpr[] = field === 'tilt' ? [layer.fields.direction, layer.fields.tilt] : [layer.fields.height];
   const usesGround = exprs.some((expr) => fieldExprUsesGround(expr));
   const groundSampler = usesGround ? createGroundColorSampler(ground.seed, ground) : null;
   const context = { groundPatches: (x: number, z: number) => groundSampler?.samplePatches(x, z) ?? 0 };

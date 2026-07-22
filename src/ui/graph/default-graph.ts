@@ -57,11 +57,11 @@ export function createDefaultGraph(): MeadowGraphDoc {
     } as GraphNode);
     if (layer.kind === 'blades') {
       // The grass layer's model and material live in their own nodes, and all
-      // spatial structure is visible: the clump field and the tint noise are
-      // explicit texture nodes, never hidden fallbacks.
+      // spatial structure is visible: the clump field, the color-variation
+      // noise, and the root/tip gradients are explicit nodes, never hidden.
       const modelId = `${layer.id}-model`;
       const materialId = `${layer.id}-mat`;
-      const { kind: _kind, rootColorExpr, tipColorExpr, tint, groundColor, ...materialParams } = layer.material;
+      const { kind: _kind, rootColorExpr, tipColorExpr, groundColor, ...materialParams } = layer.material;
       nodes.push(
         { id: modelId, kind: 'blade-model', x: 30, y: 290, label: 'Blade model', params: layer.models[0]!.params },
         { id: materialId, kind: 'blade-material', x: 30, y: 520, label: 'Blade material', params: materialParams },
@@ -86,17 +86,43 @@ export function createDefaultGraph(): MeadowGraphDoc {
           { id: edgeId(), from: { node: clumpId, port: 'strength-out' }, to: { node: layer.id, port: 'tilt' } },
         );
       }
-      if (tint.kind === 'noise') {
+      // Color variation, Substance-style: one noise texture drives the root
+      // and tip gradients, which feed the material color ports.
+      if (rootColorExpr.kind === 'ramp' && rootColorExpr.factor.kind === 'noise' && tipColorExpr.kind === 'ramp') {
         const tintId = `${layer.id}-tint`;
-        nodes.push({
-          id: tintId,
-          kind: 'noise-texture',
-          x: 30,
-          y: 1000,
-          label: 'Tint noise',
-          params: { noiseType: tint.type, patchSize: tint.patchSize, seed: tint.seed },
-        });
-        edges.push({ id: edgeId(), from: { node: tintId, port: 'field-out' }, to: { node: materialId, port: 'tint' } });
+        const factor = rootColorExpr.factor;
+        nodes.push(
+          {
+            id: tintId,
+            kind: 'noise-texture',
+            x: 30,
+            y: 1000,
+            label: 'Tint noise',
+            params: { noiseType: factor.type, patchSize: factor.patchSize, seed: factor.seed },
+          },
+          {
+            id: `${layer.id}-root-ramp`,
+            kind: 'color-ramp',
+            x: 30,
+            y: 1240,
+            label: 'Root gradient',
+            params: { stops: structuredClone(rootColorExpr.stops), factor: 0.5 },
+          },
+          {
+            id: `${layer.id}-tip-ramp`,
+            kind: 'color-ramp',
+            x: 30,
+            y: 1480,
+            label: 'Tip gradient',
+            params: { stops: structuredClone(tipColorExpr.stops), factor: 0.5 },
+          },
+        );
+        edges.push(
+          { id: edgeId(), from: { node: tintId, port: 'field-out' }, to: { node: `${layer.id}-root-ramp`, port: 'factor' } },
+          { id: edgeId(), from: { node: tintId, port: 'field-out' }, to: { node: `${layer.id}-tip-ramp`, port: 'factor' } },
+          { id: edgeId(), from: { node: `${layer.id}-root-ramp`, port: 'color-out' }, to: { node: materialId, port: 'rootColor' } },
+          { id: edgeId(), from: { node: `${layer.id}-tip-ramp`, port: 'color-out' }, to: { node: materialId, port: 'tipColor' } },
+        );
       }
       if (layer.fields.height.kind === 'ground')
         edges.push({ id: edgeId(), from: { node: 'ground', port: 'patches-out' }, to: { node: layer.id, port: 'height' } });
@@ -134,7 +160,7 @@ export function createDefaultGraph(): MeadowGraphDoc {
   });
 
   return {
-    version: 4,
+    version: 5,
     nextId: nextId + inputs.length,
     nodes,
     edges,
