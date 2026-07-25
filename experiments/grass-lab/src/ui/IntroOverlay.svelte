@@ -76,6 +76,7 @@
     padding: 12px 44px;
     font-family: "Bitcount Single Variable", ui-monospace, monospace;
     font-size: 1.05rem;
+    font-weight: 350;
     border-radius: 0;
   }
 
