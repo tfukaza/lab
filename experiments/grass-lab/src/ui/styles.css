@@ -59,7 +59,7 @@ button.primary {
 
 .error-banner {
   position: fixed;
-  z-index: 20;
+  z-index: 2100; /* above the intro overlay (2000) so startup failures stay visible */
   top: 12px;
   left: 16px;
   right: 16px;

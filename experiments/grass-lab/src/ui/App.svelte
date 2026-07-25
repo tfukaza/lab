@@ -43,7 +43,8 @@ import {
   type EditorVector3,
   type WorldEditorState,
 } from './world-editor-state.js';
-import { nextViewMode, type ViewMode } from './view-mode.js';
+import { initialViewMode, nextViewMode, type ViewMode } from './view-mode.js';
+import IntroOverlay from './IntroOverlay.svelte';
 
 const emptyDiagnostics: TerrainLabDiagnostics = {
   fps: 0,
@@ -111,7 +112,8 @@ let diagnostics = emptyDiagnostics;
 let errorMessage = '';
 let copyNodesLabel = 'Copy Nodes';
 let copyEnvironmentLabel = 'Copy Environment';
-let viewMode: ViewMode = 'vertical';
+let viewMode: ViewMode = initialViewMode(window.location.search);
+let introVisible = new URLSearchParams(window.location.search).get('intro') !== 'off';
 let profileStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
 let profileResult: TerrainLabProfileSuite | null = null;
 let soakStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
@@ -487,6 +489,10 @@ async function copyEnvironment(): Promise<void> {
 <main class="terrain-lab" data-ready={diagnostics.ready} data-shader-variant={diagnostics.shaderVariant} data-reference={referenceMode} data-post-dof={environmentConfig.postProcessing.depthOfFieldEnabled} data-post-bloom={environmentConfig.postProcessing.bloomEnabled} data-auto-flyby={autoFlyby} data-cover-instances={diagnostics.groundCoverInstances} data-blade-instances={diagnostics.bladeCoverInstances} data-flower-instances={diagnostics.flowerCoverInstances} data-leaf-instances={diagnostics.leafCoverInstances} data-ground-displacement-max={diagnostics.groundDisplacementMaximum.toFixed(3)} data-ground-displacement-physical={diagnostics.groundDisplacementPhysical} data-terrain-shadow-coverage={diagnostics.terrainShadowCoverage.toFixed(4)} data-terrain-shadow-build-ms={diagnostics.terrainShadowBuildMs.toFixed(2)} data-profile-status={profileStatus} data-soak-status={soakStatus} data-audio-status={soundStatus} data-wind-audio-active={windAudioActive} data-editor-cube-visible={worldEditorState.cube.visible} data-editor-cube-selected={cubeSelected} data-editor-cube-tool={worldEditorState.cube.tool} data-editor-cube-position={worldEditorState.cube.position.join(',')} data-editor-cube-size={worldEditorState.cube.size.join(',')} data-rusted-car-visible={worldEditorState.rustedCarVisible} data-stop-sign-visible={worldEditorState.stopSignVisible} data-interaction-sphere-visible={worldEditorState.interactionSphereVisible}>
   {#if errorMessage}
     <div class="error-banner" role="alert">{errorMessage}</div>
+  {/if}
+
+  {#if introVisible}
+    <IntroOverlay ondismiss={() => (introVisible = false)} />
   {/if}
 
   <div class="workspace" data-view-mode={viewMode}>

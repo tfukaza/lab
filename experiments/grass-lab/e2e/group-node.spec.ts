@@ -61,7 +61,7 @@ async function openWithCleanGraph(
   page: Page,
   graph: typeof meadowWithoutGroups = meadowWithoutGroups,
 ): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await page.evaluate((document) => {
     localStorage.setItem('terrain-lab:nodes:v2', JSON.stringify(document));
   }, graph);

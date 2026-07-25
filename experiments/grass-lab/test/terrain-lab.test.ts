@@ -478,6 +478,19 @@ describe('independent terrain laboratory', () => {
     assert.doesNotMatch(nodeCanvas, /GroundTextureNode|ground-texture|PlaceholderNode/);
   });
 
+  it('opens with a blurred intro overlay over the preview-only default', () => {
+    const app = fs.readFileSync('src/ui/App.svelte', 'utf8');
+    const viewMode = fs.readFileSync('src/ui/view-mode.ts', 'utf8');
+    const overlay = fs.readFileSync('src/ui/IntroOverlay.svelte', 'utf8');
+    const wordmark = fs.readFileSync('src/ui/Wordmark.svelte', 'utf8');
+    assert.match(viewMode, /: 'preview';/);
+    assert.match(app, /initialViewMode\(window\.location\.search\)/);
+    assert.match(app, /<IntroOverlay/);
+    assert.match(overlay, /backdrop-filter: blur\(18px\)/);
+    assert.match(overlay, /text="Touch Grass"/);
+    assert.match(wordmark, /"Bitcount Single Variable"/);
+  });
+
   it('keeps shrub density thinning identical in color, leaf, and shadow passes', () => {
     const scene = fs.readFileSync('src/generator/scene.ts', 'utf8');
     const materials = fs.readFileSync('src/generator/illustration-material.ts', 'utf8');

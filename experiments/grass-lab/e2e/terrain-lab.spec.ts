@@ -21,7 +21,7 @@ test('terrain laboratory renders and exports independent node and environment co
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await expect.poll(async () => Number(await lab.getAttribute('data-blade-instances'))).toBeGreaterThan(1_000);
@@ -104,7 +104,7 @@ test('Meadow exposes the segmented blade and current flower controls', async ({ 
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await page.getByRole('button', { name: 'Meadow', exact: true }).click();
@@ -283,7 +283,7 @@ test('Illustration Meadow authors cosmetic terrain displacement and can opt into
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await page.getByRole('button', { name: 'Illustration Meadow', exact: true }).click();
@@ -340,7 +340,7 @@ test('Illustration Meadow authors cosmetic terrain displacement and can opt into
 test('meadow soundscape controls remain available in the sidebar', async ({ context, page }) => {
   test.setTimeout(60_000);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await page.getByLabel('Rendered terrain preview').click({ position: { x: 16, y: 16 } });
@@ -388,4 +388,17 @@ test('meadow soundscape controls remain available in the sidebar', async ({ cont
   };
   expect(exported.environmentConfig.sound.version).toBe(2);
   expect(exported.environmentConfig.sound.categories.wildlife.sounds.dog.averageIntervalMinutes).toBe(7);
+});
+
+test('intro overlay blurs the preview-only default until Enter reveals the scene', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.workspace')).toHaveAttribute('data-view-mode', 'preview');
+  const overlay = page.getByRole('dialog', { name: 'Welcome to Touch Grass' });
+  await expect(overlay).toBeVisible();
+  await expect(overlay.getByText('Touch Grass')).toBeVisible();
+  await overlay.getByRole('button', { name: 'Enter', exact: true }).click();
+  await expect(overlay).toHaveCount(0);
+  await expect(page.locator('.node-canvas')).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Welcome to Touch Grass' })).toBeVisible();
 });

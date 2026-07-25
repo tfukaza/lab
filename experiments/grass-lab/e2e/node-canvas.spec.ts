@@ -94,7 +94,7 @@ async function selectAndPlaceNode(
 }
 
 test('node headers use generic kind names while descriptive labels remain available', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
   await expect(page.getByRole('heading', { name: 'Foliage', exact: true })).toHaveCount(4);
@@ -110,7 +110,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
@@ -229,7 +229,7 @@ test('meadow graph edits foliage layers and persists across reloads', async ({ p
 
 test('output layers sort on drop while connected lines follow the live drag', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await page.evaluate((document) => {
     localStorage.setItem('terrain-lab:nodes:v2', JSON.stringify(document));
   }, sortableOutputGraph);
@@ -305,7 +305,7 @@ test('output layers sort on drop while connected lines follow the live drag', as
 });
 
 test('global settings use a collapsible tabbed sidebar on the node canvas', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
@@ -376,7 +376,7 @@ test('global settings use a collapsible tabbed sidebar on the node canvas', asyn
 });
 
 test('node palette previews placement, commits at the pointer, and cancels cleanly', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const canvas = page.getByRole('region', { name: 'Node graph' });
@@ -429,7 +429,7 @@ test('node palette previews placement, commits at the pointer, and cancels clean
 
 test('dropping onto an occupied input replaces its persisted source', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await page.getByRole('button', { name: 'Collapse configuration' }).click();
@@ -486,7 +486,7 @@ test('dropping onto an occupied input replaces its persisted source', async ({ p
 });
 
 test('camera tools expose presets, motion, and direct capture without a photo mode', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await expect(page).toHaveTitle('Touch Grass');
   await expect(page.locator('.lab-header')).toHaveCount(0);
   const lab = page.locator('.terrain-lab');
@@ -536,7 +536,7 @@ test('field size preserves authored density instead of thinning large meadows', 
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const nodes = page.locator("[data-snapline-type='node']");
@@ -573,7 +573,7 @@ test('field size preserves authored density instead of thinning large meadows', 
 
 test('vector map node previews and tunes its generated RGB map', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const clumpNode = page
@@ -623,7 +623,7 @@ test('grass exposes mapped wind influence with independent per-blade randomness'
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const grassNode = page
@@ -649,7 +649,7 @@ test('node widgets edit parameters without fighting node drag or port types', as
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const nodes = page.locator("[data-snapline-type='node']");
@@ -782,7 +782,7 @@ test('canvas pans and zooms while nodes stay deletable and connectable', async (
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   const nodes = page.locator("[data-snapline-type='node']");
@@ -843,7 +843,7 @@ test('rubber-band selects multiple nodes and moves them together, persisting', a
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await page.evaluate((document) => {
     localStorage.setItem('terrain-lab:nodes:v2', JSON.stringify(document));
   }, outputOnlyGraph);
@@ -902,7 +902,7 @@ test('rubber-band selects multiple nodes and moves them together, persisting', a
 
 test('the app maps Shift to toggle/add selection and Delete removes the selection', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   await expect(page.locator('.terrain-lab')).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await page.evaluate((document) => {
     localStorage.setItem('terrain-lab:nodes:v2', JSON.stringify(document));
@@ -960,7 +960,7 @@ test('the app maps Shift to toggle/add selection and Delete removes the selectio
 
 test('dragging controls and body content does not move a node', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/');
+  await page.goto('/?intro=off&view=vertical');
   const lab = page.locator('.terrain-lab');
   await expect(lab).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
 
