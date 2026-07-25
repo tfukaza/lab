@@ -253,12 +253,36 @@ test('output layers sort on drop while connected lines follow the live drag', as
   const to = await centerOf(destination);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
+  // Displaced rows move UP during this downward drag; they must FLIP-animate
+  // (inline translate3d), not jump. An aborted FLIP pass (e.g. a throw while
+  // animating the ghost entry) kills exactly these rows' animations.
+  await page.evaluate(() => {
+    const win = window as unknown as { __sawDisplacedRowTransform?: boolean };
+    win.__sawDisplacedRowTransform = false;
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        const element = mutation.target as HTMLElement;
+        if (
+          !element.querySelector('[data-output-input-id="in-1"]') &&
+          /^translate3d\(/.test(element.style.transform)
+        ) {
+          win.__sawDisplacedRowTransform = true;
+        }
+      }
+    });
+    for (const element of document.querySelectorAll('.output-layer-item')) {
+      observer.observe(element, { attributes: true, attributeFilter: ['style'] });
+    }
+  });
   for (let step = 1; step <= 12; step++) {
     await page.mouse.move(from.x, from.y + ((to.y - from.y) * step) / 12);
     await page.waitForTimeout(16);
   }
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
   await expect(page.locator('[data-snapsort-ghost-entry]')).toHaveCount(1);
+  await page.waitForFunction(
+    () => (window as unknown as { __sawDisplacedRowTransform?: boolean }).__sawDisplacedRowTransform === true,
+  );
 
   const lines = page.locator("[data-snapline-type='connector-line']");
   await expect
