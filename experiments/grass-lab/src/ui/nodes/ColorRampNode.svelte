@@ -1,6 +1,6 @@
 <script lang="ts">
 import { paramSchemaFor, portDescriptorsFor, DRIVEN_KEYS_BY_PORT } from '../graph/param-schema.js';
-import { addEdge, addRampStop, graph, removeEdgeAt, removeRampStop, setNodeParam, setRampStop } from '../graph/store.js';
+import { addRampStop, graph, removeRampStop, setNodeParam, setRampStop } from '../graph/store.js';
 import { RAMP_FACTOR_PORT, RAMP_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
@@ -25,9 +25,6 @@ const gradientCss = $derived.by(() => {
   return `linear-gradient(90deg, ${parts.join(', ')})`;
 });
 
-function connectFactor(peer: TypedConnectorComponent): void {
-  addEdge({ node: peer.metadata.graphNodeId, port: peer.metadata.portName }, { node: node.id, port: RAMP_FACTOR_PORT.name });
-}
 </script>
 
 <BaseNode nodeId={node.id} kind={node.kind} x={node.x} y={node.y}>
@@ -72,8 +69,6 @@ function connectFactor(peer: TypedConnectorComponent): void {
       portType={RAMP_FACTOR_PORT.type}
       maxConnectors={1}
       allowDragOut={false}
-      onConnect={connectFactor}
-      onDisconnect={() => removeEdgeAt(node.id, RAMP_FACTOR_PORT.name)}
     />
     <span>{RAMP_FACTOR_PORT.label}</span>
   </div>

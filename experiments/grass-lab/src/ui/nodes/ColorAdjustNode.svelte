@@ -1,6 +1,6 @@
 <script lang="ts">
 import { DRIVEN_KEYS_BY_PORT, paramSchemaFor, portContextKeySet, portDescriptorsFor } from '../graph/param-schema.js';
-import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
+import { graph, setNodeParam } from '../graph/store.js';
 import { COLOR_ADJUST_INPUT_PORTS, COLOR_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
@@ -18,9 +18,6 @@ const drivenKeys = $derived(
   ),
 );
 
-function connectPort(port: string, peer: TypedConnectorComponent): void {
-  addEdge({ node: peer.metadata.graphNodeId, port: peer.metadata.portName }, { node: node.id, port });
-}
 </script>
 
 <BaseNode nodeId={node.id} kind={node.kind} x={node.x} y={node.y}>
@@ -35,8 +32,6 @@ function connectPort(port: string, peer: TypedConnectorComponent): void {
         portType={port.type}
         maxConnectors={1}
         allowDragOut={false}
-        onConnect={(peer) => connectPort(port.name, peer)}
-        onDisconnect={() => removeEdgeAt(node.id, port.name)}
       />
       <span>{port.label}</span>
     </div>

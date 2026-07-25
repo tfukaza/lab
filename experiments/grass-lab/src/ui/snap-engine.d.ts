@@ -11,6 +11,28 @@ declare module '@snap-engine/snapline' {
   import type { Engine } from '@snap-engine/core';
 
   export type SnapLineMetadata = Record<string, unknown>;
+  export interface EdgeEndpoint {
+    node: string;
+    port: string;
+  }
+  export interface EdgeLike {
+    from: EdgeEndpoint;
+    to: EdgeEndpoint;
+  }
+  export interface EdgeConnectIntentEvent {
+    from: EdgeEndpoint;
+    to: EdgeEndpoint;
+    source: ConnectorComponent;
+    target: ConnectorComponent;
+    origin: 'gesture';
+  }
+  export interface EdgeDisconnectIntentEvent {
+    from: EdgeEndpoint;
+    to: EdgeEndpoint;
+    source: ConnectorComponent;
+    target: ConnectorComponent;
+    reason: 'gesture' | 'replacement';
+  }
   export interface NodePosition {
     node: NodeComponent;
     x: number;
@@ -151,6 +173,18 @@ declare module '@snap-engine/snapline-svelte' {
   export const Line: Component<any>;
   export const Select: Component<any>;
   export const Placement: Component<any>;
+  export const EdgeSync: Component<{
+    edges: readonly import('@snap-engine/snapline').EdgeLike[];
+    identity: (
+      connector: ConnectorComponent,
+    ) => import('@snap-engine/snapline').EdgeEndpoint | null;
+    onEdgeConnect?: (
+      event: import('@snap-engine/snapline').EdgeConnectIntentEvent,
+    ) => void;
+    onEdgeDisconnect?: (
+      event: import('@snap-engine/snapline').EdgeDisconnectIntentEvent,
+    ) => void;
+  }>;
 }
 
 declare module '@snap-engine/asset-base-svelte' {

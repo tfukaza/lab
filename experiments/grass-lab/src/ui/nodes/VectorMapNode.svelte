@@ -3,7 +3,7 @@ import { compileVectorExpr } from '../../generator/field-expr.js';
 import { compileGraph } from '../graph/compile.js';
 import { environment } from '../environment/store.js';
 import { paramSchemaFor } from '../graph/param-schema.js';
-import { addEdge, graph, removeEdgeAt, setNodeParam } from '../graph/store.js';
+import { graph, setNodeParam } from '../graph/store.js';
 import { VECTOR_MAP_OFFSET_PORT, VECTOR_MAP_OUTPUT_PORTS, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
@@ -52,9 +52,6 @@ $effect(() => {
   context.putImageData(image, 0, 0);
 });
 
-function connectOffset(peer: TypedConnectorComponent): void {
-  addEdge({ node: peer.metadata.graphNodeId, port: peer.metadata.portName }, { node: node.id, port: VECTOR_MAP_OFFSET_PORT.name });
-}
 </script>
 
 <BaseNode nodeId={node.id} kind={node.kind} x={node.x} y={node.y}>
@@ -95,8 +92,6 @@ function connectOffset(peer: TypedConnectorComponent): void {
         portType={VECTOR_MAP_OFFSET_PORT.type}
         maxConnectors={1}
         allowDragOut={false}
-        onConnect={connectOffset}
-        onDisconnect={() => removeEdgeAt(node.id, VECTOR_MAP_OFFSET_PORT.name)}
       />
       <span>{VECTOR_MAP_OFFSET_PORT.label}</span>
     </div>

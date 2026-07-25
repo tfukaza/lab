@@ -24,11 +24,7 @@ export function connectorMetadata(connector: ConnectorComponent): TypedConnector
 </script>
 
 <script lang="ts">
-import type {
-  ConnectorCallbacks,
-  ConnectorConnectionEvent,
-  ConnectorDisconnectionEvent,
-} from '@snap-engine/snapline';
+import type { ConnectorCallbacks } from '@snap-engine/snapline';
 import { Connector } from '@snap-engine/snapline-svelte';
 import { getContext } from 'svelte';
 
@@ -37,41 +33,23 @@ let {
   portType,
   maxConnectors = 1,
   allowDragOut = false,
-  onConnect = undefined,
-  onDisconnect = undefined,
 }: {
   name: string;
   portType: PortType;
   maxConnectors?: number;
   allowDragOut?: boolean;
-  onConnect?: ((peer: TypedConnectorComponent) => void) | undefined;
-  onDisconnect?: ((peer: TypedConnectorComponent) => void) | undefined;
 } = $props();
 
 const graphNodeId = getContext<string>('graphNodeId');
 const metadata: TypedConnectorMetadata = { graphNodeId, portName: name, portType };
 
+// Port typing stays a consumer predicate; edge intents and line<->doc sync
+// are owned by the EdgeSync mounted in NodeCanvasPane.
 function samePortType({ source, target }: { source: ConnectorComponent; target: ConnectorComponent }): boolean {
   return connectorMetadata(source)?.portType === connectorMetadata(target)?.portType;
 }
-function connected(event: ConnectorConnectionEvent): void {
-  if (event.role === 'target' && event.origin === 'gesture' && connectorMetadata(event.peer)) {
-    onConnect?.(event.peer as TypedConnectorComponent);
-  }
-}
-function disconnected(event: ConnectorDisconnectionEvent): void {
-  if (
-    event.role === 'target' &&
-    (event.reason === 'gesture' || event.reason === 'replacement') &&
-    connectorMetadata(event.peer)
-  ) {
-    onDisconnect?.(event.peer as TypedConnectorComponent);
-  }
-}
 const callbacks: ConnectorCallbacks = {
   canConnect: samePortType,
-  onConnect: connected,
-  onDisconnect: disconnected,
 };
 let connectorRef: { object(): ConnectorComponent } | null = $state(null);
 

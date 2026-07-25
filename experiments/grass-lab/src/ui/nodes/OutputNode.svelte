@@ -2,9 +2,7 @@
   import { Container as SortContainer, Item as SortItem } from '@snap-engine/snapsort-svelte';
   import type { ItemMoveEvent, VisualGeometryInvalidationEvent } from '@snap-engine/snapsort';
   import {
-    addEdge,
     addOutputInput,
-    removeEdgeAt,
     removeOutputInput,
     reorderOutputInput,
     setNodeParam,
@@ -107,13 +105,7 @@
     },
   ];
 
-function connectInput(inputId: string, peer: TypedConnectorComponent): void {
-  addEdge({ node: peer.metadata.graphNodeId, port: peer.metadata.portName }, { node: node.id, port: inputId });
-}
 
-function disconnectInput(inputId: string): void {
-  removeEdgeAt(node.id, inputId);
-}
 
 function onLayerVisualGeometryInvalidated(
   _event: VisualGeometryInvalidationEvent,
@@ -155,8 +147,6 @@ const layerSortConfig = {
       portType={OUTPUT_GROUND_INPUT.type}
       maxConnectors={1}
       allowDragOut={false}
-      onConnect={(peer) => connectInput(OUTPUT_GROUND_INPUT.name, peer)}
-      onDisconnect={() => disconnectInput(OUTPUT_GROUND_INPUT.name)}
     />
     <span>{OUTPUT_GROUND_INPUT.label}</span>
   </div>
@@ -166,8 +156,6 @@ const layerSortConfig = {
       portType={OUTPUT_SHADE_INPUT.type}
       maxConnectors={1}
       allowDragOut={false}
-      onConnect={(peer) => connectInput(OUTPUT_SHADE_INPUT.name, peer)}
-      onDisconnect={() => disconnectInput(OUTPUT_SHADE_INPUT.name)}
     />
     <span>{OUTPUT_SHADE_INPUT.label}</span>
   </div>
@@ -177,8 +165,6 @@ const layerSortConfig = {
       portType={OUTPUT_SHADE_NOISE_INPUT.type}
       maxConnectors={1}
       allowDragOut={false}
-      onConnect={(peer) => connectInput(OUTPUT_SHADE_NOISE_INPUT.name, peer)}
-      onDisconnect={() => disconnectInput(OUTPUT_SHADE_NOISE_INPUT.name)}
     />
     <span>{OUTPUT_SHADE_NOISE_INPUT.label}</span>
   </div>
@@ -205,8 +191,6 @@ const layerSortConfig = {
       portType={OUTPUT_DISPLACEMENT_INPUT.type}
       maxConnectors={1}
       allowDragOut={false}
-      onConnect={(peer) => connectInput(OUTPUT_DISPLACEMENT_INPUT.name, peer)}
-      onDisconnect={() => disconnectInput(OUTPUT_DISPLACEMENT_INPUT.name)}
     />
     <span>{OUTPUT_DISPLACEMENT_INPUT.label}</span>
   </div>
@@ -239,8 +223,6 @@ const layerSortConfig = {
             portType="layer"
             maxConnectors={1}
             allowDragOut={false}
-            onConnect={(peer) => connectInput(input.id, peer)}
-            onDisconnect={() => disconnectInput(input.id)}
           />
           <span>Layer {index + 1}</span>
           <div

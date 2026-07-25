@@ -1,16 +1,14 @@
 <script lang="ts">
 import { Camera, Engine } from '@snap-engine/asset-base-svelte';
-import { Placement, Select } from '@snap-engine/snapline-svelte';
+import { EdgeSync, Placement, Select } from '@snap-engine/snapline-svelte';
 import {
   PlacementController,
-  getConnectors,
   getSelectedNodes,
   type PlacementSnapshot,
 } from '@snap-engine/snapline';
 import type { Engine as CoreEngine } from '@snap-engine/core';
-import { tick } from 'svelte';
 import type { MeadowSoundConfigV2, MeadowSoundId, MeadowSoundStatus } from '../generator/meadow-soundscape.js';
-import { addNode, currentGraph, graph, removeNodes } from './graph/store.js';
+import { addEdge, addNode, currentGraph, graph, removeEdgeAt, removeNodes } from './graph/store.js';
 import { NODE_KIND_LABELS, type NodeKind } from './graph/types.js';
 import GlobalSettingsSidebar from './GlobalSettingsSidebar.svelte';
 import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
@@ -198,50 +196,14 @@ let {
   onPreviewSound: (sound: MeadowSoundId) => void;
 } = $props();
 
-// Reconcile snapline lines with the document on every doc change: doc edges
-// and lines can each outlive the other (e.g. resetting the graph re-adds an
-// edge whose connector row was removed, and drops edges whose lines still
-// hang around). Adding is idempotent (addEdge dedupes the onConnect
-// callbacks) and removing is safe mid-drag: a line being dragged has no
-// target yet, so the sweep skips it.
-async function reconcileLines(): Promise<void> {
-  await tick();
-  const doc = currentGraph();
-  const edgeKeys = new Set(
-    doc.edges.map((edge) => `${edge.from.node}:${edge.from.port}->${edge.to.node}:${edge.to.port}`),
-  );
-  if (!snapEngine) return;
-  const connectors = getConnectors(snapEngine);
-  for (const from of connectors) {
-    const fromMetadata = connectorMetadata(from);
-    if (!fromMetadata) continue;
-    for (const line of [...from.outgoingLines]) {
-      const target = line.target;
-      const targetMetadata = target ? connectorMetadata(target) : null;
-      if (!targetMetadata || line.isDeleteRequested) continue;
-      const key = `${fromMetadata.graphNodeId}:${fromMetadata.portName}->${targetMetadata.graphNodeId}:${targetMetadata.portName}`;
-      if (!edgeKeys.has(key)) from.deleteLine(from.outgoingLines.indexOf(line));
-    }
-  }
-  for (const edge of doc.edges) {
-    const from = connectors.find((connector) => {
-      const metadata = connectorMetadata(connector);
-      return metadata?.graphNodeId === edge.from.node && metadata.portName === edge.from.port;
-    });
-    const to = connectors.find((connector) => {
-      const metadata = connectorMetadata(connector);
-      return metadata?.graphNodeId === edge.to.node && metadata.portName === edge.to.port;
-    });
-    if (!from || !to) continue;
-    if (from.outgoingLines.some((line) => line.target === to)) continue;
-    from.connectToConnector({ target: to, origin: 'programmatic' });
-  }
+// Line<->document reconciliation and gesture intents are owned by snapline's
+// EdgeSync (mounted in the markup below): the graph doc stays the only edge
+// authority, gestures arrive as onEdgeConnect/onEdgeDisconnect intents, and
+// programmatic doc changes hydrate lines with no intent echo.
+function edgeIdentity(connector: Parameters<typeof connectorMetadata>[0]) {
+  const metadata = connectorMetadata(connector);
+  return metadata ? { node: metadata.graphNodeId, port: metadata.portName } : null;
 }
-
-$effect(() => {
-  $graph;
-  void reconcileLines();
-});
 </script>
 
 <svelte:window
@@ -276,6 +238,21 @@ $effect(() => {
     >
       <div class="node-layer">
         <div id="sl-background" class="node-layer-background"></div>
+        <EdgeSync
+          edges={$graph.edges}
+          identity={edgeIdentity}
+          onEdgeConnect={({ from, to }) => addEdge(from, to)}
+          onEdgeDisconnect={({ from, to }) => {
+            const edge = currentGraph().edges.find(
+              (candidate) => candidate.to.node === to.node && candidate.to.port === to.port,
+            );
+            // Exact-match removal: a replacement eviction must not delete the
+            // successor edge the doc already holds for the same input.
+            if (edge && edge.from.node === from.node && edge.from.port === from.port) {
+              removeEdgeAt(to.node, to.port);
+            }
+          }}
+        />
         <Select
           callbacks={{
             canStart: ({ originalEvent }: { originalEvent: PointerEvent }) =>
