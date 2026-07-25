@@ -177,6 +177,7 @@ import {
   type EditorCubeTool,
   type WorldEditorState,
 } from './world-editor.js';
+import { CAMERA_PRESETS, type CameraPreset } from './camera-presets.js';
 
 const STOP_SIGN_PROP = {
   x: -34,
@@ -184,8 +185,8 @@ const STOP_SIGN_PROP = {
   height: 21.45,
 } as const;
 
-export const CAMERA_PRESETS = ['top', 'high', 'rts', 'close', 'low', 'grazing'] as const;
-export type CameraPreset = (typeof CAMERA_PRESETS)[number];
+export { CAMERA_PRESETS };
+export type { CameraPreset };
 
 interface PresentationBounds {
   minimumX: number;

@@ -489,6 +489,14 @@ describe('independent terrain laboratory', () => {
     assert.match(overlay, /backdrop-filter: blur\(18px\)/);
     assert.match(overlay, /text="Touch Grass"/);
     assert.match(wordmark, /"Bitcount Single Variable"/);
+    const bladeModelNode = fs.readFileSync('src/ui/nodes/BladeModelNode.svelte', 'utf8');
+    assert.match(app, /await import\('\.\.\/generator\/scene\.js'\)/);
+    assert.match(app, /<IntroOverlay ready=\{sceneReady\}/);
+    assert.match(overlay, /\{ready \? 'Enter' : 'Loading'\}/);
+    assert.match(overlay, /disabled=\{!ready\}/);
+    assert.match(overlay, /font-family: "Bitcount Single Variable", ui-monospace, monospace;/);
+    assert.match(overlay, /border-radius: 0;/);
+    assert.match(bladeModelNode, /\{#await import\('\.\/BladeModelPreview\.svelte'\)\}/);
   });
 
   it('keeps shrub density thinning identical in color, leaf, and shadow passes', () => {

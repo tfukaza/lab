@@ -396,7 +396,12 @@ test('intro overlay blurs the preview-only default until Enter reveals the scene
   const overlay = page.getByRole('dialog', { name: 'Welcome to Touch Grass' });
   await expect(overlay).toBeVisible();
   await expect(overlay.getByText('Touch Grass')).toBeVisible();
-  await overlay.getByRole('button', { name: 'Enter', exact: true }).click();
+  // The scene loads lazily behind the overlay: the button starts as a
+  // disabled "Loading" state and flips to "Enter" once the scene is ready.
+  await expect(overlay.getByRole('button', { name: 'Loading', exact: true })).toBeDisabled();
+  const enter = overlay.getByRole('button', { name: 'Enter', exact: true });
+  await expect(enter).toBeEnabled({ timeout: 20_000 });
+  await enter.click();
   await expect(overlay).toHaveCount(0);
   await expect(page.locator('.node-canvas')).toBeHidden();
   await page.reload();

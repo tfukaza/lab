@@ -3,7 +3,6 @@ import { paramSchemaFor } from '../graph/param-schema.js';
 import { setNodeParam } from '../graph/store.js';
 import { MODEL_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
-import BladeModelPreview from './BladeModelPreview.svelte';
 import ParamRow from './ParamRow.svelte';
 import TypedConnector from './TypedConnector.svelte';
 
@@ -14,11 +13,15 @@ const schema = paramSchemaFor('blade-model');
 
 <BaseNode nodeId={node.id} kind={node.kind} x={node.x} y={node.y}>
   <div class="preview-row">
-    <BladeModelPreview
-      params={node.params}
-      label={node.label}
-      revision={JSON.stringify(node.params)}
-    />
+    {#await import('./BladeModelPreview.svelte')}
+      <div class="preview-loading" style="width: 156px; height: 132px;"></div>
+    {:then { default: BladeModelPreview }}
+      <BladeModelPreview
+        params={node.params}
+        label={node.label}
+        revision={JSON.stringify(node.params)}
+      />
+    {/await}
     <div class="port-row">
       <span>{MODEL_OUTPUT_PORT.label}</span>
       <TypedConnector

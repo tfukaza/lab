@@ -1,12 +1,12 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { type TerrainDebugView, type CompiledMeadow } from '../generator/config.js';
-import {
-  type CameraPreset,
-  type TerrainLabDiagnostics,
-  type TerrainLabProfileSuite,
-  type TerrainLabStutterSoak,
-  type TerrainPreviewState,
+import type {
+  CameraPreset,
+  TerrainLabDiagnostics,
+  TerrainLabProfileSuite,
+  TerrainLabStutterSoak,
+  TerrainPreviewState,
   TerrainLabScene,
 } from '../generator/scene.js';
 import {
@@ -114,6 +114,7 @@ let copyNodesLabel = 'Copy Nodes';
 let copyEnvironmentLabel = 'Copy Environment';
 let viewMode: ViewMode = initialViewMode(window.location.search);
 let introVisible = new URLSearchParams(window.location.search).get('intro') !== 'off';
+let sceneReady = false;
 let profileStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
 let profileResult: TerrainLabProfileSuite | null = null;
 let soakStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
@@ -164,22 +165,47 @@ function handleGraphChange(changeClass: GraphChangeClass): void {
 }
 
 onMount(() => {
-  try {
-    renderer = new TerrainLabScene(
-      canvas,
-      compiled,
-      (message) => (errorMessage = message),
-      worldEditorState,
-      (state, selected) => {
-        worldEditorState = state;
-        cubeSelected = selected;
-        saveWorldEditorStateDebounced(state);
-      },
-      storedWorldEditorState === null,
-    );
-  } catch (error) {
-    errorMessage = error instanceof Error ? error.message : String(error);
-  }
+  let disposed = false;
+  let readyPoll: number | null = null;
+  // Babylon and the scene stack load behind the intro overlay so first paint
+  // is not blocked by the WebGL/shader code.
+  void (async () => {
+    try {
+      const { TerrainLabScene } = await import('../generator/scene.js');
+      // Guarantee one painted frame of the overlay before the long
+      // constructor task blocks the main thread.
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      if (disposed) return;
+      renderer = new TerrainLabScene(
+        canvas,
+        compiled,
+        (message) => (errorMessage = message),
+        worldEditorState,
+        (state, selected) => {
+          worldEditorState = state;
+          cubeSelected = selected;
+          saveWorldEditorStateDebounced(state);
+        },
+        storedWorldEditorState === null,
+      );
+      // Replay UI state the user may have changed while the chunk loaded;
+      // renderer?.* calls during that window were silent no-ops.
+      renderer.setPreviewState(previewState);
+      if (debugView !== 'final' || referenceMode) renderer.apply(compiled, debugView, referenceMode);
+      readyPoll = window.setInterval(() => {
+        if (renderer && renderer.getDiagnostics().ready) {
+          sceneReady = true;
+          if (readyPoll !== null) window.clearInterval(readyPoll);
+          readyPoll = null;
+        }
+      }, 250);
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : String(error);
+      sceneReady = true; // never softlock the intro; the error banner sits above it
+    }
+  })();
   soundscape = new MeadowSoundscape(
     (status) => (soundStatus = status),
     (message) => (errorMessage = message),
@@ -220,6 +246,8 @@ onMount(() => {
   refreshDiagnostics();
   const interval = window.setInterval(refreshDiagnostics, 1000);
   return () => {
+    disposed = true;
+    if (readyPoll !== null) window.clearInterval(readyPoll);
     unsubscribeGraph();
     unsubscribeEnvironment();
     if (rafHandle !== null) cancelAnimationFrame(rafHandle);
@@ -492,7 +520,7 @@ async function copyEnvironment(): Promise<void> {
   {/if}
 
   {#if introVisible}
-    <IntroOverlay ondismiss={() => (introVisible = false)} />
+    <IntroOverlay ready={sceneReady} ondismiss={() => (introVisible = false)} />
   {/if}
 
   <div class="workspace" data-view-mode={viewMode}>

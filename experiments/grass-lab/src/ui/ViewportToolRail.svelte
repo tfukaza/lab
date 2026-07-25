@@ -1,12 +1,11 @@
 <script lang="ts">
 import { TERRAIN_DEBUG_VIEWS, type TerrainDebugView } from '../generator/config.js';
-import {
-  CAMERA_PRESETS,
-  type CameraPreset,
-  type TerrainLabDiagnostics,
-  type TerrainLabProfileSuite,
-  type TerrainLabStutterSoak,
-  type TerrainPreviewState,
+import { CAMERA_PRESETS, type CameraPreset } from '../generator/camera-presets.js';
+import type {
+  TerrainLabDiagnostics,
+  TerrainLabProfileSuite,
+  TerrainLabStutterSoak,
+  TerrainPreviewState,
 } from '../generator/scene.js';
 import type {
   EditorCubeTool,

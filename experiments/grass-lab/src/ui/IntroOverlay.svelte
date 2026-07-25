@@ -1,17 +1,17 @@
 <script lang="ts">
   import Wordmark from './Wordmark.svelte';
 
-  let { ondismiss }: { ondismiss: () => void } = $props();
+  let { ondismiss, ready = false }: { ondismiss: () => void; ready?: boolean } = $props();
 
   let leaving = $state(false);
   let enterButton: HTMLButtonElement | undefined = $state();
 
   $effect(() => {
-    enterButton?.focus();
+    if (ready) enterButton?.focus();
   });
 
   function enter(): void {
-    if (leaving) return;
+    if (leaving || !ready) return;
     leaving = true;
     // Fixed timer instead of transitionend: prefers-reduced-motion disables the
     // transition, so no event would ever fire. Must exceed the 0.6s fade.
@@ -27,8 +27,15 @@
   aria-label="Welcome to Touch Grass"
 >
   <h1 class="intro-title"><Wordmark text="Touch Grass" /></h1>
-  <button class="intro-enter primary" type="button" bind:this={enterButton} onclick={enter}>
-    Enter
+  <button
+    class="intro-enter primary"
+    type="button"
+    disabled={!ready}
+    aria-busy={!ready}
+    bind:this={enterButton}
+    onclick={enter}
+  >
+    {ready ? 'Enter' : 'Loading'}
   </button>
 </div>
 
@@ -67,8 +74,14 @@
 
   .intro-enter {
     padding: 12px 44px;
+    font-family: "Bitcount Single Variable", ui-monospace, monospace;
     font-size: 1.05rem;
-    border-radius: 8px;
+    border-radius: 0;
+  }
+
+  .intro-enter:disabled {
+    cursor: progress;
+    opacity: 0.65;
   }
 
   @media (prefers-reduced-motion: reduce) {
