@@ -4,7 +4,7 @@ import { graph, setNodeParam } from '../graph/store.js';
 import { MATH_INPUT_PORTS, NOISE_OUTPUT_PORT, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
-import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.svelte';
+import TypedConnector, { type TypedConnectorMirror } from './TypedConnector.svelte';
 
 let { node }: { node: Extract<GraphNode, { kind: 'math' }> } = $props();
 

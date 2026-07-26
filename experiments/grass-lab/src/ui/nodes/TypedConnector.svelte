@@ -1,5 +1,5 @@
 <script lang="ts" module>
-import type { ConnectorComponent } from '@snap-engine/snapline';
+import type { ConnectorMirror } from '@snap-engine/snapline';
 import type { PortType } from '../graph/types.js';
 
 export interface TypedConnectorMetadata {
@@ -9,11 +9,11 @@ export interface TypedConnectorMetadata {
   portType: PortType;
 }
 
-export type TypedConnectorComponent = ConnectorComponent & {
+export type TypedConnectorMirror = ConnectorMirror & {
   readonly metadata: TypedConnectorMetadata;
 };
 
-export function connectorMetadata(connector: ConnectorComponent): TypedConnectorMetadata | null {
+export function connectorMetadata(connector: ConnectorMirror): TypedConnectorMetadata | null {
   const metadata = connector.metadata as Partial<TypedConnectorMetadata>;
   return typeof metadata.graphNodeId === 'string' &&
     typeof metadata.portName === 'string' &&
@@ -45,17 +45,17 @@ const metadata: TypedConnectorMetadata = { graphNodeId, portName: name, portType
 
 // Port typing stays a consumer predicate; edge intents and line<->doc sync
 // are owned by the EdgeSync mounted in NodeCanvasPane.
-function samePortType({ source, target }: { source: ConnectorComponent; target: ConnectorComponent }): boolean {
+function samePortType({ source, target }: { source: ConnectorMirror; target: ConnectorMirror }): boolean {
   return connectorMetadata(source)?.portType === connectorMetadata(target)?.portType;
 }
 const callbacks: ConnectorCallbacks = {
   canConnect: samePortType,
 };
-let connectorRef: { object(): ConnectorComponent } | null = $state(null);
+let connectorRef: { object(): ConnectorMirror } | null = $state(null);
 
-export function object(): TypedConnectorComponent {
+export function object(): TypedConnectorMirror {
   if (!connectorRef) throw new Error('TypedConnector is not mounted');
-  return connectorRef.object() as TypedConnectorComponent;
+  return connectorRef.object() as TypedConnectorMirror;
 }
 </script>
 

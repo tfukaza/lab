@@ -22,10 +22,10 @@
   } from '../../generator/config.js';
   import BaseNode from './BaseNode.svelte';
   import ParamRow from './ParamRow.svelte';
-  import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.svelte';
+  import TypedConnector, { type TypedConnectorMirror } from './TypedConnector.svelte';
 
   let { node }: { node: Extract<GraphNode, { kind: 'output' }> } = $props();
-  type TypedConnectorRef = { object(): TypedConnectorComponent };
+  type TypedConnectorRef = { object(): TypedConnectorMirror };
   let layerConnectorRefs = $state<Record<string, TypedConnectorRef>>({});
 
   const shadingParam: ParamDescriptor = {

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Node } from '@snap-engine/snapline-svelte';
-import type { NodeComponent, NodeDragCommitEvent } from '@snap-engine/snapline';
+import type { NodeMirror, NodeDragCommitEvent } from '@snap-engine/snapline';
 import { onDestroy, onMount, setContext, type Snippet } from 'svelte';
 import { moveNodes, removeNode } from '../graph/store.js';
 import { NODE_KIND_LABELS, type NodeKind } from '../graph/types.js';
@@ -31,7 +31,7 @@ let unregisterDragHandle: (() => void) | null = null;
 
 onMount(() => {
   if (nodeRef && headerEl) {
-    unregisterDragHandle = (nodeRef as { getNodeObject(): NodeComponent }).getNodeObject().registerDragHandle(headerEl);
+    unregisterDragHandle = (nodeRef as { getNodeObject(): NodeMirror }).getNodeObject().registerDragHandle(headerEl);
   }
 });
 

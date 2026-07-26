@@ -22,30 +22,30 @@ declare module '@snap-engine/snapline' {
   export interface EdgeConnectIntentEvent {
     from: EdgeEndpoint;
     to: EdgeEndpoint;
-    source: ConnectorComponent;
-    target: ConnectorComponent;
+    source: ConnectorMirror;
+    target: ConnectorMirror;
     origin: 'gesture';
   }
   export interface EdgeDisconnectIntentEvent {
     from: EdgeEndpoint;
     to: EdgeEndpoint;
-    source: ConnectorComponent;
-    target: ConnectorComponent;
+    source: ConnectorMirror;
+    target: ConnectorMirror;
     reason: 'gesture' | 'replacement';
   }
   export interface NodePosition {
-    node: NodeComponent;
+    node: NodeMirror;
     x: number;
     y: number;
   }
   export interface NodeDragCommitEvent {
-    node: NodeComponent;
+    node: NodeMirror;
     pointerId: number;
     position: { x: number; y: number };
     nodes: NodePosition[];
   }
   export interface NodeResizeEvent {
-    node: NodeComponent;
+    node: NodeMirror;
     handle: ResizeHandle | null;
     x: number;
     y: number;
@@ -54,17 +54,17 @@ declare module '@snap-engine/snapline' {
   }
   export type ResizeHandle = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
   export interface GroupMembershipEvent {
-    group: NodeComponent;
-    added: readonly NodeComponent[];
-    removed: readonly NodeComponent[];
-    members: readonly NodeComponent[];
+    group: NodeMirror;
+    added: readonly NodeMirror[];
+    removed: readonly NodeMirror[];
+    members: readonly NodeMirror[];
   }
   export interface ConnectorConnectionEvent {
-    source: ConnectorComponent;
-    target: ConnectorComponent;
-    connector: ConnectorComponent;
-    peer: ConnectorComponent;
-    line: LineComponent;
+    source: ConnectorMirror;
+    target: ConnectorMirror;
+    connector: ConnectorMirror;
+    peer: ConnectorMirror;
+    line: LineMirror;
     role: 'source' | 'target';
     origin: 'gesture' | 'programmatic';
   }
@@ -72,35 +72,35 @@ declare module '@snap-engine/snapline' {
     reason: 'gesture' | 'replacement' | 'programmatic' | 'teardown';
   }
   export interface ConnectorCallbacks {
-    canConnect?: (event: { source: ConnectorComponent; target: ConnectorComponent }) => boolean;
+    canConnect?: (event: { source: ConnectorMirror; target: ConnectorMirror }) => boolean;
     onConnect?: (event: ConnectorConnectionEvent) => void;
     onDisconnect?: (event: ConnectorDisconnectionEvent) => void;
     [key: string]: unknown;
   }
-  export class NodeComponent {
+  export class NodeMirror {
     element: HTMLElement | null;
     metadata: SnapLineMetadata;
     worldTransform: { x: number; y: number };
     registerDragHandle(element: HTMLElement): () => void;
-    syncDomGeometry(): void;
+    remeasureDomGeometry(): void;
   }
-  export class ConnectorComponent {
+  export class ConnectorMirror {
     metadata: SnapLineMetadata;
-    outgoingLines: LineComponent[];
-    incomingLines: LineComponent[];
+    outgoingLines: LineMirror[];
+    incomingLines: LineMirror[];
     requestDomGeometrySync(): boolean;
     connectToConnector(options: {
-      target: ConnectorComponent;
-      line?: LineComponent | null;
+      target: ConnectorMirror;
+      line?: LineMirror | null;
       origin?: 'gesture' | 'programmatic';
     }): boolean;
-    deleteLine(index: number, reason?: string): LineComponent | null;
+    deleteLine(index: number, reason?: string): LineMirror | null;
   }
-  export class LineComponent {
+  export class LineMirror {
     id: string;
     isDeleteRequested: boolean;
-    start: ConnectorComponent;
-    target: ConnectorComponent | null;
+    start: ConnectorMirror;
+    target: ConnectorMirror | null;
   }
   export interface PlacementSnapshot<T> {
     active: boolean;
@@ -131,8 +131,8 @@ declare module '@snap-engine/snapline' {
     ): void;
     cancel(reason?: string, event?: Event): boolean;
   }
-  export function getConnectors(engine: Engine): readonly ConnectorComponent[];
-  export function getSelectedNodes(engine: Engine): readonly NodeComponent[];
+  export function getConnectors(engine: Engine): readonly ConnectorMirror[];
+  export function getSelectedNodes(engine: Engine): readonly NodeMirror[];
 }
 
 declare module '@snap-engine/snapsort' {
@@ -162,12 +162,12 @@ declare module '@snap-engine/snapsort-svelte' {
 
 declare module '@snap-engine/snapline-svelte' {
   import type { Component } from 'svelte';
-  import type { ConnectorComponent } from '@snap-engine/snapline';
+  import type { ConnectorMirror } from '@snap-engine/snapline';
   export const Node: Component<any>;
   export const Group: Component<any>;
   export const Connector: Component<
     any,
-    { object(): ConnectorComponent },
+    { object(): ConnectorMirror },
     'this'
   >;
   export const Line: Component<any>;
@@ -176,7 +176,7 @@ declare module '@snap-engine/snapline-svelte' {
   export const EdgeSync: Component<{
     edges: readonly import('@snap-engine/snapline').EdgeLike[];
     identity: (
-      connector: ConnectorComponent,
+      connector: ConnectorMirror,
     ) => import('@snap-engine/snapline').EdgeEndpoint | null;
     onEdgeConnect?: (
       event: import('@snap-engine/snapline').EdgeConnectIntentEvent,

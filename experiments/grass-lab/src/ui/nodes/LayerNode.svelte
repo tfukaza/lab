@@ -12,7 +12,7 @@ import { graph } from '../graph/store.js';
 import { LAYER_INPUT_PORTS, LAYER_OUTPUT_PORT, type GraphNode, type LayerNodeKind } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
-import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.svelte';
+import TypedConnector, { type TypedConnectorMirror } from './TypedConnector.svelte';
 
 let { node }: { node: Extract<GraphNode, { kind: LayerNodeKind }> } = $props();
 

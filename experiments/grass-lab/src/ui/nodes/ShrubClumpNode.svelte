@@ -4,7 +4,7 @@ import { graph, setNodeParam } from '../graph/store.js';
 import { MODEL_OUTPUT_PORT, SHRUB_CLUMP_INPUT_PORTS, type GraphNode } from '../graph/types.js';
 import BaseNode from './BaseNode.svelte';
 import ParamRow from './ParamRow.svelte';
-import TypedConnector, { type TypedConnectorComponent } from './TypedConnector.svelte';
+import TypedConnector, { type TypedConnectorMirror } from './TypedConnector.svelte';
 
 let { node }: { node: Extract<GraphNode, { kind: 'shrub-clump' }> } = $props();
 

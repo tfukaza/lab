@@ -1,9 +1,9 @@
 <script lang="ts">
-import type { LineComponent } from '@snap-engine/snapline';
+import type { LineMirror } from '@snap-engine/snapline';
 import { Line } from '@snap-engine/snapline-svelte';
 import { connectorMetadata } from './TypedConnector.svelte';
 
-let { line }: { line: LineComponent } = $props();
+let { line }: { line: LineMirror } = $props();
 const portType = connectorMetadata(line.start)?.portType ?? 'layer';
 </script>
 
