@@ -19,6 +19,7 @@
     "@babylonjs/loaders": "^9.16.1",
     "@dimforge/rapier3d-compat": "^0.19.3",
     "@fontsource-variable/bitcount-single": "^5.3.0",
+    "lil-gui": "^0.21.0",
     "svelte": "^5.56.4"
   },
   "devDependencies": {
