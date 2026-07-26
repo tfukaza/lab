@@ -24,7 +24,7 @@ export function connectorMetadata(connector: ConnectorMirror): TypedConnectorMet
 </script>
 
 <script lang="ts">
-import type { ConnectorCallbacks } from '@snap-engine/snapline';
+import type { ConnectionProposal, ConnectorRules } from '@snap-engine/snapline';
 import { Connector } from '@snap-engine/snapline-svelte';
 import { getContext } from 'svelte';
 
@@ -43,13 +43,18 @@ let {
 const graphNodeId = getContext<string>('graphNodeId');
 const metadata: TypedConnectorMetadata = { graphNodeId, portName: name, portType };
 
-// Port typing stays a consumer predicate; edge intents and line<->doc sync
-// are owned by the EdgeSync mounted in NodeCanvasPane.
-function samePortType({ source, target }: { source: ConnectorMirror; target: ConnectorMirror }): boolean {
+// Port typing is a line-aware admission rule; the doc<->line reconciliation
+// is owned by the ControlledGraph mounted in NodeCanvasPane. The legacy
+// maxConnectors/allowDragOut props map onto symmetric rules: outputs are
+// source-only, inputs are target-only with replace-oldest capacity.
+function samePortType({ source, target }: ConnectionProposal): boolean {
   return connectorMetadata(source)?.portType === connectorMetadata(target)?.portType;
 }
-const callbacks: ConnectorCallbacks = {
-  canConnect: samePortType,
+const rules: Partial<ConnectorRules> = {
+  maxOutgoing: allowDragOut ? 'unlimited' : 0,
+  maxIncoming: allowDragOut ? 0 : maxConnectors === -1 ? 'unlimited' : maxConnectors,
+  onFull: 'replace-oldest',
+  isValidConnection: samePortType,
 };
 let connectorRef: { object(): ConnectorMirror } | null = $state(null);
 
@@ -59,7 +64,7 @@ export function object(): TypedConnectorMirror {
 }
 </script>
 
-<Connector bind:this={connectorRef} {name} {maxConnectors} {allowDragOut} {metadata} {callbacks} data={{ 'port-type': portType }} />
+<Connector bind:this={connectorRef} id={`${graphNodeId}:${name}`} {name} {rules} {metadata} data={{ 'port-type': portType }} />
 
 <style>
   :global(.connector) {

@@ -1,14 +1,15 @@
 <script lang="ts">
 import { Camera, Engine } from '@snap-engine/asset-base-svelte';
-import { EdgeSync, Placement, Select } from '@snap-engine/snapline-svelte';
+import { ControlledGraph, Placement, Select } from '@snap-engine/snapline-svelte';
 import {
   PlacementController,
   getSelectedNodes,
+  type LineChangeRequest,
   type PlacementSnapshot,
 } from '@snap-engine/snapline';
 import type { Engine as CoreEngine } from '@snap-engine/core';
 import type { MeadowSoundConfigV2, MeadowSoundId, MeadowSoundStatus } from '../generator/meadow-soundscape.js';
-import { addEdge, addNode, currentGraph, graph, removeEdgeAt, removeNodes } from './graph/store.js';
+import { addNode, applyLineChange, currentGraph, graph, removeNodes } from './graph/store.js';
 import { NODE_KIND_LABELS, type NodeKind } from './graph/types.js';
 import GlobalSettingsSidebar from './GlobalSettingsSidebar.svelte';
 import BladeMaterialNode from './nodes/BladeMaterialNode.svelte';
@@ -196,13 +197,40 @@ let {
   onPreviewSound: (sound: MeadowSoundId) => void;
 } = $props();
 
-// Line<->document reconciliation and gesture intents are owned by snapline's
-// EdgeSync (mounted in the markup below): the graph doc stays the only edge
-// authority, gestures arrive as onEdgeConnect/onEdgeDisconnect intents, and
-// programmatic doc changes hydrate lines with no intent echo.
-function edgeIdentity(connector: Parameters<typeof connectorMetadata>[0]) {
-  const metadata = connectorMetadata(connector);
-  return metadata ? { node: metadata.graphNodeId, port: metadata.portName } : null;
+// Topology is always controlled: the graph doc is the single source of
+// truth for edges. The ControlledGraph mounted below pushes the doc's
+// LineRecords into snapline, and gestures arrive as one atomic
+// LineChangeRequest each — adopting the proposed line ids settles the
+// dragged line in place.
+const lines = $derived(
+  $graph.edges.map((edge) => ({
+    id: edge.id,
+    fromConnectorId: `${edge.from.node}:${edge.from.port}`,
+    toConnectorId: `${edge.to.node}:${edge.to.port}`,
+  })),
+);
+
+function splitConnectorId(connectorId: string): { node: string; port: string } {
+  const separator = connectorId.indexOf(':');
+  return {
+    node: connectorId.slice(0, separator),
+    port: connectorId.slice(separator + 1),
+  };
+}
+
+function handleLineChange(request: LineChangeRequest): void {
+  applyLineChange({
+    remove: request.remove,
+    update: request.update.map((update) => ({
+      id: update.id,
+      to: splitConnectorId(update.toConnectorId),
+    })),
+    add: request.add.map((added) => ({
+      id: added.id,
+      from: splitConnectorId(added.fromConnectorId),
+      to: splitConnectorId(added.toConnectorId),
+    })),
+  });
 }
 </script>
 
@@ -238,21 +266,7 @@ function edgeIdentity(connector: Parameters<typeof connectorMetadata>[0]) {
     >
       <div class="node-layer">
         <div id="sl-background" class="node-layer-background"></div>
-        <EdgeSync
-          edges={$graph.edges}
-          identity={edgeIdentity}
-          onEdgeConnect={({ from, to }) => addEdge(from, to)}
-          onEdgeDisconnect={({ from, to }) => {
-            const edge = currentGraph().edges.find(
-              (candidate) => candidate.to.node === to.node && candidate.to.port === to.port,
-            );
-            // Exact-match removal: a replacement eviction must not delete the
-            // successor edge the doc already holds for the same input.
-            if (edge && edge.from.node === from.node && edge.from.port === from.port) {
-              removeEdgeAt(to.node, to.port);
-            }
-          }}
-        />
+        <ControlledGraph {lines} onLineChangeRequest={handleLineChange} />
         <Select
           callbacks={{
             canStart: ({ originalEvent }: { originalEvent: PointerEvent }) =>

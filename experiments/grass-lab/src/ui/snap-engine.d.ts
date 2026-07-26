@@ -11,38 +11,65 @@ declare module '@snap-engine/snapline' {
   import type { Engine } from '@snap-engine/core';
 
   export type SnapLineMetadata = Record<string, unknown>;
-  export interface EdgeEndpoint {
-    node: string;
-    port: string;
+
+  // ---- Controlled graph protocol: the doc is the single edge authority ----
+  export interface LineRecord {
+    id: string;
+    fromConnectorId: string;
+    toConnectorId: string;
+    payload?: unknown;
   }
-  export interface EdgeLike {
-    from: EdgeEndpoint;
-    to: EdgeEndpoint;
+  export interface ProposedLine {
+    id: string;
+    fromConnectorId: string;
+    toConnectorId: string;
+    payload?: unknown;
   }
-  export interface EdgeConnectIntentEvent {
-    from: EdgeEndpoint;
-    to: EdgeEndpoint;
+  export interface LineEndpointUpdate {
+    id: string;
+    toConnectorId: string;
+  }
+  export interface LineChangeRequest {
+    intent: 'connect' | 'disconnect' | 'replace' | 'reconnect';
+    add: readonly ProposedLine[];
+    remove: readonly string[];
+    update: readonly LineEndpointUpdate[];
+  }
+  export interface ReconciliationError {
+    code: string;
+    lineId?: string;
+    nodeId?: string;
+    connectorId?: string;
+    message: string;
+  }
+
+  // ---- Connector rules (symmetric limits; line-aware admission) ----
+  export type ConnectionLimit = number | 'unlimited';
+  export interface ConnectionProposal {
+    line: LineMirror;
     source: ConnectorMirror;
     target: ConnectorMirror;
-    origin: 'gesture';
+    phase: 'candidate' | 'drop';
   }
-  export interface EdgeDisconnectIntentEvent {
-    from: EdgeEndpoint;
-    to: EdgeEndpoint;
-    source: ConnectorMirror;
-    target: ConnectorMirror;
-    reason: 'gesture' | 'replacement';
+  export interface ConnectorRules {
+    maxOutgoing: ConnectionLimit;
+    maxIncoming: ConnectionLimit;
+    reconnect: boolean;
+    allowParallel: boolean;
+    onFull: 'reject' | 'replace-oldest';
+    isValidConnection?: (proposal: ConnectionProposal) => boolean;
   }
-  export interface NodePosition {
+
+  // ---- Geometry observation (SnapLine owns live and settled geometry) ----
+  export interface NodeGeometry {
     node: NodeMirror;
     x: number;
     y: number;
+    width: number;
+    height: number;
   }
-  export interface NodeDragCommitEvent {
-    node: NodeMirror;
-    pointerId: number;
-    position: { x: number; y: number };
-    nodes: NodePosition[];
+  export interface GeometryChangeEvent {
+    nodes: readonly NodeGeometry[];
   }
   export interface NodeResizeEvent {
     node: NodeMirror;
@@ -66,18 +93,13 @@ declare module '@snap-engine/snapline' {
     peer: ConnectorMirror;
     line: LineMirror;
     role: 'source' | 'target';
-    origin: 'gesture' | 'programmatic';
+    origin: 'gesture' | 'hydration';
   }
   export interface ConnectorDisconnectionEvent extends Omit<ConnectorConnectionEvent, 'origin'> {
     reason: 'gesture' | 'replacement' | 'programmatic' | 'teardown';
   }
-  export interface ConnectorCallbacks {
-    canConnect?: (event: { source: ConnectorMirror; target: ConnectorMirror }) => boolean;
-    onConnect?: (event: ConnectorConnectionEvent) => void;
-    onDisconnect?: (event: ConnectorDisconnectionEvent) => void;
-    [key: string]: unknown;
-  }
   export class NodeMirror {
+    readonly nodeId: string;
     element: HTMLElement | null;
     metadata: SnapLineMetadata;
     worldTransform: { x: number; y: number };
@@ -85,22 +107,19 @@ declare module '@snap-engine/snapline' {
     remeasureDomGeometry(): void;
   }
   export class ConnectorMirror {
+    readonly connectorId: string;
     metadata: SnapLineMetadata;
-    outgoingLines: LineMirror[];
-    incomingLines: LineMirror[];
+    readonly outgoingLines: readonly LineMirror[];
+    readonly incomingLines: readonly LineMirror[];
     requestDomGeometrySync(): boolean;
-    connectToConnector(options: {
-      target: ConnectorMirror;
-      line?: LineMirror | null;
-      origin?: 'gesture' | 'programmatic';
-    }): boolean;
-    deleteLine(index: number, reason?: string): LineMirror | null;
   }
   export class LineMirror {
-    id: string;
-    isDeleteRequested: boolean;
-    start: ConnectorMirror;
-    target: ConnectorMirror | null;
+    readonly id: string;
+    readonly lineId: string;
+    readonly isDeleteRequested: boolean;
+    readonly start: ConnectorMirror;
+    readonly target: ConnectorMirror | null;
+    readonly payload: unknown;
   }
   export interface PlacementSnapshot<T> {
     active: boolean;
@@ -162,28 +181,53 @@ declare module '@snap-engine/snapsort-svelte' {
 
 declare module '@snap-engine/snapline-svelte' {
   import type { Component } from 'svelte';
-  import type { ConnectorMirror } from '@snap-engine/snapline';
-  export const Node: Component<any>;
-  export const Group: Component<any>;
+  import type {
+    ConnectorMirror,
+    ConnectorRules,
+    GeometryChangeEvent,
+    LineChangeRequest,
+    LineRecord,
+    ReconciliationError,
+    SnapLineMetadata,
+  } from '@snap-engine/snapline';
+  export const Node: Component<
+    {
+      id?: string;
+      className?: string;
+      x?: number;
+      y?: number;
+      metadata?: SnapLineMetadata;
+      callbacks?: Record<string, unknown>;
+      onGeometryChanged?: (event: GeometryChangeEvent) => void;
+      [key: string]: unknown;
+    },
+    { getNodeObject(): unknown },
+    'this'
+  >;
+  export const Group: Component<{
+    id?: string;
+    onGeometryChanged?: (event: GeometryChangeEvent) => void;
+    [key: string]: unknown;
+  }>;
   export const Connector: Component<
-    any,
+    {
+      id?: string;
+      name: string;
+      rules?: Partial<ConnectorRules>;
+      metadata?: SnapLineMetadata;
+      data?: Record<string, string>;
+      [key: string]: unknown;
+    },
     { object(): ConnectorMirror },
     'this'
   >;
   export const Line: Component<any>;
   export const Select: Component<any>;
   export const Placement: Component<any>;
-  export const EdgeSync: Component<{
-    edges: readonly import('@snap-engine/snapline').EdgeLike[];
-    identity: (
-      connector: ConnectorMirror,
-    ) => import('@snap-engine/snapline').EdgeEndpoint | null;
-    onEdgeConnect?: (
-      event: import('@snap-engine/snapline').EdgeConnectIntentEvent,
-    ) => void;
-    onEdgeDisconnect?: (
-      event: import('@snap-engine/snapline').EdgeDisconnectIntentEvent,
-    ) => void;
+  export const ControlledGraph: Component<{
+    lines: readonly LineRecord[];
+    onLineChangeRequest: (request: LineChangeRequest) => void;
+    onDiagnosticsChanged?: (diagnostics: readonly ReconciliationError[]) => void;
   }>;
 }
 

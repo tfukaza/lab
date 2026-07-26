@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Node } from '@snap-engine/snapline-svelte';
-import type { NodeMirror, NodeDragCommitEvent } from '@snap-engine/snapline';
+import type { GeometryChangeEvent, NodeMirror } from '@snap-engine/snapline';
 import { onDestroy, onMount, setContext, type Snippet } from 'svelte';
 import { moveNodes, removeNode } from '../graph/store.js';
 import { NODE_KIND_LABELS, type NodeKind } from '../graph/types.js';
@@ -39,7 +39,7 @@ onDestroy(() => {
   unregisterDragHandle?.();
 });
 
-function persistPosition(event: NodeDragCommitEvent): void {
+function persistPosition(event: GeometryChangeEvent): void {
   moveNodes(
     event.nodes.flatMap(({ node, x, y }) => {
       const id = node.metadata.nodeId;
@@ -60,11 +60,12 @@ const nodeCallbacks = {
   bind:this={nodeRef}
   className="graph-node node"
   LineSvelteComponent={TypedLine}
+  id={nodeId}
   {x}
   {y}
   metadata={{ nodeId }}
   callbacks={nodeCallbacks}
-  onDragCommit={persistPosition}
+  onGeometryChanged={persistPosition}
 >
   <header
     bind:this={headerEl}

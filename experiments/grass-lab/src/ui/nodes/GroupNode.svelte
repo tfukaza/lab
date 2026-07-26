@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Group } from '@snap-engine/snapline-svelte';
-import type { GroupMembershipEvent, NodeDragCommitEvent, NodeResizeEvent } from '@snap-engine/snapline';
+import type { GeometryChangeEvent, GroupMembershipEvent } from '@snap-engine/snapline';
 import { tick } from 'svelte';
 import type { GraphNode } from '../graph/types.js';
 import { moveNodes, removeNode, setGroupBounds, setGroupLabel } from '../graph/store.js';
@@ -10,13 +10,19 @@ let editingTitle = $state(false);
 let titleDraft = $state('');
 let titleInput: HTMLInputElement | null = $state(null);
 
-function persistPosition(event: NodeDragCommitEvent): void {
-  moveNodes(
-    event.nodes.flatMap(({ node: moved, x, y }) => {
-      const id = moved.metadata.nodeId;
-      return typeof id === 'string' ? [{ id, x, y }] : [];
-    }),
-  );
+function persistGeometry(event: GeometryChangeEvent): void {
+  const moves: { id: string; x: number; y: number }[] = [];
+  for (const entry of event.nodes) {
+    const id = entry.node.metadata.nodeId;
+    if (typeof id !== 'string') continue;
+    if (id === node.id) {
+      // The group persists its full bounds whether it was dragged or resized.
+      setGroupBounds(node.id, entry.x, entry.y, entry.width, entry.height);
+    } else {
+      moves.push({ id, x: entry.x, y: entry.y });
+    }
+  }
+  if (moves.length > 0) moveNodes(moves);
 }
 
 // Membership is live (never persisted); the framework hands us the member's
@@ -25,10 +31,6 @@ function onMembershipChange(event: GroupMembershipEvent): void {
   for (const member of event.added) member.element?.setAttribute('data-group-member', 'true');
   for (const member of event.removed) member.element?.removeAttribute('data-group-member');
 }
-function onResizeCommit(event: NodeResizeEvent): void {
-  setGroupBounds(node.id, event.x, event.y, event.width, event.height);
-}
-
 function beginTitleEdit(event?: MouseEvent | KeyboardEvent): void {
   event?.preventDefault();
   event?.stopPropagation();
@@ -107,8 +109,8 @@ const nodeCallbacks = {
   metadata={{ nodeId: node.id }}
   callbacks={nodeCallbacks}
   {onMembershipChange}
-  {onResizeCommit}
-  onDragCommit={persistPosition}
+  id={node.id}
+  onGeometryChanged={persistGeometry}
 >
   <button class="delete-group" aria-label={`Delete ${node.label}`} onclick={() => removeNode(node.id)}>✕</button>
 </Group>

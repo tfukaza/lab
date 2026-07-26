@@ -140,6 +140,35 @@ export function addEdge(from: { node: string; port: string }, to: { node: string
   });
 }
 
+/**
+ * Apply one atomic snapline LineChangeRequest to the edge document.
+ * Adopting the proposed ids settles the staged lines in place.
+ */
+export function applyLineChange(change: {
+  remove: readonly string[];
+  update: readonly { id: string; to: { node: string; port: string } }[];
+  add: readonly {
+    id: string;
+    from: { node: string; port: string };
+    to: { node: string; port: string };
+  }[];
+}): void {
+  if (change.remove.length === 0 && change.update.length === 0 && change.add.length === 0) {
+    return;
+  }
+  mutate('rebuild', (doc) => {
+    doc.edges = doc.edges.filter((edge) => !change.remove.includes(edge.id));
+    for (const update of change.update) {
+      const edge = doc.edges.find((candidate) => candidate.id === update.id);
+      if (edge) edge.to = { ...update.to };
+    }
+    for (const added of change.add) {
+      if (doc.edges.some((candidate) => candidate.id === added.id)) continue;
+      doc.edges.push({ id: added.id, from: { ...added.from }, to: { ...added.to } });
+    }
+  });
+}
+
 export function removeEdgeAt(toNode: string, toPort: string): void {
   if (!currentGraph().edges.some((edge) => edge.to.node === toNode && edge.to.port === toPort)) return;
   mutate('rebuild', (doc) => {
