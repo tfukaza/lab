@@ -48,10 +48,10 @@ npm run test:e2e
 npm run build
 ```
 
-The production build writes the homepage and Painterly Shader to `dist/`, and
-also builds Interview Prep as a server-backed SvelteKit application. Interview
-Prep requires server routing because its OpenAI and Deepgram keys remain
-private.
+The production build writes the homepage and Painterly Shader to `dist/`.
+Interview Prep is currently marked Coming Soon and is excluded from the public
+static deployment. It remains a server-backed SvelteKit application and can be
+built independently with `npm run build --workspace @exist-lab/interview`.
 
 Set `VITE_SITE_URL` to the deployment origin (for example,
 `https://lab.example.com`) so Open Graph, Twitter-card, and canonical metadata

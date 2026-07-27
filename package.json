@@ -16,7 +16,7 @@
     "dev:interview": "npm run dev --workspace @exist-lab/interview -- --host 127.0.0.1 --port 5175",
     "generate:og": "node scripts/generate-social-images.mjs",
     "preview": "vite preview",
-    "build": "npm run build --workspace @exist-lab/home && npm run build --workspace @exist-lab/painterly-shader && npm run build --workspace @exist-lab/interview",
+    "build": "npm run build --workspace @exist-lab/home && npm run build --workspace @exist-lab/painterly-shader",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspace @exist-lab/painterly-shader && npm run test:unit --workspace @exist-lab/interview",
     "test:e2e:home": "npm run test:e2e --workspace @exist-lab/home",
