@@ -1,5 +1,6 @@
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial.js';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture.js';
+import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import { Color3 } from '@babylonjs/core/Maths/math.color.js';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import type { Scene } from '@babylonjs/core/scene.js';
@@ -1003,6 +1004,24 @@ export function applyPainterlyParams(material: ShaderMaterial, params: Painterly
   material.setFloat('uLightKuwaharaRadius', params.lightingKuwaharaRadius);
 }
 
+const painterlyBaseColorFallbackTextures = new WeakMap<Scene, RawTexture>();
+
+function painterlyBaseColorFallbackTexture(scene: Scene): RawTexture {
+  const existing = painterlyBaseColorFallbackTextures.get(scene);
+  if (existing) return existing;
+  const texture = RawTexture.CreateRGBATexture(
+    new Uint8Array([255, 255, 255, 255]),
+    1,
+    1,
+    scene,
+    false,
+    false,
+  );
+  texture.name = 'painterly-base-color-fallback';
+  painterlyBaseColorFallbackTextures.set(scene, texture);
+  return texture;
+}
+
 /**
  * Select an optional UV-mapped base-color texture.
  *
@@ -1014,9 +1033,15 @@ export function setPainterlyBaseColorTexture(
   material: ShaderMaterial,
   texture: BaseTexture | null,
 ): void {
-  if (texture) {
-    material.setTexture('uBaseColorTex', texture);
-  }
+  // Keep the 2D sampler explicitly bound even when the solid-color branch is
+  // active. Otherwise it aliases the cubemap sampler's default texture unit;
+  // WebGL rejects the draw because one unit cannot serve sampler2D and
+  // samplerCube simultaneously. The removed textured showcase asset used to
+  // mask this by incidentally binding uBaseColorTex for the shared effect.
+  material.setTexture(
+    'uBaseColorTex',
+    texture ?? painterlyBaseColorFallbackTexture(material.getScene()),
+  );
   material.setFloat('uBaseColorTextureEnabled', texture ? 1 : 0);
 }
 
