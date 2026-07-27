@@ -25,6 +25,8 @@ import {
 } from './showcase-effects-shaders.js';
 
 export {
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL,
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL,
   SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL,
   SHOWCASE_EFFECTS_SOURCE_GLSL,
 } from './showcase-effects-shaders.js';
@@ -38,6 +40,14 @@ export enum ShowcaseSourceAttachment {
 }
 
 export const SHOWCASE_SOURCE_ATTACHMENT_COUNT = 5;
+export const SHOWCASE_BLOOM_SOURCE_ATTACHMENT_COUNT = 2;
+
+export enum ShowcaseBloomSourceAttachment {
+  Emission = 0,
+  Metadata = 1,
+}
+
+export type ShowcaseSourceLayout = 'bloom' | 'full';
 
 export const SHOWCASE_EFFECTS_DEBUG_VIEWS = [
   'final-composite',
@@ -114,6 +124,7 @@ const DEPTH_UNIFORM_NAMES = [
   'uReverseDepth',
   'uSceneDepthEncoding',
   'uHasSceneDepth',
+  'uSourceMetadataPacked',
 ] as const;
 
 const DEPTH_SAMPLER_NAMES = ['uSceneDepth'] as const;
@@ -130,6 +141,12 @@ const DEBUG_VIEW_INDEX: Record<ShowcaseEffectsDebugView, number> = {
   kuwahara: 8,
   bloom: 9,
 };
+
+// Selective bloom is deliberately low-frequency. Keeping its extract and blur
+// chain at quarter resolution preserves the full-resolution beauty/source
+// depth contract while reducing those three full-screen passes to 1/16th of
+// the display pixel count.
+const SHOWCASE_BLOOM_RENDER_SCALE = 0.25;
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.max(minimum, Math.min(maximum, value));
@@ -166,6 +183,46 @@ function normalizeSettings(
       16,
     ),
   };
+}
+
+export interface ShowcaseEffectsFilterTargetNeeds {
+  color: boolean;
+  emission: boolean;
+}
+
+/**
+ * Full-resolution filter targets are optional storage, not baseline pipeline
+ * resources. This pure predicate keeps their allocation and release policy
+ * explicit and directly testable.
+ */
+export function showcaseEffectsFilterTargetNeeds(
+  settings: Readonly<ShowcaseEffectsSettings>,
+  debugView: ShowcaseEffectsDebugView,
+): ShowcaseEffectsFilterTargetNeeds {
+  if (!settings.enabled) return { color: false, emission: false };
+  const finalFilter = settings.finalKuwaharaStrength > 0.001;
+  const bloom =
+    settings.selectiveBloomIntensity > 0.001 || debugView === 'bloom';
+  return {
+    color: finalFilter || debugView === 'kuwahara',
+    emission: finalFilter && bloom,
+  };
+}
+
+/**
+ * Full source color is only needed by the final Kuwahara filter and its two
+ * color diagnostics. Emission, coverage, depth, object ID, scene depth,
+ * depth-delta, and bloom diagnostics all fit the compact bloom layout.
+ */
+export function showcaseEffectsSourceLayout(
+  settings: Readonly<ShowcaseEffectsSettings>,
+  debugView: ShowcaseEffectsDebugView,
+): ShowcaseSourceLayout {
+  return settings.finalKuwaharaStrength > 0.001 ||
+    debugView === 'source-color' ||
+    debugView === 'kuwahara'
+    ? 'full'
+    : 'bloom';
 }
 
 function renderTextureType(engine: AbstractEngine): number | null {
@@ -233,7 +290,7 @@ function createEffectWrapper(
 export class ShowcaseEffectsPipeline {
   readonly supported: boolean;
   readonly unsupportedReason: string | null;
-  readonly sourceTarget: MultiRenderTarget | null;
+  sourceTarget: MultiRenderTarget | null;
   readonly compositePostProcess: PostProcess | null;
 
   private readonly scene: Scene;
@@ -245,10 +302,13 @@ export class ShowcaseEffectsPipeline {
     | (() => BaseTexture | null)
     | null;
   private readonly externalSceneDepthEncoding: ShowcaseSceneDepthEncoding;
+  private readonly targetType: number | null;
+  private readonly preciseDepthType: number | null;
+  private readonly sourceSamples: number;
   private readonly registrations = new Map<number, SourceRegistration>();
   private readonly renderer: EffectRenderer | null;
-  private readonly filteredColorTarget: RenderTargetTexture | null;
-  private readonly filteredEmissionTarget: RenderTargetTexture | null;
+  private filteredColorTarget: RenderTargetTexture | null = null;
+  private filteredEmissionTarget: RenderTargetTexture | null = null;
   private readonly bloomTargetA: MultiRenderTarget | null;
   private readonly bloomTargetB: MultiRenderTarget | null;
   private readonly kuwaharaEffect: EffectWrapper | null;
@@ -259,12 +319,16 @@ export class ShowcaseEffectsPipeline {
   private readonly compositeEffect: EffectWrapper | null;
 
   private settings: ShowcaseEffectsSettings;
+  private sourceLayout: ShowcaseSourceLayout = 'bloom';
   private debugView: ShowcaseEffectsDebugView =
     DEFAULT_SHOWCASE_EFFECTS_DEBUG_VIEW;
+  private requestedCamera: Camera | null = null;
+  private requestedPostProcessIndex = 0;
   private attachedCamera: Camera | null = null;
   private width = 1;
   private height = 1;
   private disposed = false;
+  private resizePending = false;
   private resizeObserver: Observer<AbstractEngine> | null = null;
   private sceneDepthAvailable = false;
   private lastKuwaharaReady = false;
@@ -282,11 +346,16 @@ export class ShowcaseEffectsPipeline {
       options.sceneDepthEncoding ?? 'hardware';
 
     const caps = this.engine.getCaps();
-    const requestedSourceSamples = clamp(options.sourceSamples ?? 4, 1, 4);
+    const requestedSourceSamples = clamp(options.sourceSamples ?? 1, 1, 4);
     const targetType = renderTextureType(this.engine);
+    this.targetType = targetType;
     const preciseDepthType = caps.textureFloatRender
       ? Constants.TEXTURETYPE_FLOAT
       : null;
+    this.preciseDepthType = preciseDepthType;
+    this.sourceSamples = caps.supportFloatTexturesResolve
+      ? Math.min(requestedSourceSamples, caps.maxMSAASamples)
+      : 1;
     const webGlContext = (
       this.engine as AbstractEngine & { _gl?: WebGL2RenderingContext }
     )._gl;
@@ -368,83 +437,11 @@ export class ShowcaseEffectsPipeline {
     }
 
     this.updateRenderSize();
-    const samplingModes = new Array<number>(
-      SHOWCASE_SOURCE_ATTACHMENT_COUNT,
-    ).fill(Texture.BILINEAR_SAMPLINGMODE);
-    const types = [
-      targetType,
-      targetType,
-      targetType,
-      preciseDepthType,
-      targetType,
-    ];
-    const formats = [
-      Constants.TEXTUREFORMAT_RGBA,
-      Constants.TEXTUREFORMAT_RGBA,
-      Constants.TEXTUREFORMAT_R,
-      Constants.TEXTUREFORMAT_R,
-      Constants.TEXTUREFORMAT_R,
-    ];
-    const samples = caps.supportFloatTexturesResolve
-      ? Math.min(requestedSourceSamples, caps.maxMSAASamples)
-      : 1;
-
-    this.sourceTarget = new MultiRenderTarget(
-      `${this.name}-source`,
-      { width: this.width, height: this.height },
-      SHOWCASE_SOURCE_ATTACHMENT_COUNT,
-      scene,
-      {
-        generateMipMaps: false,
-        generateDepthBuffer: true,
-        generateStencilBuffer: false,
-        defaultType: targetType,
-        types,
-        formats,
-        samplingModes,
-        samples,
-        drawOnlyOnFirstAttachmentByDefault: false,
-      },
-      ['color', 'emission', 'coverage', 'view-depth', 'object-id'],
+    this.sourceLayout = showcaseEffectsSourceLayout(
+      this.settings,
+      this.debugView,
     );
-    this.sourceTarget.clearColor = new Color4(0, 0, 0, 0);
-    this.sourceTarget.renderList = [];
-    this.sourceTarget.renderParticles = false;
-    this.sourceTarget.renderSprites = false;
-    this.sourceTarget.ignoreCameraViewport = true;
-    this.sourceTarget.refreshRate =
-      RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME;
-
-    this.filteredColorTarget = new RenderTargetTexture(
-      `${this.name}-kuwahara`,
-      { width: this.width, height: this.height },
-      scene,
-      {
-        generateMipMaps: false,
-        doNotChangeAspectRatio: true,
-        type: targetType,
-        format: Constants.TEXTUREFORMAT_RGBA,
-        samplingMode: Texture.BILINEAR_SAMPLINGMODE,
-        generateDepthBuffer: false,
-        generateStencilBuffer: false,
-      },
-    );
-    this.filteredColorTarget.noPrePassRenderer = true;
-    this.filteredEmissionTarget = new RenderTargetTexture(
-      `${this.name}-emission-kuwahara`,
-      { width: this.width, height: this.height },
-      scene,
-      {
-        generateMipMaps: false,
-        doNotChangeAspectRatio: true,
-        type: targetType,
-        format: Constants.TEXTUREFORMAT_RGBA,
-        samplingMode: Texture.BILINEAR_SAMPLINGMODE,
-        generateDepthBuffer: false,
-        generateStencilBuffer: false,
-      },
-    );
-    this.filteredEmissionTarget.noPrePassRenderer = true;
+    this.sourceTarget = this.createSourceTarget(this.sourceLayout);
 
     this.bloomTargetA = this.createBloomTarget(
       `${this.name}-bloom-a`,
@@ -533,6 +530,7 @@ export class ShowcaseEffectsPipeline {
         'uBloomReady',
         'uBloomIntensity',
         'uDebugView',
+        'uFullSource',
         ...DEPTH_UNIFORM_NAMES,
       ],
       [
@@ -569,7 +567,7 @@ export class ShowcaseEffectsPipeline {
     this.compositePostProcess.onActivateObservable.add(() => {
       // Defensive fallback for the first allocation and context restoration.
       if (this.ensureManagedBeautyDepth(true)) {
-        this.updateRenderSize();
+        this.resizeTargetsIfNeeded();
       }
     });
     this.compositePostProcess.onApplyObservable.add((effect) => {
@@ -584,7 +582,7 @@ export class ShowcaseEffectsPipeline {
     if (camera && options.attachToCamera !== false) {
       this.attach(camera, options.postProcessIndex ?? 0);
     }
-    this.updateEnabledState();
+    this.syncEnabledState();
   }
 
   get sourceRenderPassId(): number | null {
@@ -601,6 +599,15 @@ export class ShowcaseEffectsPipeline {
 
   get currentDebugView(): ShowcaseEffectsDebugView {
     return this.debugView;
+  }
+
+  /**
+   * True only while both the auxiliary MRT and composite post-process are
+   * attached to the requested camera. Disabled pipelines retain their camera
+   * request so post-process ordering can be restored without reactivating them.
+   */
+  get isActive(): boolean {
+    return this.attachedCamera !== null;
   }
 
   get registrationHooks(): ShowcaseSourceRegistrationHooks | null {
@@ -624,7 +631,6 @@ export class ShowcaseEffectsPipeline {
       material: auxiliaryMaterial,
     });
     this.sourceTarget.setMaterialForRendering(mesh, auxiliaryMaterial);
-    this.sourceTarget.resetRefreshCounter();
     return () => this.unregisterMesh(mesh);
   }
 
@@ -640,19 +646,34 @@ export class ShowcaseEffectsPipeline {
   }
 
   setSettings(settings: Partial<ShowcaseEffectsSettings>): void {
+    const wasEnabled = this.settings.enabled;
     this.settings = normalizeSettings(settings, this.settings);
-    this.updateEnabledState();
+    this.syncSourceLayout();
+    this.releaseUnusedFilterTargets();
+    if (
+      this.settings.enabled !== wasEnabled ||
+      (this.settings.enabled &&
+        !this.attachedCamera &&
+        this.requestedCamera !== null)
+    ) {
+      this.syncEnabledState();
+    }
   }
 
   setEnabled(enabled: boolean): void {
     this.setSettings({ enabled });
   }
 
+  /** Alias that makes the render-lifecycle consequence explicit to callers. */
+  setActive(active: boolean): void {
+    this.setEnabled(active);
+  }
+
   setDebugView(debugView: ShowcaseEffectsDebugView): void {
+    if (debugView === this.debugView) return;
     this.debugView = debugView;
-    if (debugView !== DEFAULT_SHOWCASE_EFFECTS_DEBUG_VIEW) {
-      this.sourceTarget?.resetRefreshCounter();
-    }
+    this.syncSourceLayout();
+    this.releaseUnusedFilterTargets();
   }
 
   attach(camera: Camera, postProcessIndex = 0): boolean {
@@ -662,50 +683,36 @@ export class ShowcaseEffectsPipeline {
         'Managed showcase depth requires the composite post-process at camera index 0',
       );
     }
-    this.detach();
-    camera.attachPostProcess(this.compositePostProcess, postProcessIndex);
-    this.attachedCamera = camera;
-    if (this.sourceTarget) {
-      this.sourceTarget.activeCamera = camera;
-      if (!camera.customRenderTargets.includes(this.sourceTarget)) {
-        // Camera targets are gathered after material-owned targets such as
-        // reflection probes, but still complete before the beauty draw.
-        camera.customRenderTargets.push(this.sourceTarget);
-      }
+    // Remember the desired camera even while disabled. DefaultRenderingPipeline
+    // rebuilds can therefore call attach() to restore ordering without making
+    // an inactive showcase pipeline start rendering again.
+    this.requestedCamera = camera;
+    this.requestedPostProcessIndex = postProcessIndex;
+    if (!this.settings.enabled) {
+      this.detachActive(true);
+      return true;
     }
-    return true;
+
+    // An explicit attach is also an ordering request. Reinsert the PP at the
+    // requested index, but keep the source refresh state unchanged.
+    this.detachActive(false);
+    return this.activateRequestedCamera();
   }
 
   detach(): void {
-    if (this.attachedCamera && this.sourceTarget) {
-      const targetIndex = this.attachedCamera.customRenderTargets.indexOf(
-        this.sourceTarget,
-      );
-      if (targetIndex >= 0) {
-        this.attachedCamera.customRenderTargets.splice(targetIndex, 1);
-      }
-    }
-    if (this.attachedCamera && this.compositePostProcess) {
-      this.attachedCamera.detachPostProcess(this.compositePostProcess);
-    }
-    this.attachedCamera = null;
+    this.requestedCamera = null;
+    this.requestedPostProcessIndex = 0;
+    this.detachActive(true);
+    this.releaseAllFilterTargets();
   }
 
   resize(): void {
     if (this.disposed || !this.sourceTarget) return;
-    this.updateRenderSize();
-    this.sourceTarget.resize({ width: this.width, height: this.height });
-    this.filteredColorTarget?.resize({
-      width: this.width,
-      height: this.height,
-    });
-    this.filteredEmissionTarget?.resize({
-      width: this.width,
-      height: this.height,
-    });
-    const halfSize = this.halfRenderSize();
-    this.bloomTargetA?.resize(halfSize);
-    this.bloomTargetB?.resize(halfSize);
+    if (!this.isActive) {
+      this.resizePending = true;
+      return;
+    }
+    this.resizeTargetsIfNeeded();
   }
 
   dispose(): void {
@@ -744,12 +751,79 @@ export class ShowcaseEffectsPipeline {
     this.sourceTarget?.dispose();
   }
 
+  private createSourceTarget(
+    layout: ShowcaseSourceLayout,
+  ): MultiRenderTarget | null {
+    if (this.targetType === null || this.preciseDepthType === null) {
+      return null;
+    }
+
+    const full = layout === 'full';
+    const attachmentCount = full
+      ? SHOWCASE_SOURCE_ATTACHMENT_COUNT
+      : SHOWCASE_BLOOM_SOURCE_ATTACHMENT_COUNT;
+    const types = full
+      ? [
+          this.targetType,
+          this.targetType,
+          this.targetType,
+          this.preciseDepthType,
+          this.targetType,
+        ]
+      : [this.targetType, this.preciseDepthType];
+    const formats = full
+      ? [
+          Constants.TEXTUREFORMAT_RGBA,
+          Constants.TEXTUREFORMAT_RGBA,
+          Constants.TEXTUREFORMAT_R,
+          Constants.TEXTUREFORMAT_R,
+          Constants.TEXTUREFORMAT_R,
+        ]
+      : [
+          Constants.TEXTUREFORMAT_RGBA,
+          // R = coverage-weighted depth, G = coverage. The weighted object ID
+          // occupies alpha on the RGBA16F emission attachment.
+          Constants.TEXTUREFORMAT_RG,
+        ];
+    const target = new MultiRenderTarget(
+      `${this.name}-source-${layout}`,
+      { width: this.width, height: this.height },
+      attachmentCount,
+      this.scene,
+      {
+        generateMipMaps: false,
+        generateDepthBuffer: true,
+        generateStencilBuffer: false,
+        defaultType: this.targetType,
+        types,
+        formats,
+        samplingModes: new Array<number>(attachmentCount).fill(
+          Texture.BILINEAR_SAMPLINGMODE,
+        ),
+        samples: this.sourceSamples,
+        drawOnlyOnFirstAttachmentByDefault: false,
+      },
+      full
+        ? ['color', 'emission', 'coverage', 'view-depth', 'object-id']
+        : ['emission-object-id', 'depth-coverage'],
+    );
+    target.clearColor = new Color4(0, 0, 0, 0);
+    target.renderList = [];
+    target.renderParticles = false;
+    target.renderSprites = false;
+    target.ignoreCameraViewport = true;
+    target.refreshRate = this.attachedCamera
+      ? RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
+      : RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+    return target;
+  }
+
   private createBloomTarget(
     name: string,
     colorType: number,
     depthType: number,
   ): MultiRenderTarget {
-    const size = this.halfRenderSize();
+    const size = this.bloomRenderSize();
     const target = new MultiRenderTarget(name, size, 2, this.scene, {
       generateMipMaps: false,
       generateDepthBuffer: false,
@@ -768,10 +842,16 @@ export class ShowcaseEffectsPipeline {
     return target;
   }
 
-  private halfRenderSize(): { width: number; height: number } {
+  private bloomRenderSize(): { width: number; height: number } {
     return {
-      width: Math.max(1, Math.ceil(this.width * 0.5)),
-      height: Math.max(1, Math.ceil(this.height * 0.5)),
+      width: Math.max(
+        1,
+        Math.ceil(this.width * SHOWCASE_BLOOM_RENDER_SCALE),
+      ),
+      height: Math.max(
+        1,
+        Math.ceil(this.height * SHOWCASE_BLOOM_RENDER_SCALE),
+      ),
     };
   }
 
@@ -780,12 +860,242 @@ export class ShowcaseEffectsPipeline {
     this.height = Math.max(1, this.engine.getRenderHeight());
   }
 
-  private updateEnabledState(): void {
+  private syncSourceLayout(): void {
+    if (this.disposed || !this.supported) return;
+    const nextLayout = showcaseEffectsSourceLayout(
+      this.settings,
+      this.debugView,
+    );
+    if (nextLayout === this.sourceLayout) return;
+
+    const previousTarget = this.sourceTarget;
+    const nextTarget = this.createSourceTarget(nextLayout);
+    if (!nextTarget) return;
+
+    const camera = this.attachedCamera;
+    const previousIndex =
+      camera && previousTarget
+        ? camera.customRenderTargets.indexOf(previousTarget)
+        : -1;
+    if (camera && previousIndex >= 0) {
+      camera.customRenderTargets.splice(previousIndex, 1);
+    }
+    if (previousTarget) {
+      previousTarget.activeCamera = null;
+      for (const { mesh } of this.registrations.values()) {
+        previousTarget.setMaterialForRendering(mesh, undefined);
+      }
+    }
+
+    this.sourceTarget = nextTarget;
+    this.sourceLayout = nextLayout;
+    for (const { mesh, material } of this.registrations.values()) {
+      nextTarget.renderList?.push(mesh);
+      nextTarget.setMaterialForRendering(mesh, material);
+    }
+
+    if (camera) {
+      nextTarget.activeCamera = camera;
+      nextTarget.refreshRate =
+        RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME;
+      const insertionIndex =
+        previousIndex >= 0
+          ? Math.min(previousIndex, camera.customRenderTargets.length)
+          : camera.customRenderTargets.length;
+      camera.customRenderTargets.splice(insertionIndex, 0, nextTarget);
+    }
+    previousTarget?.dispose();
+  }
+
+  private resizeTargetsIfNeeded(): void {
     if (!this.sourceTarget) return;
-    this.sourceTarget.refreshRate = this.settings.enabled
+    const width = Math.max(1, this.engine.getRenderWidth());
+    const height = Math.max(1, this.engine.getRenderHeight());
+    if (width === this.width && height === this.height) {
+      this.resizePending = false;
+      return;
+    }
+
+    this.width = width;
+    this.height = height;
+    this.sourceTarget.resize({ width, height });
+    this.filteredColorTarget?.resize({ width, height });
+    this.filteredEmissionTarget?.resize({ width, height });
+    const bloomSize = this.bloomRenderSize();
+    this.bloomTargetA?.resize(bloomSize);
+    this.bloomTargetB?.resize(bloomSize);
+    this.resizePending = false;
+  }
+
+  private syncEnabledState(): void {
+    if (this.settings.enabled) {
+      if (!this.attachedCamera) this.activateRequestedCamera();
+      return;
+    }
+    this.detachActive(true);
+    this.releaseAllFilterTargets();
+  }
+
+  private activateRequestedCamera(): boolean {
+    const camera = this.requestedCamera;
+    if (
+      !camera ||
+      !this.compositePostProcess ||
+      !this.sourceTarget ||
+      this.disposed ||
+      !this.settings.enabled
+    ) {
+      return false;
+    }
+
+    this.resizeTargetsIfNeeded();
+    this.setSourceTargetActive(true);
+    camera.attachPostProcess(
+      this.compositePostProcess,
+      this.requestedPostProcessIndex,
+    );
+    this.attachedCamera = camera;
+    this.sourceTarget.activeCamera = camera;
+    if (!camera.customRenderTargets.includes(this.sourceTarget)) {
+      // Camera targets are gathered after material-owned targets such as
+      // reflection probes, but still complete before the beauty draw.
+      camera.customRenderTargets.push(this.sourceTarget);
+    }
+    return true;
+  }
+
+  private detachActive(pauseSource: boolean): void {
+    const camera = this.attachedCamera;
+    if (camera && this.sourceTarget) {
+      const targetIndex = camera.customRenderTargets.indexOf(
+        this.sourceTarget,
+      );
+      if (targetIndex >= 0) {
+        camera.customRenderTargets.splice(targetIndex, 1);
+      }
+      this.sourceTarget.activeCamera = null;
+    }
+    if (camera && this.compositePostProcess) {
+      camera.detachPostProcess(this.compositePostProcess);
+    }
+    this.attachedCamera = null;
+    this.lastKuwaharaReady = false;
+    this.lastEmissionKuwaharaReady = false;
+    this.lastBloomReady = false;
+    if (pauseSource) this.setSourceTargetActive(false);
+  }
+
+  private setSourceTargetActive(active: boolean): void {
+    if (!this.sourceTarget) return;
+    const refreshRate = active
       ? RenderTargetTexture.REFRESHRATE_RENDER_ONEVERYFRAME
       : RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
-    if (this.settings.enabled) this.sourceTarget.resetRefreshCounter();
+    if (this.sourceTarget.refreshRate !== refreshRate) {
+      // Babylon's refreshRate setter resets its counter. Assign only at a real
+      // lifecycle transition; inactive targets are detached before this call.
+      this.sourceTarget.refreshRate = refreshRate;
+    }
+  }
+
+  private createFullResolutionFilterTarget(
+    suffix: string,
+  ): RenderTargetTexture | null {
+    if (this.targetType === null) return null;
+    const target = new RenderTargetTexture(
+      `${this.name}-${suffix}`,
+      { width: this.width, height: this.height },
+      this.scene,
+      {
+        generateMipMaps: false,
+        doNotChangeAspectRatio: true,
+        type: this.targetType,
+        format: Constants.TEXTUREFORMAT_RGBA,
+        samplingMode: Texture.BILINEAR_SAMPLINGMODE,
+        generateDepthBuffer: false,
+        generateStencilBuffer: false,
+      },
+    );
+    target.noPrePassRenderer = true;
+    return target;
+  }
+
+  private ensureFilteredColorTarget(): RenderTargetTexture | null {
+    this.filteredColorTarget ??=
+      this.createFullResolutionFilterTarget('kuwahara');
+    return this.filteredColorTarget;
+  }
+
+  private ensureFilteredEmissionTarget(): RenderTargetTexture | null {
+    this.filteredEmissionTarget ??=
+      this.createFullResolutionFilterTarget('emission-kuwahara');
+    return this.filteredEmissionTarget;
+  }
+
+  private releaseUnusedFilterTargets(): void {
+    const needs = showcaseEffectsFilterTargetNeeds(
+      this.settings,
+      this.debugView,
+    );
+    if (!needs.color) {
+      this.filteredColorTarget?.dispose();
+      this.filteredColorTarget = null;
+    }
+    if (!needs.emission) {
+      this.filteredEmissionTarget?.dispose();
+      this.filteredEmissionTarget = null;
+    }
+  }
+
+  private releaseAllFilterTargets(): void {
+    this.filteredColorTarget?.dispose();
+    this.filteredColorTarget = null;
+    this.filteredEmissionTarget?.dispose();
+    this.filteredEmissionTarget = null;
+  }
+
+  private sourceColorTexture(): Texture | null {
+    if (!this.sourceTarget) return null;
+    return this.sourceTarget.textures[
+      this.sourceLayout === 'full'
+        ? ShowcaseSourceAttachment.Color
+        : ShowcaseBloomSourceAttachment.Metadata
+    ] ?? null;
+  }
+
+  private sourceEmissionTexture(): Texture | null {
+    if (!this.sourceTarget) return null;
+    return this.sourceTarget.textures[
+      this.sourceLayout === 'full'
+        ? ShowcaseSourceAttachment.Emission
+        : ShowcaseBloomSourceAttachment.Emission
+    ] ?? null;
+  }
+
+  private sourceMetadataTexture(): Texture | null {
+    if (!this.sourceTarget) return null;
+    return this.sourceTarget.textures[
+      this.sourceLayout === 'full'
+        ? ShowcaseSourceAttachment.Coverage
+        : ShowcaseBloomSourceAttachment.Metadata
+    ] ?? null;
+  }
+
+  private sourceDepthTexture(): Texture | null {
+    if (!this.sourceTarget) return null;
+    return this.sourceTarget.textures[
+      this.sourceLayout === 'full'
+        ? ShowcaseSourceAttachment.ViewDepth
+        : ShowcaseBloomSourceAttachment.Metadata
+    ] ?? null;
+  }
+
+  private sourceObjectIdTexture(): Texture | null {
+    if (!this.sourceTarget) return null;
+    return this.sourceTarget.textures[
+      this.sourceLayout === 'full'
+        ? ShowcaseSourceAttachment.ObjectId
+        : ShowcaseBloomSourceAttachment.Emission
+    ] ?? null;
   }
 
   private bindEffects(): void {
@@ -804,15 +1114,15 @@ export class ShowcaseEffectsPipeline {
       const effect = this.kuwaharaEffect!.effect;
       effect.setTexture(
         'uSourceColor',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.Color]!,
+        this.sourceColorTexture(),
       );
       effect.setTexture(
         'uCoverage',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.Coverage]!,
+        this.sourceMetadataTexture(),
       );
       effect.setTexture(
         'uSourceDepth',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.ViewDepth]!,
+        this.sourceDepthTexture(),
       );
       effect.setFloat2(
         'uRadiusUv',
@@ -828,15 +1138,15 @@ export class ShowcaseEffectsPipeline {
       const effect = this.emissionKuwaharaEffect!.effect;
       effect.setTexture(
         'uSourceColor',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.Emission]!,
+        this.sourceEmissionTexture(),
       );
       effect.setTexture(
         'uCoverage',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.Coverage]!,
+        this.sourceMetadataTexture(),
       );
       effect.setTexture(
         'uSourceDepth',
-        this.sourceTarget!.textures[ShowcaseSourceAttachment.ViewDepth]!,
+        this.sourceDepthTexture(),
       );
       const displaySize = this.displayRenderSize();
       effect.setFloat2(
@@ -854,7 +1164,7 @@ export class ShowcaseEffectsPipeline {
         'uEmission',
         this.lastEmissionKuwaharaReady
           ? this.filteredEmissionTarget!
-          : this.sourceTarget!.textures[ShowcaseSourceAttachment.Emission]!,
+          : this.sourceEmissionTexture(),
       );
       effect.setFloat(
         'uEmissionIsPremultiplied',
@@ -874,11 +1184,11 @@ export class ShowcaseEffectsPipeline {
         effect.setTexture('uBloomColor', input.textures[0]!);
         effect.setTexture('uBloomDepth', input.textures[1]!);
         this.bindSourceMetadata(effect);
-        const halfSize = this.halfRenderSize();
+        const bloomSize = this.bloomRenderSize();
         effect.setFloat2(
           'uDirectionUv',
-          horizontal ? 1 / halfSize.width : 0,
-          horizontal ? 0 : 1 / halfSize.height,
+          horizontal ? 1 / bloomSize.width : 0,
+          horizontal ? 0 : 1 / bloomSize.height,
         );
         effect.setFloat(
           'uRadiusPixels',
@@ -886,7 +1196,7 @@ export class ShowcaseEffectsPipeline {
             (horizontal
               ? this.width / this.displayRenderSize().width
               : this.height / this.displayRenderSize().height) *
-            0.5,
+            SHOWCASE_BLOOM_RENDER_SCALE,
         );
         this.bindDepth(effect);
       });
@@ -897,14 +1207,8 @@ export class ShowcaseEffectsPipeline {
 
   private bindSourceMetadata(effect: Effect): void {
     if (!this.sourceTarget) return;
-    effect.setTexture(
-      'uCoverage',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.Coverage]!,
-    );
-    effect.setTexture(
-      'uSourceDepth',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.ViewDepth]!,
-    );
+    effect.setTexture('uCoverage', this.sourceMetadataTexture());
+    effect.setTexture('uSourceDepth', this.sourceDepthTexture());
   }
 
   private displayRenderSize(): { width: number; height: number } {
@@ -931,6 +1235,10 @@ export class ShowcaseEffectsPipeline {
         ? 0
         : 1,
     );
+    effect.setFloat(
+      'uSourceMetadataPacked',
+      this.sourceLayout === 'bloom' ? 1 : 0,
+    );
 
     if (this.usesExternalSceneDepth) {
       const texture =
@@ -941,8 +1249,7 @@ export class ShowcaseEffectsPipeline {
       effect.setTexture(
         'uSceneDepth',
         texture ??
-          this.sourceTarget?.textures[ShowcaseSourceAttachment.Coverage] ??
-          null,
+          this.sourceMetadataTexture(),
       );
     } else if (!this.prePassIsActive()) {
       const depthTexture =
@@ -953,8 +1260,7 @@ export class ShowcaseEffectsPipeline {
       this.sceneDepthAvailable = false;
       effect.setTexture(
         'uSceneDepth',
-        this.sourceTarget?.textures[ShowcaseSourceAttachment.Coverage] ??
-          null,
+        this.sourceMetadataTexture(),
       );
     }
     effect.setFloat('uHasSceneDepth', this.sceneDepthAvailable ? 1 : 0);
@@ -964,8 +1270,6 @@ export class ShowcaseEffectsPipeline {
     if (
       !this.renderer ||
       !this.sourceTarget ||
-      !this.filteredColorTarget ||
-      !this.filteredEmissionTarget ||
       !this.bloomTargetA ||
       !this.bloomTargetB ||
       !this.kuwaharaEffect ||
@@ -978,33 +1282,39 @@ export class ShowcaseEffectsPipeline {
     }
 
     const depthUsable = this.hasUsableSceneDepth();
-    const wantsKuwahara =
-      this.settings.enabled &&
-      depthUsable &&
-      (this.settings.finalKuwaharaStrength > 0.001 ||
-        this.debugView === 'kuwahara');
+    const filterTargetNeeds = showcaseEffectsFilterTargetNeeds(
+      this.settings,
+      this.debugView,
+    );
+    const wantsKuwahara = depthUsable && filterTargetNeeds.color;
     const wantsBloom =
       this.settings.enabled &&
       depthUsable &&
       (this.settings.selectiveBloomIntensity > 0.001 ||
         this.debugView === 'bloom');
 
+    const filteredColorTarget = wantsKuwahara
+      ? this.ensureFilteredColorTarget()
+      : null;
     this.lastKuwaharaReady =
-      wantsKuwahara && this.kuwaharaEffect.isReady();
-    if (this.lastKuwaharaReady) {
-      this.renderer.render(this.kuwaharaEffect, this.filteredColorTarget);
+      filteredColorTarget !== null && this.kuwaharaEffect.isReady();
+    if (this.lastKuwaharaReady && filteredColorTarget) {
+      this.renderer.render(this.kuwaharaEffect, filteredColorTarget);
     }
 
+    const filteredEmissionTarget =
+      wantsBloom && filterTargetNeeds.emission
+        ? this.ensureFilteredEmissionTarget()
+        : null;
     this.lastEmissionKuwaharaReady =
-      wantsBloom &&
-      this.settings.finalKuwaharaStrength > 0.001 &&
+      filteredEmissionTarget !== null &&
       this.emissionKuwaharaEffect.isReady();
-    if (this.lastEmissionKuwaharaReady) {
+    if (this.lastEmissionKuwaharaReady && filteredEmissionTarget) {
       // The material's final Kuwahara pass precedes selective bloom, so the
       // regular and exaggerated specular emission follows the same filter.
       this.renderer.render(
         this.emissionKuwaharaEffect,
-        this.filteredEmissionTarget,
+        filteredEmissionTarget,
       );
     }
 
@@ -1047,27 +1357,15 @@ export class ShowcaseEffectsPipeline {
       );
     }
 
+    effect.setTexture('uSourceColor', this.sourceColorTexture());
+    effect.setTexture('uEmission', this.sourceEmissionTexture());
+    effect.setTexture('uCoverage', this.sourceMetadataTexture());
+    effect.setTexture('uSourceDepth', this.sourceDepthTexture());
+    effect.setTexture('uObjectId', this.sourceObjectIdTexture());
     effect.setTexture(
-      'uSourceColor',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.Color]!,
+      'uFilteredColor',
+      this.filteredColorTarget ?? this.sourceColorTexture(),
     );
-    effect.setTexture(
-      'uEmission',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.Emission]!,
-    );
-    effect.setTexture(
-      'uCoverage',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.Coverage]!,
-    );
-    effect.setTexture(
-      'uSourceDepth',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.ViewDepth]!,
-    );
-    effect.setTexture(
-      'uObjectId',
-      this.sourceTarget.textures[ShowcaseSourceAttachment.ObjectId]!,
-    );
-    effect.setTexture('uFilteredColor', this.filteredColorTarget);
     effect.setTexture('uBloomColor', this.bloomTargetA.textures[0]!);
     effect.setTexture('uBloomDepth', this.bloomTargetA.textures[1]!);
     this.bindDepth(effect);
@@ -1082,6 +1380,7 @@ export class ShowcaseEffectsPipeline {
       this.settings.selectiveBloomIntensity,
     );
     effect.setFloat('uDebugView', DEBUG_VIEW_INDEX[this.debugView]);
+    effect.setFloat('uFullSource', this.sourceLayout === 'full' ? 1 : 0);
   }
 
   /**

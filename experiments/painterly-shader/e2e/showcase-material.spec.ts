@@ -100,14 +100,6 @@ test('showcase objects open a shared material editor and persist assignments', a
     'data-specular-cylinder-horizontal-material',
     'painterly-specular',
   );
-  await expect(lab).toHaveAttribute(
-    'data-specular-blue-stripe-silver-material',
-    'painterly-specular',
-  );
-  await expect(lab).toHaveAttribute(
-    'data-specular-blue-stripe-silver-position',
-    '41,1.706,2',
-  );
 
   await page.getByRole('button', { name: 'Debug tools' }).click();
   const effectsDebugView = page.getByRole('combobox', {
@@ -152,12 +144,7 @@ test('showcase objects open a shared material editor and persist assignments', a
   await expect(editor).toBeVisible();
   await expect(
     editor.getByRole('combobox', { name: 'Selected material object' }).locator('option'),
-  ).toHaveCount(5);
-  await expect(
-    editor
-      .getByRole('combobox', { name: 'Selected material object' })
-      .locator('option[value="specular-blue-stripe-silver"]'),
-  ).toHaveCount(1);
+  ).toHaveCount(4);
   await expect(editor.getByRole('button', { name: 'Save JSON file' })).toBeVisible();
   const reflectionBrightness = editor.getByRole('slider', { name: 'Reflection brightness' });
   const specularStrength = editor.getByRole('slider', { name: 'Specular strength' });
@@ -182,19 +169,19 @@ test('showcase objects open a shared material editor and persist assignments', a
   const finalKuwaharaRadius = editor.getByRole('slider', {
     name: 'Final Kuwahara radius in pixels',
   });
-  await expect(reflectionBrightness).toHaveValue('1.5');
-  await expect(specularStrength).toHaveValue('1');
-  await expect(edgeBevel).toHaveValue('0.65');
-  await expect(borderColor).toHaveValue('#000000');
-  await expect(borderThickness).toHaveValue('2');
+  await expect(reflectionBrightness).toHaveValue('1.8');
+  await expect(specularStrength).toHaveValue('2.6');
+  await expect(edgeBevel).toHaveValue('0.3');
+  await expect(borderColor).toHaveValue('#557682');
+  await expect(borderThickness).toHaveValue('0');
   await expect(inwardBleed).toHaveValue('2');
-  await expect(exaggeratedAmount).toHaveValue('0.5');
-  await expect(exaggeratedTint).toHaveValue('#ffffff');
-  await expect(regularBloom).toHaveValue('0.2');
-  await expect(exaggeratedBloom).toHaveValue('0.35');
+  await expect(exaggeratedAmount).toHaveValue('0.61');
+  await expect(exaggeratedTint).toHaveValue('#ffa970');
+  await expect(regularBloom).toHaveValue('1.1');
+  await expect(exaggeratedBloom).toHaveValue('1.1');
   await expect(bloomRadius).toHaveValue('32');
   await expect(finalKuwaharaStrength).toHaveValue('0');
-  await expect(finalKuwaharaRadius).toHaveValue('2');
+  await expect(finalKuwaharaRadius).toHaveValue('1');
   await reflectionBrightness.fill('2.2');
   await specularStrength.fill('2.4');
   await edgeBevel.fill('0.9');
@@ -217,7 +204,6 @@ test('showcase objects open a shared material editor and persist assignments', a
         'specular-sphere': 'painterly-specular',
         'specular-cylinder-vertical': 'painterly-specular',
         'specular-cylinder-horizontal': 'painterly-specular',
-        'specular-blue-stripe-silver': 'painterly-specular',
       },
       materials: {
         'painterly-specular': {
@@ -331,14 +317,6 @@ test('showcase objects open a shared material editor and persist assignments', a
   await expect(lab).toHaveAttribute('data-specular-sphere-material', 'matte-pbr');
   await expect(lab).toHaveAttribute('data-specular-cube-material', 'matte-pbr');
   await expect(lab).toHaveAttribute('data-specular-cube-position', '-12.5,3.6,2');
-  await expect(lab).toHaveAttribute(
-    'data-specular-blue-stripe-silver-material',
-    'painterly-specular',
-  );
-  await expect(lab).toHaveAttribute(
-    'data-specular-blue-stripe-silver-position',
-    '41,1.706,2',
-  );
   expect(consoleErrors).toEqual([]);
 });
 
@@ -380,7 +358,6 @@ test('screen-space border width survives camera zoom and device scaling', async 
       'specular-cube',
       'specular-cylinder-vertical',
       'specular-cylinder-horizontal',
-      'specular-blue-stripe-silver',
     ]) {
       await editor
         .getByRole('combobox', { name: 'Selected material object' })

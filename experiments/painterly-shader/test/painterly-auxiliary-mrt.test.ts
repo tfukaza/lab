@@ -9,6 +9,8 @@ import {
   encodeShowcaseObjectId,
 } from '../src/generator/showcase-object-id.js';
 import {
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL,
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL,
   SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL,
   SHOWCASE_EFFECTS_SOURCE_GLSL,
 } from '../src/generator/showcase-effects-shaders.js';
@@ -17,6 +19,14 @@ const materialSource = fs.readFileSync(
   'src/reflection/painterly-material.ts',
   'utf8',
 );
+
+function sourceBetween(startMarker: string, endMarker: string): string {
+  const start = materialSource.indexOf(startMarker);
+  const end = materialSource.indexOf(endMarker, start + startMarker.length);
+  assert.ok(start >= 0, `missing source marker: ${startMarker}`);
+  assert.ok(end > start, `missing source marker: ${endMarker}`);
+  return materialSource.slice(start, end);
+}
 
 describe('painterly auxiliary MRT contract', () => {
   it('declares and writes exactly five MRT attachments', () => {
@@ -27,11 +37,9 @@ describe('painterly auxiliary MRT contract', () => {
       [...new Set(attachmentIndices)].sort((left, right) => left - right),
       [0, 1, 2, 3, 4],
     );
-    assert.equal(
-      materialSource.includes(
-        "defines: options.auxiliary ? ['PAINTERLY_AUXILIARY'] : []",
-      ),
-      true,
+    assert.match(
+      materialSource,
+      /auxiliaryMode === 'full'[\s\S]*?\['PAINTERLY_AUXILIARY']/,
     );
     assert.match(
       SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL,
@@ -39,7 +47,45 @@ describe('painterly auxiliary MRT contract', () => {
     );
     assert.match(
       materialSource,
-      /#ifdef PAINTERLY_AUXILIARY\s*\$\{SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL\}\s*#endif/,
+      /#ifdef PAINTERLY_AUXILIARY_BLOOM_SOURCE\s*\$\{SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL\}\s*#elif defined\(PAINTERLY_AUXILIARY\)\s*\$\{SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL\}\s*#endif/,
+    );
+  });
+
+  it('offers a compact two-attachment bloom source while preserving the full legacy option', () => {
+    assert.match(
+      materialSource,
+      /export type PainterlyAuxiliaryMode = 'full' \| 'bloom-source';/,
+    );
+    assert.match(
+      materialSource,
+      /options\.auxiliaryMode \?\? \(options\.auxiliary \? 'full' : null\)/,
+    );
+    assert.match(
+      materialSource,
+      /auxiliaryMode === 'bloom-source'[\s\S]*?\['PAINTERLY_AUXILIARY', 'PAINTERLY_AUXILIARY_BLOOM_SOURCE']/,
+    );
+    assert.match(
+      SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL,
+      /layout\(location=0\) out highp vec4 glFragData\[2\]/,
+    );
+    const compactAttachmentIndices = [
+      ...SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL.matchAll(
+        /gl_FragData\[(\d+)]/g,
+      ),
+    ].map((match) => Number(match[1]));
+    assert.deepEqual(
+      [...new Set(compactAttachmentIndices)].sort(
+        (left, right) => left - right,
+      ),
+      [0, 1],
+    );
+    assert.match(
+      SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL,
+      /gl_FragData\[0]\s*=\s*vec4\([\s\S]*?selectiveBloomEmission[\s\S]*?weightedObjectId/,
+    );
+    assert.match(
+      SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL,
+      /gl_FragData\[1]\s*=\s*vec4\([\s\S]*?positiveViewDepth[\s\S]*?safeCoverage/,
     );
   });
 
@@ -50,7 +96,7 @@ describe('painterly auxiliary MRT contract', () => {
     );
     assert.match(
       materialSource,
-      /selectiveBloomEmission\s*=\s*regularSpecular \* uRegularSpecularBloom[\s\S]*?exaggeratedSpecular \* uExaggeratedSpecularBloom/,
+      /vec3 painterlySelectiveBloomEmission\([\s\S]*?return regularSpecular \* uRegularSpecularBloom[\s\S]*?exaggeratedSpecular \* uExaggeratedSpecularBloom/,
     );
     assert.match(
       materialSource,
@@ -61,6 +107,36 @@ describe('painterly auxiliary MRT contract', () => {
     assert.match(SHOWCASE_EFFECTS_SOURCE_GLSL, /gl_FragData\[2]\s*=\s*vec4\(safeCoverage/);
     assert.match(SHOWCASE_EFFECTS_SOURCE_GLSL, /gl_FragData\[3]\s*=\s*vec4\(max\(positiveViewDepth/);
     assert.match(SHOWCASE_EFFECTS_SOURCE_GLSL, /gl_FragData\[4]\s*=\s*vec4\(clamp\(normalizedObjectId/);
+  });
+
+  it('keeps bloom-source emission and metadata without running full shading', () => {
+    const bloomShader = sourceBetween(
+      'vec3 shadePainterlyBloomSource()',
+      'vec4 shadePainterly(out vec3 selectiveBloomEmission)',
+    );
+    assert.match(bloomShader, /painterlySurfaceFrame\(N, V, edgeMask\)/);
+    assert.match(
+      bloomShader,
+      /painterlySpecularLayers\([\s\S]*?regularSpecular,[\s\S]*?exaggeratedSpecular/,
+    );
+    assert.match(
+      bloomShader,
+      /return painterlySelectiveBloomEmission\([\s\S]*?regularSpecular,[\s\S]*?exaggeratedSpecular/,
+    );
+    assert.doesNotMatch(
+      bloomShader,
+      /kuwaharaReflection|kuwaharaLighting|sampleReflection|surfaceBaseColor|diffuseComposite/,
+    );
+
+    const bloomMain = sourceBetween(
+      '#ifdef PAINTERLY_AUXILIARY_BLOOM_SOURCE',
+      '#else\n  vec3 selectiveBloomEmission;',
+    );
+    assert.match(bloomMain, /shadePainterlyBloomSource\(\)/);
+    assert.match(
+      bloomMain,
+      /showcaseWriteBloomSource\(\s*selectiveBloomEmission,\s*1\.0,\s*vViewDepth,\s*uObjectId\s*\)/,
+    );
   });
 
   it('derives positive view depth from worldView rather than clip-space depth', () => {
@@ -106,7 +182,7 @@ describe('painterly auxiliary MRT contract', () => {
     );
     assert.match(
       materialSource,
-      /return surfaceBaseColor\(\) \* diffuseLight;/,
+      /return baseColor \* diffuseLight;/,
     );
     assert.match(
       materialSource,
@@ -119,6 +195,49 @@ describe('painterly auxiliary MRT contract', () => {
     assert.match(
       materialSource,
       /samplers: \['uReflectionTex', 'uBaseColorTex']/,
+    );
+  });
+
+  it('samples base color once outside the lighting Kuwahara loop', () => {
+    const lightingFilter = sourceBetween(
+      'vec3 kuwaharaLighting(',
+      '// Keep the fragment-output write in main().',
+    );
+    assert.match(
+      lightingFilter,
+      /vec3 rd,\s*vec3 V,\s*vec3 baseColor,\s*out vec3 centerSample/,
+    );
+    assert.match(
+      lightingFilter,
+      /samples\[j \* 5 \+ i] = diffuseComposite\(n, baseColor\)/,
+    );
+    assert.doesNotMatch(lightingFilter, /surfaceBaseColor\(\)/);
+    assert.match(
+      materialSource,
+      /vec3 baseColor = surfaceBaseColor\(\);[\s\S]*?kuwaharaLighting\(R, V, baseColor, centerLight\)/,
+    );
+  });
+
+  it('reuses the base highlight for regular and exaggerated specular', () => {
+    const exaggerated = sourceBetween(
+      'vec3 exaggeratedSpecularGain(',
+      'void painterlySpecularLayers(',
+    );
+    assert.match(exaggerated, /vec3 regularSpecularBase/);
+    assert.match(exaggerated, /steered - regularSpecularBase/);
+    assert.doesNotMatch(exaggerated, /specularOverlay\(n, V\)/);
+
+    const layers = sourceBetween(
+      'void painterlySpecularLayers(',
+      'vec3 painterlySelectiveBloomEmission(',
+    );
+    assert.equal(
+      [...layers.matchAll(/specularOverlay\(/g)].length,
+      1,
+    );
+    assert.match(
+      layers,
+      /exaggeratedSpecularGain\([\s\S]*?regularSpecularBase/,
     );
   });
 });
@@ -139,7 +258,7 @@ describe('showcase auxiliary object ids', () => {
     assert.equal(new Set(encoded).size, SHOWCASE_OBJECT_IDS.length);
     assert.deepEqual(
       encoded.map((value) => Math.round(value * SHOWCASE_OBJECT_ID_CHANNEL_MAX)),
-      [1, 2, 3, 4, 5],
+      [1, 2, 3, 4],
     );
   });
 });

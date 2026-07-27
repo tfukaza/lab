@@ -118,6 +118,9 @@ through the mesh's authored UVs. Imported GLBs retain their embedded PBR
 base-color texture before the loader material is replaced, and beauty and
 auxiliary variants bind the same texture and enable flag. When no texture is
 assigned, the shader falls back to the shared solid `baseColor` parameter.
+The experimental blue-stripe train is retained only under `source-assets/`;
+it is not part of the showcase registry, is never requested at runtime, and
+must not be copied into `public/` or a production bundle.
 
 The visibility predicate is:
 

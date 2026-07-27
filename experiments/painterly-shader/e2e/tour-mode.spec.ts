@@ -13,6 +13,7 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await expect(lab).toHaveAttribute('data-tour-active', 'true');
   await expect(lab).toHaveAttribute('data-tour-chapter', 'field');
   await expect(lab).toHaveAttribute('data-tour-sound-enabled', 'false');
+  await expect(lab).toHaveAttribute('data-audio-status', 'muted');
   await expect(page.getByRole('button', { name: 'Skip Tour' })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'How we painted a meadow' }),
@@ -65,6 +66,7 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await page.getByRole('button', { name: 'Go to Let the system breathe' }).click();
   await expect(lab).toHaveAttribute('data-tour-chapter', 'breathe');
   await expect(lab).toHaveAttribute('data-tour-sound-enabled', 'false');
+  await expect(lab).toHaveAttribute('data-audio-status', 'muted');
   await page.getByRole('button', { name: 'Go to Add chill ambience sound effects' }).click();
   await expect(lab).toHaveAttribute('data-tour-chapter', 'ambience');
   await expect(lab).toHaveAttribute('data-tour-sound-enabled', 'true');
@@ -75,7 +77,7 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await expect(page.locator('.tour-background-music')).toHaveCount(1);
   await page.getByRole('button', { name: 'Go to Roll the credits' }).click();
   await expect(lab).toHaveAttribute('data-tour-chapter', 'credits');
-  await expect(page.getByLabel('Credits')).toBeVisible();
+  await expect(page.getByLabel('Credits', { exact: true })).toBeVisible();
   await expect(page.getByText('Created by Tomoki Fukazawa')).toBeAttached();
   await expect(page.getByText('Node UI powered by Snap Engine')).toBeAttached();
   await expect.poll(async () => Number(await lab.getAttribute('data-shrub-instances'))).toBeGreaterThan(0);

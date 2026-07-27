@@ -39,7 +39,6 @@ import {
   normalizeBladeSegments,
   shaderVariantKey,
 } from '../src/generator/config.js';
-import { SHOWCASE_TEXTURED_MESH_SCALE } from '../src/generator/showcase-material.js';
 import { compileGraph } from '../src/ui/graph/compile.js';
 import { createDefaultGraph } from '../src/ui/graph/default-graph.js';
 import { createDefaultEnvironment } from '../src/ui/environment/presets.js';
@@ -164,9 +163,13 @@ describe('independent Painterly Shader experiment', () => {
     }
   });
 
-  it('ships one UV-mapped blue-stripe showcase mesh with only its base-color texture', async () => {
-    const file = 'public/models/showcase/blue-stripe-silver.glb';
+  it('keeps the blue-stripe train as a source-only asset outside the client build', async () => {
+    const file = 'source-assets/showcase/blue-stripe-silver.glb';
     assert.equal(fs.existsSync(file), true);
+    assert.equal(
+      fs.existsSync('public/models/showcase/blue-stripe-silver.glb'),
+      false,
+    );
 
     const document = await new NodeIO().read(file);
     const root = document.getRoot();
@@ -193,11 +196,6 @@ describe('independent Painterly Shader experiment', () => {
     assert.equal(positions.getCount(), 4554);
     assert.equal(normals?.getCount(), positions.getCount());
     assert.equal(uvs?.getCount(), positions.getCount());
-    const minimum = positions.getMin([]);
-    const maximum = positions.getMax([]);
-    const scaledLongAxis =
-      (maximum[0]! - minimum[0]!) * SHOWCASE_TEXTURED_MESH_SCALE;
-    assert.ok(Math.abs(scaledLongAxis - 12) < 0.001);
 
     const materials = root.listMaterials();
     const textures = root.listTextures();
@@ -219,11 +217,10 @@ describe('independent Painterly Shader experiment', () => {
     assert.equal(metadata.height, 2048);
 
     const sceneSource = fs.readFileSync('src/generator/scene.ts', 'utf8');
-    assert.match(
+    assert.doesNotMatch(
       sceneSource,
-      /experimentAssetUrl\('models\/showcase\/blue-stripe-silver\.glb'\)/,
+      /blue-stripe-silver\.glb|terrain-specular-blue-stripe-silver/,
     );
-    assert.match(sceneSource, /SHOWCASE_TEXTURED_MESH_SCALE/);
   });
 
   it('restores the static rusted car at 70 percent scale without the driving integration', () => {

@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  SHOWCASE_BEVEL_SHAPE,
   proceduralShowcaseEdgeMask,
   proceduralShowcaseNormal,
-  showcaseBevelNormalProfile,
   steerShowcaseSpecularNormal,
 } from '../src/generator/showcase-bevel-normal.js';
-import { SHOWCASE_TEXTURED_OBJECT_ID } from '../src/generator/showcase-material.js';
 
 const closeTo = (actual: number, expected: number, epsilon = 1e-4): void => {
   assert.ok(
@@ -25,24 +22,6 @@ describe('procedural showcase bevel normals', () => {
     assert.deepEqual(
       proceduralShowcaseNormal('specular-sphere', [3, 4, 1], [0.5, 0.8, 0.1], 2),
       proceduralShowcaseNormal('specular-sphere', [3, 4, 1], [0.5, 0.8, 0.1], 0),
-    );
-    assert.deepEqual(
-      proceduralShowcaseNormal(
-        SHOWCASE_TEXTURED_OBJECT_ID,
-        [0.4, 0.1, -0.05],
-        [0.2, 0.95, -0.1],
-        2,
-      ),
-      proceduralShowcaseNormal(
-        SHOWCASE_TEXTURED_OBJECT_ID,
-        [0.4, 0.1, -0.05],
-        [0.2, 0.95, -0.1],
-        0,
-      ),
-    );
-    assert.equal(
-      showcaseBevelNormalProfile(SHOWCASE_TEXTURED_OBJECT_ID).shape,
-      SHOWCASE_BEVEL_SHAPE.none,
     );
   });
 
@@ -115,15 +94,6 @@ describe('procedural showcase bevel normals', () => {
     );
     closeTo(
       proceduralShowcaseEdgeMask('specular-sphere', [6, 0, 0], [1, 0, 0], 2),
-      0,
-    );
-    closeTo(
-      proceduralShowcaseEdgeMask(
-        SHOWCASE_TEXTURED_OBJECT_ID,
-        [0.4, 0.1, -0.05],
-        [0.2, 0.95, -0.1],
-        2,
-      ),
       0,
     );
   });

@@ -23,6 +23,18 @@ layout(location=0) out highp vec4 glFragData[5];
 `;
 
 /**
+ * Compact bloom-only output used by the normal final-composite path.
+ *
+ * Attachment 0 is RGBA16F with premultiplied bloom emission in RGB and the
+ * coverage-weighted object ID in A. Attachment 1 is RG32F with weighted
+ * positive view depth in R and coverage in G.
+ */
+export const SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL = /* glsl */ `
+#extension GL_EXT_draw_buffers : require
+layout(location=0) out highp vec4 glFragData[2];
+`;
+
+/**
  * Fragment-output contract for materials rendered by ShowcaseEffectsPipeline.
  *
  * Color, emission, weighted view depth, coverage, and object ID intentionally
@@ -47,6 +59,29 @@ void showcaseWriteEffectsSource(
 }
 `;
 
+export const SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL = /* glsl */ `
+void showcaseWriteBloomSource(
+  vec3 selectiveBloomEmission,
+  float coverage,
+  float positiveViewDepth,
+  float normalizedObjectId
+) {
+  float safeCoverage = clamp(coverage, 0.0, 1.0);
+  float weightedObjectId =
+    clamp(normalizedObjectId, 0.0, 1.0) * safeCoverage;
+  gl_FragData[0] = vec4(
+    max(selectiveBloomEmission, vec3(0.0)) * safeCoverage,
+    weightedObjectId
+  );
+  gl_FragData[1] = vec4(
+    max(positiveViewDepth, 0.0) * safeCoverage,
+    safeCoverage,
+    0.0,
+    0.0
+  );
+}
+`;
+
 const SCENE_DEPTH_GLSL = /* glsl */ `
 ${DEPTH_VISIBILITY_GLSL}
 
@@ -55,6 +90,7 @@ uniform vec2 uCameraNearFar;
 uniform float uReverseDepth;
 uniform float uSceneDepthEncoding;
 uniform float uHasSceneDepth;
+uniform float uSourceMetadataPacked;
 
 float showcaseSceneViewDepth(vec2 uv) {
   if (uHasSceneDepth < 0.5) {
@@ -84,7 +120,12 @@ float showcaseSceneViewDepth(vec2 uv) {
 }
 
 float showcaseCoverage(vec2 uv) {
-  return clamp(texture2D(uCoverage, uv).r, 0.0, 1.0);
+  vec4 metadata = texture2D(uCoverage, uv);
+  return clamp(
+    uSourceMetadataPacked > 0.5 ? metadata.g : metadata.r,
+    0.0,
+    1.0
+  );
 }
 
 float showcaseSourceViewDepth(vec2 uv, float coverage) {
@@ -298,6 +339,7 @@ uniform float uKuwaharaReady;
 uniform float uBloomReady;
 uniform float uBloomIntensity;
 uniform float uDebugView;
+uniform float uFullSource;
 
 ${SCENE_DEPTH_GLSL}
 
@@ -315,19 +357,28 @@ void main(void) {
     return;
   }
 
-  float coverage = showcaseCoverage(vUV);
-  bool visible = showcaseSourceIsVisible(vUV, coverage);
-  float safeCoverage = max(coverage, DEPTH_VISIBILITY_COVERAGE_EPSILON);
-  vec3 sourceColor = texture2D(uSourceColor, vUV).rgb / safeCoverage;
-  vec3 filteredColor = uKuwaharaReady > 0.5
-    ? texture2D(uFilteredColor, vUV).rgb
-    : sourceColor;
-
-  // Beauty already contains the resolved material contribution. Applying the
-  // filtered delta preserves the beauty background at antialiased edges.
   vec3 composite = beauty.rgb;
-  if (visible) {
-    composite += (filteredColor - sourceColor) * coverage;
+  float coverage = 0.0;
+  float safeCoverage = DEPTH_VISIBILITY_COVERAGE_EPSILON;
+  bool visible = false;
+  vec3 sourceColor = vec3(0.0);
+
+  // The compact final-composite path has no source color and skips source
+  // metadata entirely. Diagnostics opt back into the packed metadata.
+  if (uFullSource > 0.5 || uDebugView > 0.5) {
+    coverage = showcaseCoverage(vUV);
+    safeCoverage = max(coverage, DEPTH_VISIBILITY_COVERAGE_EPSILON);
+    visible = showcaseSourceIsVisible(vUV, coverage);
+  }
+  if (uFullSource > 0.5) {
+    sourceColor = texture2D(uSourceColor, vUV).rgb / safeCoverage;
+    if (uKuwaharaReady > 0.5 && visible) {
+      vec3 filteredColor = texture2D(uFilteredColor, vUV).rgb;
+      // Beauty already contains the resolved material contribution. Applying
+      // the filtered delta preserves the beauty background at antialiased
+      // edges.
+      composite += (filteredColor - sourceColor) * coverage;
+    }
   }
 
   vec2 bloomDepthSupport = texture2D(uBloomDepth, vUV).rg;
@@ -369,7 +420,12 @@ void main(void) {
       1.0
     ));
   } else if (uDebugView < 5.5) {
-    float normalizedObjectId = texture2D(uObjectId, vUV).r / safeCoverage;
+    vec4 objectIdSample = texture2D(uObjectId, vUV);
+    float normalizedObjectId = (
+      uSourceMetadataPacked > 0.5
+        ? objectIdSample.a
+        : objectIdSample.r
+    ) / safeCoverage;
     debugColor = coverage > DEPTH_VISIBILITY_COVERAGE_EPSILON
       ? showcaseObjectIdColor(normalizedObjectId)
       : vec3(0.0);

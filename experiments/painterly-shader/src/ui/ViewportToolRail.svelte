@@ -139,6 +139,7 @@ function showcaseEffectsDebugLabel(view: ShowcaseEffectsDebugView): string {
     </button>
     <button
       class="tool-icon"
+      data-start-tour
       aria-label="Start Illustration Meadow tour"
       title="Tour: How we painted a meadow"
       on:click={onStartTour}
@@ -440,6 +441,10 @@ function showcaseEffectsDebugLabel(view: ShowcaseEffectsDebugView): string {
             <div><dt>Draw calls</dt><dd>{diagnostics.drawCalls}</dd></div>
             <div><dt>Active meshes</dt><dd>{diagnostics.activeMeshes}</dd></div>
             <div><dt>Textures</dt><dd>{diagnostics.textures}</dd></div>
+            <div><dt>Showcase effects</dt><dd>{diagnostics.showcaseEffectsActive ? 'active' : 'idle'}</dd></div>
+            <div><dt>Source attachments</dt><dd>{diagnostics.showcaseSourceAttachments}</dd></div>
+            <div><dt>Probe dirty/queued</dt><dd>{diagnostics.showcaseProbeDirty}/{diagnostics.showcaseProbeQueued}</dd></div>
+            <div><dt>Probe capture</dt><dd>{diagnostics.showcaseProbeInFlight ? 'active' : 'idle'}</dd></div>
             <div><dt>Est. samples</dt><dd>{diagnostics.textureSamples}</dd></div>
             <div><dt>Cover</dt><dd>{diagnostics.groundCoverInstances}</dd></div>
             <div><dt>Blades</dt><dd>{diagnostics.bladeCoverInstances}</dd></div>

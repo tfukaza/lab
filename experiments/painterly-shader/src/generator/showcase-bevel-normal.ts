@@ -242,7 +242,7 @@ export class ShowcasePbrBevelNormalPlugin extends MaterialPluginBase {
           ? 'specular-cylinder-horizontal'
           : meshName.endsWith('cylinder-vertical')
             ? 'specular-cylinder-vertical'
-            : 'specular-blue-stripe-silver';
+            : 'specular-sphere';
     const profile = showcaseBevelNormalProfile(objectId);
     effect.setFloat('showcaseBevelAmount', this.amount);
     effect.setFloat('showcaseBevelShape', profile.shape);

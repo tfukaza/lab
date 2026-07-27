@@ -19,7 +19,6 @@ import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader.js'
 import { Material } from '@babylonjs/core/Materials/material.js';
 import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
-import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture.js';
 import { EquiRectangularCubeTexture } from '@babylonjs/core/Materials/Textures/equiRectangularCubeTexture.js';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
@@ -181,8 +180,6 @@ import {
   SHOWCASE_CYLINDER_DIAMETER,
   SHOWCASE_CYLINDER_HEIGHT,
   SHOWCASE_OBJECT_IDS,
-  SHOWCASE_TEXTURED_MESH_SCALE,
-  SHOWCASE_TEXTURED_OBJECT_ID,
   createDefaultShowcaseMaterialState,
   normalizeShowcaseMaterialState,
   type ShowcaseMaterialState,
@@ -198,6 +195,10 @@ import {
   ShowcaseEffectsPipeline,
   type ShowcaseEffectsDebugView,
 } from './showcase-effects-pipeline.js';
+import {
+  ShowcaseProbeScheduler,
+  type ShowcaseProbeCaptureRequest,
+} from './showcase-probe-scheduler.js';
 import { encodeShowcaseObjectId } from './showcase-object-id.js';
 import {
   applyPainterlyBevelNormal,
@@ -228,36 +229,6 @@ interface PresentationBounds {
   maximumX: number;
   minimumZ: number;
   maximumZ: number;
-}
-
-interface ImportedShowcaseAsset {
-  mesh: Mesh;
-  baseColorTexture: BaseTexture;
-}
-
-function repairMissingVertexNormals(vertexData: VertexData): void {
-  const { indices, positions } = vertexData;
-  if (!indices || !positions) {
-    throw new Error('the GLB mesh is missing indexed position data');
-  }
-  const generated = new Float32Array(positions.length);
-  VertexData.ComputeNormals(positions, indices, generated);
-  const source = vertexData.normals;
-  if (!source || source.length !== positions.length) {
-    vertexData.normals = generated;
-    return;
-  }
-  const repaired = Float32Array.from(source);
-  for (let index = 0; index < repaired.length; index += 3) {
-    const x = repaired[index]!;
-    const y = repaired[index + 1]!;
-    const z = repaired[index + 2]!;
-    if (x * x + y * y + z * z > 1e-12) continue;
-    repaired[index] = generated[index]!;
-    repaired[index + 1] = generated[index + 1]!;
-    repaired[index + 2] = generated[index + 2]!;
-  }
-  vertexData.normals = repaired;
 }
 
 const GLOBAL_COLOR_GRADE_SHADER = 'terrainGlobalColorGrade';
@@ -323,6 +294,11 @@ export interface PainterlyShaderDiagnostics {
   drawCalls: number;
   activeMeshes: number;
   textures: number;
+  showcaseEffectsActive: boolean;
+  showcaseSourceAttachments: number;
+  showcaseProbeDirty: number;
+  showcaseProbeQueued: number;
+  showcaseProbeInFlight: boolean;
   shaderVariant: string;
   textureSamples: number;
   groundCoverInstances: number;
@@ -4148,6 +4124,8 @@ export class PainterlyShaderScene {
   private showcaseProbes: Record<ShowcaseObjectId, ReflectionProbe> | null = null;
   private showcasePainterlyMaterials: Record<ShowcaseObjectId, Material> | null = null;
   private showcaseAuxiliaryMaterials: Record<ShowcaseObjectId, Material> | null = null;
+  private showcaseBloomSourceMaterials: Record<ShowcaseObjectId, Material> | null =
+    null;
   private showcaseEffectsPipeline: ShowcaseEffectsPipeline | null = null;
   private showcasePbrMaterial: PBRMaterial | null = null;
   private showcasePbrBevelPlugin: ShowcasePbrBevelNormalPlugin | null = null;
@@ -4163,13 +4141,18 @@ export class PainterlyShaderScene {
   private selectedShowcaseObject: ShowcaseObjectId | null = null;
   private showcasePreviewMode: ShowcasePreviewMode = 'composite';
   private onShowcaseSelectionChange: (objectId: ShowcaseObjectId | null) => void;
-  private showcaseProbePollsRemaining = 40;
-  private showcaseProbeFrame = 0;
+  private showcaseProbeScheduler: ShowcaseProbeScheduler<ShowcaseObjectId> | null =
+    null;
+  private showcaseProbeCaptureCallbacks = new Map<
+    number,
+    (target: RenderTargetTexture) => void
+  >();
+  private showcaseProbeInvalidationTimer: number | null = null;
+  private showcaseProbePendingInvalidations = new Set<ShowcaseObjectId>();
   private rustedCar: GroundedProp | null = null;
   private stopSign: GroundedProp | null = null;
   private relicReady = false;
   private stopSignReady = false;
-  private showcaseAssetReady = true;
   private interactionSphere: Mesh;
   private interactionTrailTexture: RawTexture;
   private interactionTrailData = new Uint8Array(INTERACTION_TRAIL_RESOLUTION * INTERACTION_TRAIL_RESOLUTION * 4);
@@ -4264,7 +4247,19 @@ export class PainterlyShaderScene {
       options.initialShowcaseMaterialState ?? createDefaultShowcaseMaterialState(),
     );
     this.groundNormalField = createGroundNormalField(initialConfig.groundNormal);
-    this.engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true }, true);
+    this.engine = new Engine(
+      canvas,
+      true,
+      {
+        preserveDrawingBuffer: false,
+        stencil: true,
+        // Full-screen painterly targets scale with DPR squared. Retain a
+        // high-density canvas without letting Retina displays silently
+        // quadruple every scene and post-process pixel.
+        limitDeviceRatio: 1.25,
+      },
+      true,
+    );
     this.scene = new Scene(this.engine);
     this.shrubAssetCache = new ShrubAssetGeometryCache(this.scene);
     this.scene.clearColor = new Color4(0.055, 0.067, 0.052, 1);
@@ -4628,7 +4623,7 @@ export class PainterlyShaderScene {
         this.captureAttachedEditorTransform(),
       );
       positionGizmo.onDragEndObservable.add(() => {
-        this.captureAttachedEditorTransform();
+        this.captureAttachedEditorTransform(true);
         this.canvas.style.cursor = positionGizmo.isHovered ? 'grab' : '';
       });
     }
@@ -4648,7 +4643,7 @@ export class PainterlyShaderScene {
         this.captureAttachedEditorTransform(),
       );
       scaleGizmo.onDragEndObservable.add(() => {
-        this.captureAttachedEditorTransform();
+        this.captureAttachedEditorTransform(true);
         this.canvas.style.cursor = scaleGizmo.isHovered ? 'grab' : '';
       });
     }
@@ -4950,6 +4945,7 @@ export class PainterlyShaderScene {
       if (!editorScreenDrag || editorScreenDrag.pointerId !== event.pointerId)
         return;
       updateEditorScreenDrag(event);
+      this.captureAttachedEditorTransform(true);
       editorScreenDrag = null;
       if (this.canvas.hasPointerCapture(event.pointerId))
         this.canvas.releasePointerCapture(event.pointerId);
@@ -4994,6 +4990,7 @@ export class PainterlyShaderScene {
         this.rustedCar = prop;
         this.relicReady = true;
         this.applyEditorObjectVisibility();
+        this.invalidateShowcaseProbes();
       })
       .catch((error: unknown) =>
         this.onError(`Rusting relic failed: ${error instanceof Error ? error.message : String(error)}`),
@@ -5010,6 +5007,7 @@ export class PainterlyShaderScene {
         this.stopSign = prop;
         this.stopSignReady = true;
         this.applyEditorObjectVisibility();
+        this.invalidateShowcaseProbes();
       })
       .catch((error: unknown) =>
         this.onError(`Rusty stop sign failed: ${error instanceof Error ? error.message : String(error)}`),
@@ -5056,21 +5054,7 @@ export class PainterlyShaderScene {
     sphereDrag.onDragEndObservable.add(() => {
       this.canvas.style.cursor = '';
     });
-    if (options.showcaseEnabled !== false) {
-      this.showcaseAssetReady = false;
-      void this.createShowcaseObjects()
-        .catch((error: unknown) => {
-          this.onError(
-            `Blue stripe showcase mesh failed: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          );
-        })
-        .finally(() => {
-          this.showcaseAssetReady = true;
-          this.applyEditorObjectVisibility();
-        });
-    }
+    if (options.showcaseEnabled !== false) this.createShowcaseObjects();
     this.applyEditorObjectVisibility();
     this.sceneInstrumentation = new SceneInstrumentation(this.scene);
     this.sceneInstrumentation.captureFrameTime = true;
@@ -5096,14 +5080,7 @@ export class PainterlyShaderScene {
         if (cover instanceof PainterlyBladeCover) cover.updateNormalDebug(this.camera, this.sun.direction);
       }
       this.advanceInteractionSphere(deltaSeconds);
-      if (
-        this.showcaseProbes &&
-        this.showcaseProbePollsRemaining > 0 &&
-        ++this.showcaseProbeFrame % 30 === 0
-      ) {
-        this.showcaseProbePollsRemaining--;
-        this.refreshShowcaseProbes();
-      }
+      this.showcaseProbeScheduler?.tick();
       this.scene.render();
     });
     this.resizeObserver = new ResizeObserver(() => this.engine.resize());
@@ -5114,58 +5091,7 @@ export class PainterlyShaderScene {
     );
   }
 
-  private async loadTexturedShowcaseAsset(): Promise<ImportedShowcaseAsset> {
-    const container = await LoadAssetContainerAsync(
-      experimentAssetUrl('models/showcase/blue-stripe-silver.glb'),
-      this.scene,
-    );
-    let baseColorTexture: BaseTexture | null = null;
-    try {
-      const source = container.meshes.find(
-        (candidate): candidate is Mesh =>
-          candidate instanceof Mesh && candidate.getTotalVertices() > 0,
-      );
-      if (!source) throw new Error('the GLB contains no renderable mesh');
-      const sourceMaterial =
-        source.material instanceof PBRMaterial
-          ? source.material
-          : container.materials.find(
-              (candidate): candidate is PBRMaterial =>
-                candidate instanceof PBRMaterial,
-            );
-      const sourceBaseColorTexture = sourceMaterial?.albedoTexture;
-      if (!sourceBaseColorTexture) {
-        throw new Error('the GLB material has no base-color texture');
-      }
-      baseColorTexture = sourceBaseColorTexture.clone();
-      if (!baseColorTexture) {
-        throw new Error('the GLB base-color texture could not be cloned');
-      }
-      baseColorTexture.name = 'terrain-blue-stripe-silver-base-color';
-      baseColorTexture.gammaSpace = true;
-
-      source.computeWorldMatrix(true);
-      const vertexData = VertexData.ExtractFromMesh(source, true, true);
-      vertexData.transform(source.getWorldMatrix());
-      repairMissingVertexNormals(vertexData);
-      if (!vertexData.uvs || vertexData.uvs.length === 0) {
-        throw new Error('the GLB mesh has no UV coordinates');
-      }
-
-      const mesh = new Mesh('terrain-specular-blue-stripe-silver', this.scene);
-      vertexData.applyToMesh(mesh, false);
-      mesh.scaling.setAll(SHOWCASE_TEXTURED_MESH_SCALE);
-      return { mesh, baseColorTexture };
-    } catch (error) {
-      baseColorTexture?.dispose();
-      throw error;
-    } finally {
-      container.dispose();
-    }
-  }
-
-  private async createShowcaseObjects(): Promise<void> {
-    const imported = await this.loadTexturedShowcaseAsset();
+  private createShowcaseObjects(): void {
     const { sphere, cube } = createTestObjects(this.scene, 0);
     const verticalCylinder = MeshBuilder.CreateCylinder(
       'terrain-specular-cylinder-vertical',
@@ -5193,7 +5119,6 @@ export class PainterlyShaderScene {
       'specular-cube': cube,
       'specular-cylinder-vertical': verticalCylinder,
       'specular-cylinder-horizontal': horizontalCylinder,
-      [SHOWCASE_TEXTURED_OBJECT_ID]: imported.mesh,
     };
     this.applyShowcaseTransforms();
     for (const mesh of Object.values(this.showcaseMeshes)) {
@@ -5213,22 +5138,20 @@ export class PainterlyShaderScene {
     this.showcaseProbes = {} as Record<ShowcaseObjectId, ReflectionProbe>;
     this.showcasePainterlyMaterials = {} as Record<ShowcaseObjectId, Material>;
     this.showcaseAuxiliaryMaterials = {} as Record<ShowcaseObjectId, Material>;
+    this.showcaseBloomSourceMaterials = {} as Record<
+      ShowcaseObjectId,
+      Material
+    >;
     for (const objectId of SHOWCASE_OBJECT_IDS) {
       const probe = new ReflectionProbe(`terrain-${objectId}-probe`, 512, this.scene);
       probe.attachToMesh(this.showcaseMeshes[objectId]);
       probe.cubeTexture.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
-      this.scene.customRenderTargets.push(probe.cubeTexture);
       this.showcaseProbes[objectId] = probe;
-      const baseColorTexture =
-        objectId === SHOWCASE_TEXTURED_OBJECT_ID
-          ? imported.baseColorTexture
-          : null;
       const beautyMaterial = createPainterlyReflectionMaterial(
         this.scene,
         probe.cubeTexture,
         {
           frameUniforms: this.frameUniforms,
-          baseColorTexture,
         },
       );
       const auxiliaryMaterial = createPainterlyReflectionMaterial(
@@ -5238,25 +5161,29 @@ export class PainterlyShaderScene {
           auxiliary: true,
           objectId: encodeShowcaseObjectId(objectId),
           frameUniforms: this.frameUniforms,
-          baseColorTexture,
         },
       );
-      if (objectId === SHOWCASE_TEXTURED_OBJECT_ID) {
-        beautyMaterial.backFaceCulling = false;
-        auxiliaryMaterial.backFaceCulling = false;
-      }
+      const bloomSourceMaterial = createPainterlyReflectionMaterial(
+        this.scene,
+        probe.cubeTexture,
+        {
+          auxiliaryMode: 'bloom-source',
+          objectId: encodeShowcaseObjectId(objectId),
+          frameUniforms: this.frameUniforms,
+        },
+      );
       this.showcasePainterlyMaterials[objectId] = beautyMaterial;
       this.showcaseAuxiliaryMaterials[objectId] = auxiliaryMaterial;
+      this.showcaseBloomSourceMaterials[objectId] = bloomSourceMaterial;
     }
     this.showcaseEffectsPipeline = new ShowcaseEffectsPipeline(this.scene, {
       name: 'terrain-showcase-effects',
       camera: this.camera,
       postProcessIndex: 0,
-      sourceSamples: 4,
+      sourceSamples: 1,
     });
     this.restorePostProcessOrder();
     this.showcasePbrMaterial = new PBRMaterial('terrain-showcase-matte-pbr', this.scene);
-    this.showcasePbrMaterial.backFaceCulling = false;
     this.showcasePbrBevelPlugin = new ShowcasePbrBevelNormalPlugin(
       this.showcasePbrMaterial,
     );
@@ -5275,8 +5202,20 @@ export class PainterlyShaderScene {
       outline.setEnabled(false);
       this.showcaseOutlineMeshes[objectId] = outline;
     }
+    this.showcaseProbeScheduler = new ShowcaseProbeScheduler(
+      SHOWCASE_OBJECT_IDS,
+      {
+        isReady: (objectId) => this.prepareShowcaseProbe(objectId),
+        requestCapture: (request) => this.armShowcaseProbe(request),
+        cancelCapture: (request) => this.cancelShowcaseProbe(request),
+      },
+      {
+        enabled: false,
+        captureIntervalTicks: 6,
+        maxReadinessChecksPerTick: 1,
+      },
+    );
     this.applyShowcaseMaterials();
-    this.refreshShowcaseProbes();
 
     let pointerStart: { pointerId: number; x: number; y: number } | null = null;
     const pointerOptions = {
@@ -5325,6 +5264,7 @@ export class PainterlyShaderScene {
       !this.showcaseMeshes ||
       !this.showcasePainterlyMaterials ||
       !this.showcaseAuxiliaryMaterials ||
+      !this.showcaseBloomSourceMaterials ||
       !this.showcaseEffectsPipeline ||
       !this.showcasePbrMaterial ||
       !this.showcasePbrBevelPlugin ||
@@ -5334,13 +5274,17 @@ export class PainterlyShaderScene {
       return;
     }
     const painterly = this.showcaseMaterialState.materials['painterly-specular'];
-    const hasPainterlyAssignment = SHOWCASE_OBJECT_IDS.some(
+    const visiblePainterlyObjectIds = SHOWCASE_OBJECT_IDS.filter(
       (objectId) =>
         this.showcaseMaterialState.assignments[objectId] ===
-        'painterly-specular',
+          'painterly-specular' &&
+        this.isShowcaseObjectVisible(objectId),
     );
+    const hasVisiblePainterlyAssignment =
+      visiblePainterlyObjectIds.length > 0;
     const compositeActive =
-      this.showcasePreviewMode === 'composite' && hasPainterlyAssignment;
+      this.showcasePreviewMode === 'composite' &&
+      hasVisiblePainterlyAssignment;
     const finalFilterActive =
       painterly.params.finalKuwaharaStrength > 0 &&
       compositeActive;
@@ -5367,18 +5311,20 @@ export class PainterlyShaderScene {
         showcaseBevelNormalProfile(objectId),
         painterly.params.bevel,
       );
-      const auxiliaryMaterial = this.showcaseAuxiliaryMaterials[
-        objectId
-      ] as ReturnType<typeof createPainterlyReflectionMaterial>;
-      applyPainterlyParams(auxiliaryMaterial, {
-        ...painterly.params,
-        viewMode: 'composite',
-      });
-      applyPainterlyBevelNormal(
-        auxiliaryMaterial,
-        showcaseBevelNormalProfile(objectId),
-        painterly.params.bevel,
-      );
+      for (const auxiliaryMaterial of [
+        this.showcaseAuxiliaryMaterials[objectId],
+        this.showcaseBloomSourceMaterials[objectId],
+      ] as ReturnType<typeof createPainterlyReflectionMaterial>[]) {
+        applyPainterlyParams(auxiliaryMaterial, {
+          ...painterly.params,
+          viewMode: 'composite',
+        });
+        applyPainterlyBevelNormal(
+          auxiliaryMaterial,
+          showcaseBevelNormalProfile(objectId),
+          painterly.params.bevel,
+        );
+      }
     }
     const pbr = this.showcaseMaterialState.materials['matte-pbr'].params;
     this.showcasePbrMaterial.albedoColor = Color3.FromHexString(pbr.baseColor);
@@ -5390,14 +5336,20 @@ export class PainterlyShaderScene {
       painterly.params.borderColor,
       painterly.params.borderThicknessPixels,
     );
+    const needsFullSourceColor =
+      finalFilterActive ||
+      this.showcaseEffectsPipeline.currentDebugView === 'source-color' ||
+      this.showcaseEffectsPipeline.currentDebugView === 'kuwahara';
     for (const objectId of SHOWCASE_OBJECT_IDS) {
       const mesh = this.showcaseMeshes[objectId];
       const usesPainterly =
         this.showcaseMaterialState.assignments[objectId] === 'painterly-specular';
-      if (usesPainterly) {
+      if (usesPainterly && this.isShowcaseObjectVisible(objectId)) {
         this.showcaseEffectsPipeline.registerMesh(
           mesh,
-          this.showcaseAuxiliaryMaterials[objectId],
+          needsFullSourceColor
+            ? this.showcaseAuxiliaryMaterials[objectId]
+            : this.showcaseBloomSourceMaterials[objectId],
         );
       } else {
         this.showcaseEffectsPipeline.unregisterMesh(mesh);
@@ -5417,10 +5369,11 @@ export class PainterlyShaderScene {
     const diagnosticsActive =
       this.showcaseEffectsPipeline.currentDebugView !==
       DEFAULT_SHOWCASE_EFFECTS_DEBUG_VIEW;
+    const effectsEnabled =
+      compositeActive &&
+      (finalFilterActive || selectiveBloomActive || diagnosticsActive);
     this.showcaseEffectsPipeline.setSettings({
-      enabled:
-        compositeActive &&
-        (finalFilterActive || selectiveBloomActive || diagnosticsActive),
+      enabled: effectsEnabled,
       finalKuwaharaStrength: finalFilterActive
         ? painterly.params.finalKuwaharaStrength
         : 0,
@@ -5431,15 +5384,42 @@ export class PainterlyShaderScene {
       selectiveBloomIntensity: selectiveBloomActive ? 1 : 0,
       selectiveBloomRadiusPixels: painterly.params.specularBloomRadius,
     });
+    this.syncShowcaseProbeEligibility();
   }
 
-  private refreshShowcaseProbes(): void {
-    if (!this.showcaseMeshes || !this.showcaseProbes) return;
+  private isShowcaseObjectVisible(objectId: ShowcaseObjectId): boolean {
+    const mesh = this.showcaseMeshes?.[objectId];
+    return Boolean(
+      mesh &&
+        this.previewState.layerId === null &&
+        this.worldEditorState.showcaseObjectsVisible &&
+        mesh.isEnabled() &&
+        mesh.isVisible &&
+        mesh.visibility > 0,
+    );
+  }
+
+  private syncShowcaseProbeEligibility(): void {
+    if (!this.showcaseProbeScheduler) return;
+    const eligible = SHOWCASE_OBJECT_IDS.filter(
+      (objectId) =>
+        this.showcaseMaterialState.assignments[objectId] ===
+          'painterly-specular' &&
+        this.isShowcaseObjectVisible(objectId),
+    );
+    this.showcaseProbeScheduler.setEligibility(eligible);
+    this.showcaseProbeScheduler.setEnabled(eligible.length > 0);
+  }
+
+  private showcaseProbeRenderList(): Mesh[] {
+    if (!this.showcaseMeshes) return [];
     const excluded = new Set<Mesh>([
       ...Object.values(this.showcaseMeshes),
       ...Object.values(this.showcaseOutlineMeshes ?? {}),
+      this.editorCube,
+      this.interactionSphere,
     ]);
-    const renderList = this.scene.meshes.filter(
+    return this.scene.meshes.filter(
       (mesh): mesh is Mesh =>
         mesh instanceof Mesh &&
         !excluded.has(mesh) &&
@@ -5447,28 +5427,99 @@ export class PainterlyShaderScene {
         mesh.isVisible &&
         mesh.visibility > 0,
     );
-    for (const probe of Object.values(this.showcaseProbes)) {
-      probe.renderList = renderList.slice();
-      probe.cubeTexture.resetRefreshCounter();
+  }
+
+  private prepareShowcaseProbe(objectId: ShowcaseObjectId): boolean {
+    const probe = this.showcaseProbes?.[objectId];
+    if (!probe || !this.isShowcaseObjectVisible(objectId)) return false;
+    probe.renderList = this.showcaseProbeRenderList();
+    return probe.cubeTexture.isReadyForRendering();
+  }
+
+  private armShowcaseProbe(
+    request: ShowcaseProbeCaptureRequest<ShowcaseObjectId>,
+  ): void {
+    const probe = this.showcaseProbes?.[request.objectId];
+    if (!probe) {
+      throw new Error(`Missing reflection probe for ${request.objectId}`);
     }
+    const target = probe.cubeTexture;
+    this.detachShowcaseProbeTarget(target);
+    const complete = (): void => {
+      this.showcaseProbeCaptureCallbacks.delete(request.token);
+      this.detachShowcaseProbeTarget(target);
+      this.showcaseProbeScheduler?.completeCapture(request);
+    };
+    this.showcaseProbeCaptureCallbacks.set(request.token, complete);
+    target.onAfterUnbindObservable.addOnce(complete);
+    target.resetRefreshCounter();
+    this.scene.customRenderTargets.push(target);
+  }
+
+  private cancelShowcaseProbe(
+    request: ShowcaseProbeCaptureRequest<ShowcaseObjectId>,
+  ): void {
+    const target = this.showcaseProbes?.[request.objectId]?.cubeTexture;
+    if (!target) return;
+    const complete = this.showcaseProbeCaptureCallbacks.get(request.token);
+    if (complete) {
+      target.onAfterUnbindObservable.removeCallback(complete);
+      this.showcaseProbeCaptureCallbacks.delete(request.token);
+    }
+    this.detachShowcaseProbeTarget(target);
+  }
+
+  private detachShowcaseProbeTarget(target: RenderTargetTexture): void {
+    const sceneIndex = this.scene.customRenderTargets.indexOf(target);
+    if (sceneIndex >= 0) this.scene.customRenderTargets.splice(sceneIndex, 1);
+    for (const camera of this.scene.cameras) {
+      const cameraIndex = camera.customRenderTargets.indexOf(target);
+      if (cameraIndex >= 0) camera.customRenderTargets.splice(cameraIndex, 1);
+    }
+  }
+
+  private invalidateShowcaseProbes(
+    objectIds: readonly ShowcaseObjectId[] = SHOWCASE_OBJECT_IDS,
+    delayMs = 120,
+  ): void {
+    if (!this.showcaseProbeScheduler || objectIds.length === 0) return;
+    for (const objectId of objectIds) {
+      this.showcaseProbePendingInvalidations.add(objectId);
+    }
+    if (this.showcaseProbeInvalidationTimer !== null) {
+      window.clearTimeout(this.showcaseProbeInvalidationTimer);
+    }
+    this.showcaseProbeInvalidationTimer = window.setTimeout(() => {
+      this.showcaseProbeInvalidationTimer = null;
+      const pending = [...this.showcaseProbePendingInvalidations];
+      this.showcaseProbePendingInvalidations.clear();
+      this.showcaseProbeScheduler?.invalidateMany(pending);
+    }, delayMs);
   }
 
   private applyShowcaseTransforms(): void {
     if (!this.showcaseMeshes) return;
+    const moved: ShowcaseObjectId[] = [];
     for (const objectId of SHOWCASE_OBJECT_IDS) {
       const [x, y, z] = this.showcaseMaterialState.positions[objectId];
       const mesh = this.showcaseMeshes[objectId];
+      if (
+        mesh.position.x !== x ||
+        mesh.position.y !== y ||
+        mesh.position.z !== z
+      ) {
+        moved.push(objectId);
+      }
       mesh.position.set(x, y, z);
       mesh.computeWorldMatrix(true);
     }
-    this.showcaseProbePollsRemaining = Math.max(
-      this.showcaseProbePollsRemaining,
-      4,
-    );
-    this.showcaseProbeFrame = 0;
+    this.invalidateShowcaseProbes(moved);
   }
 
-  private captureShowcasePosition(objectId: ShowcaseObjectId): void {
+  private captureShowcasePosition(
+    objectId: ShowcaseObjectId,
+    invalidateProbe = false,
+  ): void {
     const mesh = this.showcaseMeshes?.[objectId];
     if (!mesh) return;
     const next = structuredClone(this.showcaseMaterialState);
@@ -5479,11 +5530,7 @@ export class PainterlyShaderScene {
     ];
     this.showcaseMaterialState = normalizeShowcaseMaterialState(next);
     this.onShowcaseMaterialChange(structuredClone(this.showcaseMaterialState));
-    this.showcaseProbePollsRemaining = Math.max(
-      this.showcaseProbePollsRemaining,
-      4,
-    );
-    this.showcaseProbeFrame = 0;
+    if (invalidateProbe) this.invalidateShowcaseProbes([objectId], 0);
   }
 
   setShowcaseMaterialState(state: ShowcaseMaterialState): void {
@@ -5693,9 +5740,10 @@ export class PainterlyShaderScene {
     ) ?? null;
   }
 
-  private captureAttachedEditorTransform(): void {
+  private captureAttachedEditorTransform(invalidateShowcaseProbe = false): void {
     const objectId = this.attachedShowcaseObject();
-    if (objectId) this.captureShowcasePosition(objectId);
+    if (objectId)
+      this.captureShowcasePosition(objectId, invalidateShowcaseProbe);
     else if (this.editorCubeGizmos.attachedMesh === this.editorCube)
       this.captureEditorCubeTransform();
   }
@@ -5751,11 +5799,15 @@ export class PainterlyShaderScene {
       for (const mesh of Object.values(this.showcaseMeshes))
         mesh.setEnabled(showcaseVisible);
       if (!showcaseVisible) this.setSelectedShowcaseObject(null);
+      this.applyShowcaseMaterials();
     }
   }
 
-  private setGroundedPropVisibility(prop: GroundedProp, visible: boolean): void {
-    if (prop.visible === visible) return;
+  private setGroundedPropVisibility(
+    prop: GroundedProp,
+    visible: boolean,
+  ): boolean {
+    if (prop.visible === visible) return false;
     prop.visible = visible;
     prop.root.setEnabled(visible);
     for (const mesh of prop.meshes) {
@@ -5763,23 +5815,28 @@ export class PainterlyShaderScene {
       if (visible) this.shadowGenerator.addShadowCaster(mesh);
       else this.shadowGenerator.removeShadowCaster(mesh);
     }
+    return true;
   }
 
   private applyWorldPropVisibility(): void {
     const available = this.previewState.layerId === null;
+    let reflectionSceneChanged = false;
     if (this.rustedCar)
-      this.setGroundedPropVisibility(
-        this.rustedCar,
-        available && this.worldEditorState.rustedCarVisible,
-      );
+      reflectionSceneChanged =
+        this.setGroundedPropVisibility(
+          this.rustedCar,
+          available && this.worldEditorState.rustedCarVisible,
+        ) || reflectionSceneChanged;
     if (this.stopSign)
-      this.setGroundedPropVisibility(
-        this.stopSign,
-        available && this.worldEditorState.stopSignVisible,
-      );
+      reflectionSceneChanged =
+        this.setGroundedPropVisibility(
+          this.stopSign,
+          available && this.worldEditorState.stopSignVisible,
+        ) || reflectionSceneChanged;
     this.interactionSphere.setEnabled(
       available && this.worldEditorState.interactionSphereVisible,
     );
+    if (reflectionSceneChanged) this.invalidateShowcaseProbes();
   }
 
   setWorldEditorState(state: WorldEditorState, selectCube = this.editorCubeSelected): void {
@@ -6040,10 +6097,7 @@ export class PainterlyShaderScene {
       sphereRadius;
     if (presentation) {
       this.applyTourPresentation(presentation);
-      if (this.showcaseProbes) {
-        this.showcaseProbePollsRemaining = Math.max(this.showcaseProbePollsRemaining, 2);
-        this.showcaseProbeFrame = 0;
-      }
+      this.invalidateShowcaseProbes();
       return;
     }
     this.groundCover.update(
@@ -6096,6 +6150,7 @@ export class PainterlyShaderScene {
                 () => {
                   if (this.previewState.layerId === layer.id)
                     this.framePreviewSpecimen(layer.id);
+                  this.invalidateShowcaseProbes();
                 },
               );
         this.registerFoliageCover(layer.id, shrubCover, cover === undefined);
@@ -6174,10 +6229,7 @@ export class PainterlyShaderScene {
     if (specimen) this.restoreTerrainFootprint();
     else this.cropTerrainToActiveCover();
     this.applyPreviewStage();
-    if (this.showcaseProbes) {
-      this.showcaseProbePollsRemaining = Math.max(this.showcaseProbePollsRemaining, 4);
-      this.showcaseProbeFrame = 0;
-    }
+    this.invalidateShowcaseProbes();
   }
 
   private applyTourPresentation(stage: TourPresentationStage): void {
@@ -6326,10 +6378,7 @@ export class PainterlyShaderScene {
       }
     }
     this.applyPreviewStage();
-    if (this.showcaseProbes) {
-      this.showcaseProbePollsRemaining = Math.max(this.showcaseProbePollsRemaining, 2);
-      this.showcaseProbeFrame = 0;
-    }
+    this.invalidateShowcaseProbes();
   }
 
   setPreviewState(state: TerrainPreviewState): void {
@@ -6508,7 +6557,7 @@ export class PainterlyShaderScene {
       512,
       false,
       false,
-      null,
+      () => this.invalidateShowcaseProbes(),
       (message) => this.onError(message ?? `Failed to load the ${entry.label} skybox`),
       false,
       64,
@@ -6529,7 +6578,6 @@ export class PainterlyShaderScene {
     this.skyboxMaterial.reflectionTexture = skyboxTexture;
     previousSkybox.dispose();
     previousEnvironment.dispose();
-    this.refreshShowcaseProbes();
   }
 
   private applyLighting(config: Pick<CompiledMeadow, 'lighting'>): void {
@@ -7003,6 +7051,7 @@ export class PainterlyShaderScene {
   getDiagnostics(): PainterlyShaderDiagnostics {
     const cadence = this.frameCadence.snapshot();
     const foliage = this.foliageCounts();
+    const showcaseProbeSnapshot = this.showcaseProbeScheduler?.snapshot();
     return {
       fps: this.engine.getFps(),
       frameMs: this.sceneInstrumentation.frameTimeCounter.lastSecAverage,
@@ -7015,6 +7064,13 @@ export class PainterlyShaderScene {
       drawCalls: this.sceneInstrumentation.drawCallsCounter.current,
       activeMeshes: this.scene.getActiveMeshes().length,
       textures: this.scene.textures.length,
+      showcaseEffectsActive:
+        this.showcaseEffectsPipeline?.isActive ?? false,
+      showcaseSourceAttachments:
+        this.showcaseEffectsPipeline?.sourceTextures.length ?? 0,
+      showcaseProbeDirty: showcaseProbeSnapshot?.dirty.length ?? 0,
+      showcaseProbeQueued: showcaseProbeSnapshot?.queued.length ?? 0,
+      showcaseProbeInFlight: showcaseProbeSnapshot?.inFlight != null,
       shaderVariant: shaderVariantKey(this.config, this.referenceMode),
       textureSamples: this.referenceMode ? 4 : estimateTextureSamples(this.config),
       groundCoverInstances: this.groundCover.instanceCount,
@@ -7046,7 +7102,6 @@ export class PainterlyShaderScene {
       ready:
         this.relicReady &&
         this.stopSignReady &&
-        this.showcaseAssetReady &&
         this.scene.isReady() &&
         this.material.isReady(this.terrain),
       bladeRebuilds: foliage.bladeRebuilds,
@@ -7375,6 +7430,12 @@ export class PainterlyShaderScene {
     window.removeEventListener('keyup', this.onInteractionKeyUp);
     window.removeEventListener('blur', this.onInteractionBlur);
     this.engine.stopRenderLoop();
+    if (this.showcaseProbeInvalidationTimer !== null) {
+      window.clearTimeout(this.showcaseProbeInvalidationTimer);
+      this.showcaseProbeInvalidationTimer = null;
+    }
+    this.showcaseProbePendingInvalidations.clear();
+    this.showcaseProbeScheduler?.setEnabled(false);
     this.showcaseEffectsPipeline?.dispose();
     this.colorGradePostProcess.dispose(this.camera);
     this.postProcessingPipeline.dispose();

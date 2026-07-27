@@ -10,14 +10,11 @@ import {
 
 export const SHOWCASE_MATERIAL_STATE_VERSION = 1 as const;
 export const SHOWCASE_MATERIAL_DOCUMENT_VERSION = 1 as const;
-export const SHOWCASE_TEXTURED_OBJECT_ID =
-  'specular-blue-stripe-silver' as const;
 export const SHOWCASE_OBJECT_IDS = [
   'specular-sphere',
   'specular-cube',
   'specular-cylinder-vertical',
   'specular-cylinder-horizontal',
-  SHOWCASE_TEXTURED_OBJECT_ID,
 ] as const;
 export const SHOWCASE_MATERIAL_IDS = ['painterly-specular', 'matte-pbr'] as const;
 export const SHOWCASE_PREVIEW_MODES = [
@@ -40,8 +37,6 @@ export type ShowcasePosition = [number, number, number];
 const SHOWCASE_SUBMERGED_FRACTION = 0.1;
 export const SHOWCASE_CYLINDER_DIAMETER = 8;
 export const SHOWCASE_CYLINDER_HEIGHT = 12;
-/** Scales the imported 0.998-unit long mesh to the 12-unit showcase size. */
-export const SHOWCASE_TEXTURED_MESH_SCALE = 12.02348;
 const submergedCenter = (verticalSize: number): number =>
   Number((verticalSize * (0.5 - SHOWCASE_SUBMERGED_FRACTION)).toFixed(6));
 export const SHOWCASE_DEFAULT_POSITIONS: Record<
@@ -64,13 +59,8 @@ export const SHOWCASE_DEFAULT_POSITIONS: Record<
     2,
   ],
   'specular-cylinder-horizontal': [
-    27,
-    submergedCenter(SHOWCASE_CYLINDER_DIAMETER),
-    2,
-  ],
-  [SHOWCASE_TEXTURED_OBJECT_ID]: [
-    41,
-    1.706,
+    29.554563522338867,
+    3.200000047683716,
     2,
   ],
 };
@@ -130,7 +120,6 @@ export function createDefaultShowcaseMaterialState(): ShowcaseMaterialState {
       'specular-cube': 'painterly-specular',
       'specular-cylinder-vertical': 'painterly-specular',
       'specular-cylinder-horizontal': 'painterly-specular',
-      [SHOWCASE_TEXTURED_OBJECT_ID]: 'painterly-specular',
     },
     positions: structuredClone(SHOWCASE_DEFAULT_POSITIONS),
     materials: {
@@ -139,7 +128,7 @@ export function createDefaultShowcaseMaterialState(): ShowcaseMaterialState {
         name: 'Painterly specular',
         params: {
           ...structuredClone(DEFAULT_PAINTERLY_PARAMS),
-          bevel: 0.65,
+          bevel: 0.3,
         },
       },
       'matte-pbr': {
@@ -284,10 +273,6 @@ export function normalizeShowcaseMaterialState(candidate: unknown): ShowcaseMate
         source.assignments?.['specular-cylinder-horizontal'],
         fallback.assignments['specular-cylinder-horizontal'],
       ),
-      [SHOWCASE_TEXTURED_OBJECT_ID]: validAssignment(
-        source.assignments?.[SHOWCASE_TEXTURED_OBJECT_ID],
-        fallback.assignments[SHOWCASE_TEXTURED_OBJECT_ID],
-      ),
     },
     positions: {
       'specular-sphere': normalizePosition(
@@ -305,10 +290,6 @@ export function normalizeShowcaseMaterialState(candidate: unknown): ShowcaseMate
       'specular-cylinder-horizontal': normalizePosition(
         source.positions?.['specular-cylinder-horizontal'],
         fallback.positions['specular-cylinder-horizontal'],
-      ),
-      [SHOWCASE_TEXTURED_OBJECT_ID]: normalizePosition(
-        source.positions?.[SHOWCASE_TEXTURED_OBJECT_ID],
-        fallback.positions[SHOWCASE_TEXTURED_OBJECT_ID],
       ),
     },
     materials: {

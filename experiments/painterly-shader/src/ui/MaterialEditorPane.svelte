@@ -26,7 +26,6 @@ const objectLabels: Record<ShowcaseObjectId, string> = {
   'specular-cube': 'Specular cube',
   'specular-cylinder-vertical': 'Vertical cylinder',
   'specular-cylinder-horizontal': 'Horizontal cylinder',
-  'specular-blue-stripe-silver': 'Blue stripe silver mesh',
 };
 const previewOptions: ReadonlyArray<{ mode: ShowcasePreviewMode; label: string }> = [
   { mode: 'composite', label: 'Composite' },
@@ -180,7 +179,6 @@ async function saveJsonFile(): Promise<void> {
           <option value="specular-cube">Specular cube</option>
           <option value="specular-cylinder-vertical">Vertical cylinder</option>
           <option value="specular-cylinder-horizontal">Horizontal cylinder</option>
-          <option value="specular-blue-stripe-silver">Blue stripe silver mesh</option>
         </select>
       </label>
       <label>
@@ -278,10 +276,6 @@ async function saveJsonFile(): Promise<void> {
           <p class="preview-unavailable">
             The sphere is already smooth; this setting affects the other objects using the material.
           </p>
-        {:else if selectedObject === 'specular-blue-stripe-silver'}
-          <p class="preview-unavailable">
-            The imported mesh keeps its authored normals; analytic primitive beveling does not alter it.
-          </p>
         {/if}
       </section>
       {#if material.kind === 'pbr'}
@@ -353,12 +347,6 @@ async function saveJsonFile(): Promise<void> {
                 value={material.params.fresnelExponent} on:input={(event) => numericPainterly('fresnelExponent', event)} />
             </label>
           </div>
-          {#if selectedObject === 'specular-blue-stripe-silver'}
-            <p class="surface-note">
-              This imported mesh uses its embedded blue-stripe base-color texture instead of
-              the shared solid Base color.
-            </p>
-          {/if}
         </section>
 
         <section>
@@ -505,7 +493,7 @@ async function saveJsonFile(): Promise<void> {
               </span>
             </label>
           </div>
-          {#if selectedObject === 'specular-sphere' || selectedObject === 'specular-blue-stripe-silver'}
+          {#if selectedObject === 'specular-sphere'}
             <p class="preview-unavailable">
               This object has no analytic edge mask, so only regular-specular bloom applies.
             </p>
@@ -761,12 +749,6 @@ async function saveJsonFile(): Promise<void> {
     color: #e8f5cf;
   }
   .preview-unavailable { margin: 0; color: #778471; font-size: 9px; }
-  .surface-note {
-    margin: 9px 0 0;
-    color: #91a488;
-    font-size: 9px;
-    line-height: 1.45;
-  }
   .field-grid label.slider-field {
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr);

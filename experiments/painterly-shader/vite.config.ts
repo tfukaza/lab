@@ -85,7 +85,10 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     outDir: path.resolve(repositoryRoot, 'dist/experiments/painterly-shader'),
-    emptyOutDir: false,
+    // This directory belongs only to this experiment. Clearing it prevents
+    // removed public assets and superseded hashed chunks from remaining
+    // directly addressable after a later deployment.
+    emptyOutDir: true,
     target: 'es2020',
   },
 }));

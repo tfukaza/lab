@@ -62,6 +62,7 @@
     <button
       class="intro-tour"
       type="button"
+      data-start-tour
       disabled={!ready || starting}
       aria-busy={starting}
       bind:this={tourButton}

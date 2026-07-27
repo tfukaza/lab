@@ -88,14 +88,22 @@ describe('showcase screen-space depth compositing', () => {
     assert.doesNotMatch(pipeline, /enablePrePassRenderer|PREPASS_DEPTH_TEXTURE_TYPE/);
   });
 
-  it('keeps source view depth in float32 and guards the five-target contract', () => {
+  it('keeps source view depth in float32 in both compact and full contracts', () => {
     assert.match(
       pipeline,
       /preciseDepthType = caps\.textureFloatRender[\s\S]*?TEXTURETYPE_FLOAT/,
     );
     assert.match(
       pipeline,
-      /types = \[[\s\S]*?targetType,[\s\S]*?targetType,[\s\S]*?targetType,[\s\S]*?preciseDepthType,[\s\S]*?targetType/,
+      /const types = full[\s\S]*?this\.targetType,[\s\S]*?this\.preciseDepthType,[\s\S]*?: \[this\.targetType, this\.preciseDepthType\]/,
+    );
+    assert.match(
+      pipeline,
+      /Constants\.TEXTUREFORMAT_RGBA,[\s\S]*?Constants\.TEXTUREFORMAT_RG/,
+    );
+    assert.match(
+      pipeline,
+      /SHOWCASE_BLOOM_SOURCE_ATTACHMENT_COUNT = 2/,
     );
     assert.match(pipeline, /maxDrawBuffers[\s\S]*?SHOWCASE_SOURCE_ATTACHMENT_COUNT/);
     assert.match(pipeline, /MAX_COLOR_ATTACHMENTS/);

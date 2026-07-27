@@ -9,6 +9,8 @@ import {
 } from '../generator/showcase-bevel-normal.js';
 import type { FrameUniforms } from '../generator/frame-uniforms.js';
 import {
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL,
+  SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL,
   SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL,
   SHOWCASE_EFFECTS_SOURCE_GLSL,
 } from '../generator/showcase-effects-shaders.js';
@@ -72,7 +74,9 @@ void main() {
 // FRAG_SRC
 // ---------------------------------------------------------------------------
 const FRAG_SRC = /* glsl */ `
-#ifdef PAINTERLY_AUXILIARY
+#ifdef PAINTERLY_AUXILIARY_BLOOM_SOURCE
+${SHOWCASE_EFFECTS_BLOOM_SOURCE_DECLARATION_GLSL}
+#elif defined(PAINTERLY_AUXILIARY)
 ${SHOWCASE_EFFECTS_SOURCE_DECLARATION_GLSL}
 #endif
 
@@ -116,7 +120,9 @@ uniform float uRegularSpecularBloom;
 uniform float uExaggeratedSpecularBloom;
 uniform float uObjectId;
 
-#ifdef PAINTERLY_AUXILIARY
+#ifdef PAINTERLY_AUXILIARY_BLOOM_SOURCE
+${SHOWCASE_EFFECTS_BLOOM_SOURCE_GLSL}
+#elif defined(PAINTERLY_AUXILIARY)
 ${SHOWCASE_EFFECTS_SOURCE_GLSL}
 #endif
 
@@ -337,10 +343,10 @@ vec3 surfaceBaseColor() {
   return texture(uBaseColorTex, vUv).rgb;
 }
 
-vec3 diffuseComposite(vec3 n) {
+vec3 diffuseComposite(vec3 n, vec3 baseColor) {
   float diffT = sunAngleGradient(n) + bandWobbleOffset(n, 71.3) / max(uDiffuseBands - 1.0, 1.0);
   vec3 diffuseLight = uAmbientCol + bandedDiffuseColor(diffT) * uDiffuseStrength;
-  return surfaceBaseColor() * diffuseLight;
+  return baseColor * diffuseLight;
 }
 
 // The direct highlight remains separate all the way through the pipeline.
@@ -352,22 +358,54 @@ vec3 specularOverlay(vec3 n, vec3 V) {
   return bandedSpecColor(specT) * uGlossiness * 2.0;
 }
 
-vec3 exaggeratedSpecularGain(vec3 n, vec3 V, float edgeMask) {
+vec3 exaggeratedSpecularGain(
+  vec3 n,
+  vec3 V,
+  float edgeMask,
+  vec3 regularSpecularBase
+) {
   if (uExaggeratedSpecularAmount <= 0.0001 || edgeMask <= 0.0001) {
     return vec3(0.0);
   }
   vec3 H = normalize(uSunDir + V);
   float steering = clamp(uExaggeratedSpecularAmount * edgeMask, 0.0, 1.0);
   vec3 steeredNormal = normalize(mix(n, H, steering));
-  vec3 regular = specularOverlay(n, V);
   vec3 steered = specularOverlay(steeredNormal, V);
   // The base highlight is already in Composite. Add only the extra light
   // created by steering so amount zero is pixel-identical to regular specular.
-  return max(steered - regular, vec3(0.0)) * uExaggeratedSpecularTint * edgeMask;
+  return max(steered - regularSpecularBase, vec3(0.0))
+    * uExaggeratedSpecularTint
+    * edgeMask;
 }
 
-vec3 lightingComposite(vec3 n, vec3 V) {
-  return diffuseComposite(n) + specularOverlay(n, V) * uSpecularStrength;
+void painterlySpecularLayers(
+  vec3 n,
+  vec3 V,
+  float edgeMask,
+  out vec3 regularSpecular,
+  out vec3 exaggeratedSpecular
+) {
+  vec3 regularSpecularBase = specularOverlay(n, V);
+  regularSpecular = regularSpecularBase * uSpecularStrength;
+  exaggeratedSpecular = exaggeratedSpecularGain(
+    n,
+    V,
+    edgeMask,
+    regularSpecularBase
+  ) * uSpecularStrength;
+}
+
+vec3 painterlySelectiveBloomEmission(
+  vec3 regularSpecular,
+  vec3 exaggeratedSpecular
+) {
+  return regularSpecular * uRegularSpecularBloom
+    + exaggeratedSpecular * uExaggeratedSpecularBloom;
+}
+
+vec3 lightingComposite(vec3 n, vec3 V, vec3 baseColor) {
+  return diffuseComposite(n, baseColor)
+    + specularOverlay(n, V) * uSpecularStrength;
 }
 
 // The geometry outline supplies a crisp exterior silhouette, including across
@@ -474,7 +512,12 @@ vec3 kuwaharaReflection(vec3 rd, out vec3 centerSample) {
 // implies the perturbed normal n' = normalize(dir + V) (the inverse of
 // reflect), so the window sweeps across the surface's lit image. Pure ALU,
 // no texture fetches: much cheaper than the reflection window.
-vec3 kuwaharaLighting(vec3 rd, vec3 V, out vec3 centerSample) {
+vec3 kuwaharaLighting(
+  vec3 rd,
+  vec3 V,
+  vec3 baseColor,
+  out vec3 centerSample
+) {
   vec3 tangentA;
   vec3 tangentB;
   tangentFrame(rd, tangentA, tangentB);
@@ -485,7 +528,7 @@ vec3 kuwaharaLighting(vec3 rd, vec3 V, out vec3 centerSample) {
       vec2 offset = (vec2(float(i), float(j)) - 2.0) * 0.5 * uLightKuwaharaRadius;
       vec3 dir = normalize(rd + tangentA * offset.x + tangentB * offset.y);
       vec3 n = normalize(dir + V);
-      samples[j * 5 + i] = diffuseComposite(n);
+      samples[j * 5 + i] = diffuseComposite(n, baseColor);
     }
   }
   centerSample = samples[12];
@@ -497,9 +540,11 @@ vec3 kuwaharaLighting(vec3 rd, vec3 V, out vec3 centerSample) {
 // earlier helper would be rewritten to glFragColor before that declaration.
 // Returning the shaded value also gives the auxiliary and beauty variants one
 // identical shading path.
-vec4 shadePainterly(out vec3 selectiveBloomEmission) {
-  selectiveBloomEmission = vec3(0.0);
-
+void painterlySurfaceFrame(
+  out vec3 N,
+  out vec3 V,
+  out float edgeMask
+) {
   vec3 localNormal = showcaseProceduralNormal(
     vLocalPos,
     vLocalNormal,
@@ -507,8 +552,8 @@ vec4 shadePainterly(out vec3 selectiveBloomEmission) {
     uBevelShape,
     uBevelHalfExtents
   );
-  vec3 N = normalize(mat3(world) * localNormal);
-  float edgeMask = showcaseProceduralEdgeMask(
+  N = normalize(mat3(world) * localNormal);
+  edgeMask = showcaseProceduralEdgeMask(
     vLocalPos,
     vLocalNormal,
     uBevelAmount,
@@ -517,23 +562,75 @@ vec4 shadePainterly(out vec3 selectiveBloomEmission) {
   );
   // V points from the surface toward the camera; reflect() expects the
   // incident direction (camera toward surface), hence reflect(-V, N).
-  vec3 V = normalize(cameraPosition - vWorldPos);
+  V = normalize(cameraPosition - vWorldPos);
+}
+
+// The bloom-only MRT variant needs the same procedural normal and authored
+// highlight layers as beauty, but not the diffuse/base-color or reflected
+// source image. Keeping this as a separate compile-time entry point lets the
+// GLSL compiler eliminate both 25-sample Kuwahara filters and their samplers.
+vec3 shadePainterlyBloomSource() {
+  vec3 N;
+  vec3 V;
+  float edgeMask;
+  painterlySurfaceFrame(N, V, edgeMask);
+
+  vec3 regularSpecular;
+  vec3 exaggeratedSpecular;
+  painterlySpecularLayers(
+    N,
+    V,
+    edgeMask,
+    regularSpecular,
+    exaggeratedSpecular
+  );
+  return painterlySelectiveBloomEmission(
+    regularSpecular,
+    exaggeratedSpecular
+  );
+}
+
+vec4 shadePainterly(out vec3 selectiveBloomEmission) {
+  selectiveBloomEmission = vec3(0.0);
+
+  vec3 N;
+  vec3 V;
+  float edgeMask;
+  painterlySurfaceFrame(N, V, edgeMask);
+
   vec3 R = reflect(-V, N);
-  vec3 exaggeratedSpecular =
-    exaggeratedSpecularGain(N, V, edgeMask) * uSpecularStrength;
   int mode = int(uViewMode + 0.5);
 
   if (mode == 10) {
     return vec4(vec3(edgeMask), 1.0);
   }
   if (mode == 11) {
+    vec3 regularSpecular;
+    vec3 exaggeratedSpecular;
+    painterlySpecularLayers(
+      N,
+      V,
+      edgeMask,
+      regularSpecular,
+      exaggeratedSpecular
+    );
     return vec4(exaggeratedSpecular, 1.0);
   }
   if (mode == 12) {
-    vec3 regularSpecular = specularOverlay(N, V) * uSpecularStrength;
+    vec3 regularSpecular;
+    vec3 exaggeratedSpecular;
+    painterlySpecularLayers(
+      N,
+      V,
+      edgeMask,
+      regularSpecular,
+      exaggeratedSpecular
+    );
     return vec4(
-      regularSpecular * uRegularSpecularBloom
-        + exaggeratedSpecular * uExaggeratedSpecularBloom,
+      painterlySelectiveBloomEmission(
+        regularSpecular,
+        exaggeratedSpecular
+      ),
       1.0
     );
   }
@@ -579,12 +676,13 @@ vec4 shadePainterly(out vec3 selectiveBloomEmission) {
   }
   if (mode == 8) {
     // The banded lighting composite BEFORE its Kuwahara filter.
-    return vec4(lightingComposite(N, V), 1.0);
+    return vec4(lightingComposite(N, V, surfaceBaseColor()), 1.0);
   }
   if (mode == 9) {
     // Filtered diffuse with the final specular overlay on top.
+    vec3 baseColor = surfaceBaseColor();
     vec3 centerLight;
-    vec3 filteredLight = kuwaharaLighting(R, V, centerLight);
+    vec3 filteredLight = kuwaharaLighting(R, V, baseColor, centerLight);
     return vec4(
       mix(centerLight, filteredLight, uLightKuwahara)
         + specularOverlay(N, V) * uSpecularStrength,
@@ -621,31 +719,51 @@ vec4 shadePainterly(out vec3 selectiveBloomEmission) {
 
   // Filter only the diffuse surface image. Specular is added after every
   // environment/diffuse operation as a normalized final overlay.
+  vec3 baseColor = surfaceBaseColor();
   vec3 litColor;
   if (uLightKuwahara > 0.001) {
     vec3 centerLight;
-    vec3 filteredLight = kuwaharaLighting(R, V, centerLight);
+    vec3 filteredLight = kuwaharaLighting(R, V, baseColor, centerLight);
     litColor = mix(centerLight, filteredLight, uLightKuwahara);
   } else {
-    litColor = diffuseComposite(N);
+    litColor = diffuseComposite(N, baseColor);
   }
 
   // Clearcoat is a dielectric: it reflects without tinting, so the
   // reflection is BLENDED over the lit surface by Fresnel weight —
   // never multiplied by it. A red car reflects a blue sky as blue.
-  vec3 regularSpecular = specularOverlay(N, V) * uSpecularStrength;
+  vec3 regularSpecular;
+  vec3 exaggeratedSpecular;
+  painterlySpecularLayers(
+    N,
+    V,
+    edgeMask,
+    regularSpecular,
+    exaggeratedSpecular
+  );
   vec3 result = mix(litColor, reflection, fresnel);
   result += regularSpecular;
   result += exaggeratedSpecular;
   result = mix(result, uBorderColor, inwardBorderMask(N, V));
 
-  selectiveBloomEmission =
-    regularSpecular * uRegularSpecularBloom
-      + exaggeratedSpecular * uExaggeratedSpecularBloom;
+  selectiveBloomEmission = painterlySelectiveBloomEmission(
+    regularSpecular,
+    exaggeratedSpecular
+  );
   return vec4(result, 1.0);
 }
 
 void main() {
+#ifdef PAINTERLY_AUXILIARY_BLOOM_SOURCE
+  // Bloom-only rendering writes a compact emission + packed-metadata MRT.
+  vec3 selectiveBloomEmission = shadePainterlyBloomSource();
+  showcaseWriteBloomSource(
+    selectiveBloomEmission,
+    1.0,
+    vViewDepth,
+    uObjectId
+  );
+#else
   vec3 selectiveBloomEmission;
   vec4 painterlyColor = shadePainterly(selectiveBloomEmission);
 
@@ -663,6 +781,7 @@ void main() {
   );
 #else
   gl_FragColor = painterlyColor;
+#endif
 #endif
 }
 `;
@@ -745,60 +864,60 @@ export interface PainterlyParams {
   lightingKuwaharaRadius: number;
 }
 
-// User-tuned baseline (2026-07-25): dusk-toned, Fresnel disabled, composite
-// view, authored diffuse/specular color ramps.
+// User-tuned baseline (2026-07-26): warm exaggerated highlights, balanced
+// bloom, Fresnel disabled, and authored diffuse/specular color ramps.
 export const DEFAULT_PAINTERLY_PARAMS: PainterlyParams = {
-  baseColor: '#ededed',
-  borderColor: '#000000',
-  borderThicknessPixels: 2,
+  baseColor: '#ffffff',
+  borderColor: '#557682',
+  borderThicknessPixels: 0,
   borderBleedPixels: 2,
   f0: 0.04,
   fresnelExponent: 1.5,
   fresnelEnabled: false,
-  flatReflectivity: 0.35,
-  reflectionIntensity: 1.5,
+  flatReflectivity: 0.5,
+  reflectionIntensity: 1.8,
   sunAzimuthDegrees: 297,
   sunElevationDegrees: 78,
   ambientColor: '#505358',
-  glossiness: 0.69,
-  specularStrength: 1,
-  exaggeratedSpecularAmount: 0.5,
-  exaggeratedSpecularTint: '#ffffff',
-  regularSpecularBloom: 0.2,
-  exaggeratedSpecularBloom: 0.35,
+  glossiness: 0.1,
+  specularStrength: 2.6,
+  exaggeratedSpecularAmount: 0.61,
+  exaggeratedSpecularTint: '#ffa970',
+  regularSpecularBloom: 1.1,
+  exaggeratedSpecularBloom: 1.1,
   specularBloomRadius: 32,
   finalKuwaharaStrength: 0,
-  finalKuwaharaRadiusPixels: 2,
-  diffuseStrength: 1,
-  bandWobble: 0.015,
-  bandWobbleScale: 4.5,
+  finalKuwaharaRadiusPixels: 1,
+  diffuseStrength: 0.18,
+  bandWobble: 0.065,
+  bandWobbleScale: 6.5,
   specularRoughness: 0.7,
   specularBands: 4,
-  specularBandSoftness: 0.67,
+  specularBandSoftness: 0.53,
   diffuseBands: 8,
   diffuseBandSoftness: 0.53,
   reflectionRoughness: 0.29,
   diffuseRampStops: 5,
   diffuseStop0: '#213a3f',
-  diffuseStop1: '#49535a',
-  diffuseStop2: '#6b7676',
-  diffuseStop3: '#899090',
-  diffuseStop4: '#727e7e',
-  diffuseStop5: '#808080',
+  diffuseStop1: '#273844',
+  diffuseStop2: '#5f7586',
+  diffuseStop3: '#798b8b',
+  diffuseStop4: '#bcc7c7',
+  diffuseStop5: '#d6d6d6',
   specularRampStops: 2,
   specularStop0: '#000000',
-  specularStop1: '#4d5b53',
-  specularStop2: '#92c4b1',
-  specularStop3: '#bfbfbf',
-  specularStop4: '#aabcc0',
-  specularStop5: '#ffecd1',
+  specularStop1: '#ffd79e',
+  specularStop2: '#ffeb85',
+  specularStop3: '#ffe18f',
+  specularStop4: '#ffecb8',
+  specularStop5: '#ffe3bd',
   viewMode: 'composite',
   bandCount: 5,
-  bandSoftness: 0.21,
-  bandStrength: 1,
-  kuwahara: 0.95,
+  bandSoftness: 0.26,
+  bandStrength: 0,
+  kuwahara: 0.5,
   kuwaharaRadius: 0.005,
-  lightingKuwahara: 1,
+  lightingKuwahara: 0.53,
   lightingKuwaharaRadius: 0.02,
 };
 
@@ -918,6 +1037,8 @@ export function applyPainterlyBevelNormal(
   );
 }
 
+export type PainterlyAuxiliaryMode = 'full' | 'bloom-source';
+
 export interface PainterlyReflectionMaterialOptions {
   /**
    * Optional UV-mapped albedo. It replaces the solid `baseColor` in the
@@ -925,10 +1046,18 @@ export interface PainterlyReflectionMaterialOptions {
    */
   baseColorTexture?: BaseTexture | null;
   /**
-   * Emit the consolidated five-attachment screen-effect source contract.
+   * Backward-compatible shorthand for `auxiliaryMode: 'full'`.
    * Beauty materials leave this disabled and write the regular framebuffer.
    */
   auxiliary?: boolean;
+  /**
+   * Emit the consolidated five-attachment screen-effect source contract.
+   *
+   * `full` shades and writes source color for final Kuwahara and diagnostics.
+   * `bloom-source` writes a two-attachment emission plus packed
+   * coverage/depth/id contract, avoiding reflection and lighting Kuwahara.
+   */
+  auxiliaryMode?: PainterlyAuxiliaryMode;
   /**
    * Stable normalized identifier written to the auxiliary object-id target.
    * Zero is reserved for the cleared background.
@@ -947,10 +1076,20 @@ export function createPainterlyReflectionMaterial(
   reflectionTexture: BaseTexture,
   options: PainterlyReflectionMaterialOptions = {},
 ): ShaderMaterial {
+  const auxiliaryMode =
+    options.auxiliaryMode ?? (options.auxiliary ? 'full' : null);
+  const defines =
+    auxiliaryMode === 'bloom-source'
+      ? ['PAINTERLY_AUXILIARY', 'PAINTERLY_AUXILIARY_BLOOM_SOURCE']
+      : auxiliaryMode === 'full'
+        ? ['PAINTERLY_AUXILIARY']
+        : [];
   const material = new ShaderMaterial(
-    options.auxiliary
-      ? 'painterly-reflection-auxiliary'
-      : 'painterly-reflection',
+    auxiliaryMode === 'bloom-source'
+      ? 'painterly-reflection-bloom-source'
+      : auxiliaryMode === 'full'
+        ? 'painterly-reflection-auxiliary'
+        : 'painterly-reflection',
     scene,
     { vertexSource: VERT_SRC, fragmentSource: FRAG_SRC },
     {
@@ -1005,7 +1144,7 @@ export function createPainterlyReflectionMaterial(
         'uLightKuwaharaRadius',
       ],
       samplers: ['uReflectionTex', 'uBaseColorTex'],
-      defines: options.auxiliary ? ['PAINTERLY_AUXILIARY'] : [],
+      defines,
     },
   );
   material.setTexture('uReflectionTex', reflectionTexture);

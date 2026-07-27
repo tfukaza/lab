@@ -389,19 +389,38 @@ export class MeadowSoundscape {
     else this.playLoopPreview(soundId as MeadowLoopSoundId);
   }
 
+  /**
+   * Creates and resumes the audio graph while preserving a disabled, silent
+   * mix. Tour entry uses this inside its click gesture so later authored sound
+   * chapters can start reliably without leaking ambience onto the landing page.
+   */
+  async prime(): Promise<void> {
+    await this.activateInternal(true);
+  }
+
   async activate(): Promise<void> {
-    if (this.disposed || !this.config.enabled) {
+    await this.activateInternal(false);
+  }
+
+  private async activateInternal(allowMuted: boolean): Promise<void> {
+    if (this.disposed || (!this.config.enabled && !allowMuted)) {
       this.setStatus('muted');
       return;
     }
     if (this.context) {
-      await this.ensureContextRunning('activation');
-      this.setStatus(this.contextState === 'running' ? 'playing' : 'locked');
+      await this.ensureContextRunning('activation', allowMuted);
+      this.setStatus(
+        this.config.enabled
+          ? this.contextState === 'running'
+            ? 'playing'
+            : 'locked'
+          : 'muted',
+      );
       this.updateMix();
       return;
     }
 
-    this.setStatus('loading');
+    this.setStatus(this.config.enabled ? 'loading' : 'muted');
     try {
       this.context = new AudioContext({ latencyHint: AUDIO_REQUESTED_LATENCY_SECONDS });
       this.contextState = this.readContextState();
@@ -416,6 +435,13 @@ export class MeadowSoundscape {
         this.buses.set(bus, node);
       }
 
+      // Start the resume request synchronously within the originating gesture.
+      // Asset fetching and decoding may outlive the browser's transient user
+      // activation window, but the graph remains inaudible while disabled.
+      const contextReady = this.ensureContextRunning(
+        allowMuted ? 'muted tour preparation' : 'activation',
+        allowMuted,
+      );
       const urls = MEADOW_SOUND_CATALOG.flatMap((sound) => sound.assets);
       const results = await Promise.allSettled(urls.map((url) => this.loadBuffer(url)));
       const failed = results.filter((result) => result.status === 'rejected').length;
@@ -425,8 +451,14 @@ export class MeadowSoundscape {
       this.startLoops();
       this.syncEventSchedulers();
       this.attachContextRecoveryListeners();
-      await this.ensureContextRunning('activation');
-      this.setStatus(this.contextState === 'running' ? 'playing' : 'locked');
+      await contextReady;
+      this.setStatus(
+        this.config.enabled
+          ? this.contextState === 'running'
+            ? 'playing'
+            : 'locked'
+          : 'muted',
+      );
       this.updateMix(true);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -665,13 +697,13 @@ export class MeadowSoundscape {
     return 'suspended';
   }
 
-  private ensureContextRunning(reason: string): Promise<void> {
+  private ensureContextRunning(reason: string, allowMuted = false): Promise<void> {
     const context = this.context;
     this.contextState = this.readContextState();
     if (
       !context ||
       this.disposed ||
-      !this.config.enabled ||
+      (!this.config.enabled && !allowMuted) ||
       document.hidden ||
       this.contextState === 'running' ||
       this.contextState === 'closed'
