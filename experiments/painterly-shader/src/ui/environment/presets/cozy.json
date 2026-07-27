@@ -1,0 +1,110 @@
+{
+  "formatVersion": 1,
+  "environmentConfig": {
+    "version": 5,
+    "lighting": {
+      "skybox": "deep-blue",
+      "ambient": 0.15,
+      "ambientColor": "#b8f3ff",
+      "skylight": 0.07,
+      "sun": 2.21,
+      "sunColor": "#fffce5",
+      "sunAzimuth": 293,
+      "sunElevation": 63
+    },
+    "postProcessing": {
+      "brightness": 1,
+      "contrast": 1,
+      "hueDegrees": 0,
+      "saturation": 1,
+      "warmth": 0,
+      "depthOfFieldEnabled": false,
+      "focusOffset": 0,
+      "fStop": 2.8,
+      "blurQuality": "medium",
+      "bloomEnabled": false,
+      "bloomWeight": 0.15,
+      "bloomThreshold": 0.9
+    },
+    "wind": {
+      "noisePatchSize": 18,
+      "tiltDegrees": 43,
+      "speed": 11,
+      "azimuth": 99,
+      "directionBias": 0.75,
+      "bendExponent": 3.3
+    },
+    "interaction": {
+      "sphereRadius": 6,
+      "pushStrength": 0.85,
+      "squashStrength": 0.9,
+      "maxTiltDegrees": 67,
+      "groundClearance": 0.04
+    },
+    "sound": {
+      "version": 2,
+      "enabled": true,
+      "masterVolume": 0.65,
+      "categories": {
+        "atmosphere": {
+          "volume": 0.7,
+          "sounds": {
+            "meadow1": {
+              "volume": 0.6
+            },
+            "meadow2": {
+              "volume": 0.19
+            },
+            "wind": {
+              "volume": 0.05
+            }
+          }
+        },
+        "wildlife": {
+          "volume": 0.24,
+          "sounds": {
+            "birds": {
+              "volume": 0.55
+            },
+            "crow": {
+              "volume": 0.11,
+              "averageIntervalMinutes": 1.5
+            },
+            "mourningDove": {
+              "volume": 0.42,
+              "averageIntervalMinutes": 1.5
+            },
+            "owl": {
+              "volume": 0,
+              "averageIntervalMinutes": 2.75
+            },
+            "dog": {
+              "volume": 0.26,
+              "averageIntervalMinutes": 5
+            }
+          }
+        },
+        "insects": {
+          "volume": 0.12,
+          "sounds": {
+            "cicadas": {
+              "volume": 0
+            },
+            "crickets": {
+              "volume": 0
+            }
+          }
+        },
+        "miscellaneous": {
+          "volume": 0.22,
+          "sounds": {
+            "jet": {
+              "volume": 0.34,
+              "averageIntervalMinutes": 6
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1243 @@
+{
+  "formatVersion": 1,
+  "nodeConfig": {
+    "version": 39,
+    "nextId": 156,
+    "nodes": [
+      {
+        "id": "output",
+        "kind": "output",
+        "x": 1599.0339419405027,
+        "y": -238.21574789217038,
+        "label": "Output",
+        "params": {
+          "normalStrength": 1.2,
+          "inputs": [
+            {
+              "id": "in-1"
+            },
+            {
+              "id": "in-2"
+            },
+            {
+              "id": "in-3"
+            },
+            {
+              "id": "in-4"
+            },
+            {
+              "id": "in-5"
+            },
+            {
+              "id": "in-6"
+            }
+          ],
+          "groundShading": "illustration",
+          "illustrationShadeColor": "#59c851",
+          "illustrationBandOffset": -0.11,
+          "illustrationBandSoftness": 4,
+          "illustrationJagScale": 0.9,
+          "illustrationJagStrength": 0.07,
+          "illustrationContourFocus": 0.85,
+          "illustrationContourWidth": 0.12,
+          "illustrationCrestStrength": 0.6,
+          "illustrationGradientRange": 0.15
+        }
+      },
+      {
+        "id": "n62",
+        "kind": "color-ramp",
+        "x": -404.18719183766893,
+        "y": -665.5324054240132,
+        "label": "Ramp 63",
+        "params": {
+          "stops": [
+            {
+              "t": 0.73,
+              "color": "#51842e"
+            },
+            {
+              "t": 1,
+              "color": "#0c6e0e"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "n65",
+        "kind": "noise-texture",
+        "x": -490.02734375,
+        "y": 238.2421875,
+        "label": "Clumps",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 4,
+          "contrast": 1.57,
+          "offset": -0.09,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n68",
+        "kind": "noise-texture",
+        "x": -786.2382070288088,
+        "y": -546.6459127042194,
+        "label": "Noise 69",
+        "params": {
+          "noiseType": "perlin",
+          "patchSize": 5,
+          "contrast": 1,
+          "offset": 0,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n70",
+        "kind": "blade-model",
+        "x": -800.796875,
+        "y": 472.09375,
+        "label": "Contour blade",
+        "params": {
+          "width": 0.14,
+          "outlineCurvature": 0.73,
+          "topWidth": 0.001,
+          "height": 0.75,
+          "segments": 4,
+          "subdivisionDistribution": 0.5,
+          "tipAngleDegrees": 43,
+          "tipDropRatio": 0.49
+        }
+      },
+      {
+        "id": "n71",
+        "kind": "grass-layer",
+        "x": 243.41796875,
+        "y": 624.47265625,
+        "label": "Contour grass",
+        "enabled": true,
+        "params": {
+          "density": 30,
+          "groundOffset": 0.02,
+          "scaleVariation": 0.35,
+          "tiltDegrees": 0,
+          "bendHeightInfluence": 0,
+          "bendJitterDegrees": 6,
+          "tiltVariationDegrees": 12,
+          "tiltDirectionJitterDegrees": 95,
+          "growthHeightVariation": 0.31,
+          "growthMinimumHeightScale": 0.06,
+          "growthDensityVariation": 0.27,
+          "growthDensityExponent": 4.6,
+          "tiltWindInfluence": 0.94,
+          "bendWindInfluence": 0.58,
+          "windInfluence": 1,
+          "windInfluenceRandomness": 0,
+          "seed": 1337,
+          "directionDegrees": 0,
+          "bendModifier": 1
+        }
+      },
+      {
+        "id": "n74",
+        "kind": "blade-material",
+        "x": -489.27734375,
+        "y": 910.74609375,
+        "label": "Contour blade material",
+        "params": {
+          "rootColor": "#47832f",
+          "tipColor": "#a2df58",
+          "glintColor": "#fffca3",
+          "diffuseEnabled": true,
+          "specularEnabled": true,
+          "translucencyEnabled": true,
+          "translucencyStrength": 1.2,
+          "darkSideAmbientBoost": 1.5,
+          "roughness": 1,
+          "specularIntensity": 0.06,
+          "glintSpread": 0.37,
+          "glintTipBias": 0.85,
+          "diffuseDirectionality": 1,
+          "rootOcclusion": 0,
+          "viewFacing": 1
+        }
+      },
+      {
+        "id": "n78",
+        "kind": "clump-field",
+        "x": -489.29296875,
+        "y": 1173.14453125,
+        "label": "Vector map 79",
+        "params": {
+          "noiseType": "voronoi",
+          "patchSize": 12,
+          "cellJitter": 1,
+          "transitionWidth": 0.5,
+          "directionIntensity": 1,
+          "directionRotationDegrees": 1,
+          "strengthBaseline": 0.4,
+          "strengthJitter": 0.28,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n80",
+        "kind": "noise-texture",
+        "x": -808.2141182624503,
+        "y": -275.5884343489696,
+        "label": "Granular noise",
+        "params": {
+          "noiseType": "perlin",
+          "patchSize": 4,
+          "contrast": 1.4,
+          "offset": 0,
+          "seed": 4211
+        }
+      },
+      {
+        "id": "n81",
+        "kind": "color-ramp",
+        "x": -434.4052249313828,
+        "y": -410.3545317484517,
+        "label": "Granular ramp",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#7dc313"
+            },
+            {
+              "t": 1,
+              "color": "#a6df2a"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "n82",
+        "kind": "color-mix",
+        "x": -132.46875,
+        "y": -259.875,
+        "label": "Ground mix",
+        "params": {
+          "mode": "mix",
+          "a": "#7fba26",
+          "b": "#74b524",
+          "factor": 0.5,
+          "clampFactor": true,
+          "clampResult": true
+        }
+      },
+      {
+        "id": "n83",
+        "kind": "color-ramp",
+        "x": 133.3828125,
+        "y": -571.03515625,
+        "label": "Shade ramp",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#188685"
+            },
+            {
+              "t": 0.79,
+              "color": "#58d0a8"
+            },
+            {
+              "t": 1,
+              "color": "#ffffff"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "n84",
+        "kind": "noise-texture",
+        "x": 135.78515625,
+        "y": -855.34765625,
+        "label": "Shadow noise",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 14,
+          "contrast": 1.51,
+          "offset": 0,
+          "seed": 977
+        }
+      },
+      {
+        "id": "n87",
+        "kind": "noise-texture",
+        "x": -809.34375,
+        "y": 98.9609375,
+        "label": "Noise 88",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 62,
+          "contrast": 1.68,
+          "offset": 0,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n89",
+        "kind": "color-mix",
+        "x": 188.49609375,
+        "y": -172.10546875,
+        "label": "Mix color 90",
+        "params": {
+          "mode": "mix",
+          "a": "#ffb347",
+          "b": "#ffbf75",
+          "factor": 0.5,
+          "clampFactor": true,
+          "clampResult": true
+        }
+      },
+      {
+        "id": "n92",
+        "kind": "noise-texture",
+        "x": -449.0546875,
+        "y": -40.21875,
+        "label": "Noise 93",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 24,
+          "contrast": 6.02,
+          "offset": 1,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n97",
+        "kind": "blade-model",
+        "x": 528.2578125,
+        "y": 722.4296875,
+        "label": "Highlight blade",
+        "params": {
+          "width": 0.16,
+          "outlineCurvature": 0.6,
+          "topWidth": 0.001,
+          "height": 1.95,
+          "segments": 5,
+          "subdivisionDistribution": 1,
+          "tipAngleDegrees": 38,
+          "tipDropRatio": 0.8
+        }
+      },
+      {
+        "id": "n98",
+        "kind": "grass-layer",
+        "x": 904.36328125,
+        "y": 769.5859375,
+        "label": "Highlight grass",
+        "enabled": true,
+        "params": {
+          "density": 12.1,
+          "groundOffset": 0.02,
+          "scaleVariation": 0.3,
+          "tiltDegrees": 0,
+          "bendHeightInfluence": 0,
+          "bendJitterDegrees": 6,
+          "tiltVariationDegrees": 12,
+          "tiltDirectionJitterDegrees": 90,
+          "growthHeightVariation": 1.39,
+          "growthMinimumHeightScale": 0.15,
+          "growthDensityVariation": 1,
+          "growthDensityExponent": 4.6,
+          "tiltWindInfluence": 1.5,
+          "bendWindInfluence": 0.58,
+          "windInfluence": 1,
+          "windInfluenceRandomness": 0,
+          "seed": 4177,
+          "directionDegrees": 0,
+          "bendModifier": 1
+        }
+      },
+      {
+        "id": "n99",
+        "kind": "blade-material",
+        "x": 520.5703125,
+        "y": 1516.80078125,
+        "label": "Highlight material",
+        "params": {
+          "rootColor": "#47832f",
+          "tipColor": "#bcf425",
+          "glintColor": "#a1ff14",
+          "diffuseEnabled": true,
+          "specularEnabled": true,
+          "translucencyEnabled": true,
+          "translucencyStrength": 1.2,
+          "darkSideAmbientBoost": 1.5,
+          "roughness": 1,
+          "specularIntensity": 0.06,
+          "glintSpread": 0.37,
+          "glintTipBias": 0.85,
+          "diffuseDirectionality": 1,
+          "rootOcclusion": 0.75,
+          "viewFacing": 1,
+          "highlightBlend": 1,
+          "highlightFadeStart": 0.35,
+          "highlightFadeEnd": 0.7,
+          "shadingMode": "illustration"
+        }
+      },
+      {
+        "id": "n103",
+        "kind": "noise-texture",
+        "x": -95.67578125,
+        "y": 1221.0078125,
+        "label": "Noise 104",
+        "params": {
+          "noiseType": "perlin",
+          "patchSize": 6,
+          "contrast": 1.27,
+          "offset": 0.13,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n106",
+        "kind": "color-ramp",
+        "x": 154.5390625,
+        "y": 1825.52734375,
+        "label": "Ramp 107",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#376d63"
+            },
+            {
+              "t": 0.29,
+              "color": "#e8ff3d"
+            },
+            {
+              "t": 0.77,
+              "color": "#15a238"
+            },
+            {
+              "t": 1,
+              "color": "#66a43d"
+            }
+          ],
+          "factor": 1
+        }
+      },
+      {
+        "id": "n107",
+        "kind": "random-field",
+        "x": -229.93359375,
+        "y": 1663.10546875,
+        "label": "Random 108",
+        "params": {
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n113",
+        "kind": "math",
+        "x": 337.5703125,
+        "y": 1393.953125,
+        "label": "Math 114",
+        "params": {
+          "op": "subtract",
+          "a": 1,
+          "b": 0.4,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n118",
+        "kind": "clump-field",
+        "x": 572.1875,
+        "y": 1258.25,
+        "label": "Vector map 119",
+        "params": {
+          "noiseType": "voronoi",
+          "patchSize": 25,
+          "cellJitter": 1,
+          "transitionWidth": 0.5,
+          "directionIntensity": 0.28,
+          "directionRotationDegrees": 1,
+          "strengthBaseline": 0,
+          "strengthJitter": 0.28,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n122",
+        "kind": "color-ramp",
+        "x": 141.97265625,
+        "y": 1552.1796875,
+        "label": "Ramp 123",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#0b4114"
+            },
+            {
+              "t": 1,
+              "color": "#66b521"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "n125",
+        "kind": "math",
+        "x": -78.37109375,
+        "y": 330.3515625,
+        "label": "Math 126",
+        "params": {
+          "op": "multiply",
+          "a": 1,
+          "b": 1,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n126",
+        "kind": "noise-texture",
+        "x": -498.765625,
+        "y": 500.5234375,
+        "label": "Noise 127",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 24,
+          "contrast": 3.38,
+          "offset": -0.35,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n131",
+        "kind": "math",
+        "x": -144.13671875,
+        "y": 109.45703125,
+        "label": "Math 132",
+        "params": {
+          "op": "add",
+          "a": 1,
+          "b": 0.3,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n134",
+        "kind": "shrub",
+        "x": 2029.37109375,
+        "y": 572.8203125,
+        "label": "Shrub",
+        "enabled": true,
+        "params": {
+          "seed": 1337,
+          "density": 0.003,
+          "centerHeight": 0,
+          "scaleVariation": 0.88,
+          "clusterLobes": 4,
+          "clusterSpread": 0.9,
+          "clusterLift": 0.55,
+          "clusterDecay": 0.75,
+          "clusterShade": 0.45,
+          "canopyStyle": "blob",
+          "canopyHeight": 6,
+          "patchShade": 0.2,
+          "seedSpacing": 10,
+          "branchIterations": 5,
+          "branchSpread": 0.2,
+          "branchLift": 0.32,
+          "blobSmoothness": 0.5,
+          "blobResolution": 40,
+          "branchCrowding": 0.15,
+          "ovalTendency": 0.15,
+          "clumpMerge": 0,
+          "branchSettle": 0.7,
+          "lodMode": "automatic",
+          "lodBias": 1,
+          "fullDetailPixels": 24,
+          "reducedDetailPixels": 8,
+          "cullBelowPixels": 2,
+          "shadows": "automatic",
+          "windInfluence": 0.35,
+          "windInfluenceRandomness": 0.5
+        }
+      },
+      {
+        "id": "n135",
+        "kind": "noise-texture",
+        "x": 1300.57421875,
+        "y": 535.70703125,
+        "label": "Card noise",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 4,
+          "contrast": 24.66,
+          "offset": -0.24,
+          "seed": 733
+        }
+      },
+      {
+        "id": "n139",
+        "kind": "noise-texture",
+        "x": 1292.9193541203972,
+        "y": 816.153478509784,
+        "label": "Tint noise",
+        "params": {
+          "noiseType": "perlin",
+          "patchSize": 5,
+          "contrast": 1.6,
+          "offset": 0,
+          "seed": 4451
+        }
+      },
+      {
+        "id": "n141",
+        "kind": "color-ramp",
+        "x": 1297.56640625,
+        "y": 1149.08203125,
+        "label": "Shrub gradient",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#105645"
+            },
+            {
+              "t": 0.16,
+              "color": "#185d33"
+            },
+            {
+              "t": 0.71,
+              "color": "#41b458"
+            },
+            {
+              "t": 1,
+              "color": "#67c760"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "n143",
+        "kind": "shrub-clump",
+        "x": 1664.41796875,
+        "y": 749.9453125,
+        "label": "Shrub clump",
+        "params": {
+          "surfaceSeed": 1337,
+          "distributionJitter": 0.5,
+          "tuftDensity": 10.4,
+          "tuftSize": 1.02,
+          "tuftSizeJitter": 0.44,
+          "cardRollJitterDegrees": 180,
+          "cardOffset": 0.11,
+          "cardOffsetJitter": 2.35,
+          "maskTiling": 0.6,
+          "erosionWidth": 0.05,
+          "tintColor": "#e6f41f",
+          "tintStrength": 1,
+          "bandCount": 4,
+          "litColor": "#6cbe50",
+          "darkColor": "#186825",
+          "cardBandOffset": -0.56,
+          "cardJagScale": 0.35,
+          "cardJagStrength": 0.97,
+          "rimStrength": 0.35,
+          "rimWidth": 0.45,
+          "coreScale": 0.9,
+          "coreOffset": 0,
+          "coreBandOffset": 0,
+          "coreJagScale": 0.05,
+          "coreJagStrength": 0,
+          "leafDensity": 9.4,
+          "leafSize": 0.49,
+          "leafSizeJitter": 0.25,
+          "leafRollJitterDegrees": 180,
+          "leafFacingJitterDegrees": 47,
+          "leafColor": "#bcef2e",
+          "leafOffset": 2,
+          "leafOffsetJitter": 0.85,
+          "leafSunFocus": 1,
+          "leafContourAngle": 77,
+          "surfaceJitter": 0.35,
+          "surfaceJitterScale": 1.2,
+          "cardSway": 0.06,
+          "leafSway": 0.09,
+          "swayJitter": 0.6,
+          "flutterSpeed": 1.2
+        }
+      },
+      {
+        "id": "n144",
+        "kind": "shrub-shape",
+        "x": 1256.640625,
+        "y": 1480.28125,
+        "label": "Shrub shape",
+        "params": {
+          "source": "capsule",
+          "assetRef": "",
+          "pivotMode": "bounds-center",
+          "radius": 1.2,
+          "subdivisions": 3,
+          "crossSections": 6,
+          "sectionSpacing": 0.3,
+          "scaleX": 1.1,
+          "scaleY": 1,
+          "scaleZ": 1.15
+        }
+      },
+      {
+        "id": "n147",
+        "kind": "noise-texture",
+        "x": 1652.6171875,
+        "y": 451.56640625,
+        "label": "Noise 148",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 53,
+          "contrast": 3.72,
+          "offset": -0.34,
+          "seed": 1337
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e69",
+        "from": {
+          "node": "n68",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n62",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e72",
+        "from": {
+          "node": "n70",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "n71",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e75",
+        "from": {
+          "node": "n74",
+          "port": "material-out"
+        },
+        "to": {
+          "node": "n71",
+          "port": "material"
+        }
+      },
+      {
+        "id": "e79",
+        "from": {
+          "node": "n78",
+          "port": "tilt-out"
+        },
+        "to": {
+          "node": "n71",
+          "port": "tilt"
+        }
+      },
+      {
+        "id": "e80",
+        "from": {
+          "node": "n80",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n81",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e81",
+        "from": {
+          "node": "n62",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n82",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e82",
+        "from": {
+          "node": "n81",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n82",
+          "port": "b"
+        }
+      },
+      {
+        "id": "e85",
+        "from": {
+          "node": "n83",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "shade"
+        }
+      },
+      {
+        "id": "e86",
+        "from": {
+          "node": "n84",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "shadeNoise"
+        }
+      },
+      {
+        "id": "e88",
+        "from": {
+          "node": "n87",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n82",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e93",
+        "from": {
+          "node": "n92",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n89",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e94",
+        "from": {
+          "node": "n82",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n89",
+          "port": "b"
+        }
+      },
+      {
+        "id": "e95",
+        "from": {
+          "node": "n92",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n71",
+          "port": "density"
+        }
+      },
+      {
+        "id": "e100",
+        "from": {
+          "node": "n97",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "n98",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e101",
+        "from": {
+          "node": "n99",
+          "port": "material-out"
+        },
+        "to": {
+          "node": "n98",
+          "port": "material"
+        }
+      },
+      {
+        "id": "e105",
+        "from": {
+          "node": "n103",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n98",
+          "port": "density"
+        }
+      },
+      {
+        "id": "e114",
+        "from": {
+          "node": "n103",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n113",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e115",
+        "from": {
+          "node": "n113",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n98",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e119",
+        "from": {
+          "node": "n118",
+          "port": "tilt-out"
+        },
+        "to": {
+          "node": "n98",
+          "port": "tilt"
+        }
+      },
+      {
+        "id": "e120",
+        "from": {
+          "node": "n106",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n99",
+          "port": "tipColor"
+        }
+      },
+      {
+        "id": "e121",
+        "from": {
+          "node": "n107",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n106",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e123",
+        "from": {
+          "node": "n107",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n122",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e124",
+        "from": {
+          "node": "n122",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n99",
+          "port": "rootColor"
+        }
+      },
+      {
+        "id": "e127",
+        "from": {
+          "node": "n65",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n125",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e129",
+        "from": {
+          "node": "n126",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n125",
+          "port": "b"
+        }
+      },
+      {
+        "id": "e132",
+        "from": {
+          "node": "n92",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n131",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e133",
+        "from": {
+          "node": "n131",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n71",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e136",
+        "from": {
+          "node": "n135",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n143",
+          "port": "cardAlpha"
+        }
+      },
+      {
+        "id": "e137",
+        "from": {
+          "node": "n134",
+          "port": "layer-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "in-3"
+        }
+      },
+      {
+        "id": "e138",
+        "from": {
+          "node": "n125",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "groundNormal"
+        }
+      },
+      {
+        "id": "e140",
+        "from": {
+          "node": "n139",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n143",
+          "port": "cardTint"
+        }
+      },
+      {
+        "id": "e142",
+        "from": {
+          "node": "n141",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "n143",
+          "port": "gradient"
+        }
+      },
+      {
+        "id": "e145",
+        "from": {
+          "node": "n143",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "n134",
+          "port": "clump"
+        }
+      },
+      {
+        "id": "e146",
+        "from": {
+          "node": "n144",
+          "port": "surface-out"
+        },
+        "to": {
+          "node": "n143",
+          "port": "surface"
+        }
+      },
+      {
+        "id": "e148",
+        "from": {
+          "node": "n147",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n134",
+          "port": "density"
+        }
+      },
+      {
+        "id": "e152",
+        "from": {
+          "node": "n71",
+          "port": "layer-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "in-1"
+        }
+      },
+      {
+        "id": "e153",
+        "from": {
+          "node": "n89",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "ground"
+        }
+      },
+      {
+        "id": "e154",
+        "from": {
+          "node": "n98",
+          "port": "layer-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "in-2"
+        }
+      },
+      {
+        "id": "e155",
+        "from": {
+          "node": "n147",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n134",
+          "port": "height"
+        }
+      }
+    ],
+    "globals": {
+      "stages": {
+        "randomization": true,
+        "fbm": false,
+        "warp": false,
+        "surfaceBlend": false,
+        "detailPbr": false,
+        "groundCover": false,
+        "bladeCover": true,
+        "flowerCover": true,
+        "leafCover": true,
+        "shrubCover": true
+      },
+      "slots": [
+        {
+          "textureId": "v4/mixed-meadow",
+          "tiling": 12,
+          "tint": "#ffffff",
+          "coverage": 1,
+          "threshold": 0,
+          "softness": 0.2
+        },
+        {
+          "textureId": "v4/worn-meadow",
+          "tiling": 12,
+          "tint": "#f3ecdb",
+          "coverage": 0.82,
+          "threshold": 0.46,
+          "softness": 0.15
+        },
+        {
+          "textureId": "v4/packed-earth",
+          "tiling": 12,
+          "tint": "#f0e2c8",
+          "coverage": 0.7,
+          "threshold": 0.57,
+          "softness": 0.12
+        },
+        {
+          "textureId": "v4/rocky-verge",
+          "tiling": 12,
+          "tint": "#e3e1d8",
+          "coverage": 0.54,
+          "threshold": 0.66,
+          "softness": 0.1
+        }
+      ],
+      "bombing": {
+        "cells": 8,
+        "scaleMin": 0.8,
+        "scaleMax": 1.25,
+        "offset": 0.9,
+        "rotation": 1,
+        "mirror": 1,
+        "cellBlend": 0.82
+      },
+      "fbm": {
+        "scale": 4,
+        "strength": 0.28,
+        "octaves": 4,
+        "lacunarity": 2,
+        "gain": 0.5
+      },
+      "warp": {
+        "scale": 2.2,
+        "strength": 0.08,
+        "secondaryScale": 2.1
+      },
+      "blend": {
+        "macroTint": 0.2,
+        "edgeBreakup": 0.55
+      },
+      "detail": {
+        "tiling": 32,
+        "diffuse": 0.34,
+        "bump": 0.42,
+        "roughness": 0.3
+      },
+      "pbr": {
+        "baseRoughness": 0.92,
+        "ao": 1,
+        "metallic": 0
+      },
+      "cover": {
+        "count": 1200,
+        "variant": -1,
+        "spread": 248,
+        "offsetX": 0,
+        "offsetZ": 0,
+        "groundOffset": -0.08,
+        "width": 7,
+        "height": 3,
+        "scaleVariation": 0.38,
+        "colorVariation": 0.18,
+        "alphaCutoff": 0.1,
+        "crossedAngle": 90,
+        "cropPadding": 4
+      },
+      "seed": 1337,
+      "fieldSize": 104
+    }
+  }
+}

@@ -1,0 +1,1075 @@
+{
+  "formatVersion": 1,
+  "nodeConfig": {
+    "version": 39,
+    "nextId": 82,
+    "nodes": [
+      {
+        "id": "grass",
+        "kind": "grass-layer",
+        "x": 561.9351382918899,
+        "y": 204.64382460495023,
+        "label": "Grass",
+        "enabled": true,
+        "params": {
+          "density": 17,
+          "groundOffset": 0.02,
+          "scaleVariation": 0.92,
+          "tiltDegrees": 8,
+          "bendHeightInfluence": 0,
+          "bendJitterDegrees": 0,
+          "tiltVariationDegrees": 7,
+          "tiltDirectionJitterDegrees": 108,
+          "growthHeightVariation": 1.35,
+          "growthMinimumHeightScale": 0.31,
+          "growthDensityVariation": 0.75,
+          "growthDensityExponent": 4.6,
+          "seed": 1337,
+          "directionDegrees": 0,
+          "bendModifier": 1,
+          "tiltWindInfluence": 0.94,
+          "bendWindInfluence": 0.58,
+          "windInfluence": 1,
+          "windInfluenceRandomness": 0
+        }
+      },
+      {
+        "id": "leaf",
+        "kind": "foliage",
+        "x": 685.7375161250388,
+        "y": 1524.3311489542386,
+        "label": "Leaf",
+        "enabled": true,
+        "params": {
+          "seed": 1337,
+          "clumpDensity": 0.0014792899408284023,
+          "clumpRadius": 5,
+          "scaleVariation": 0.22,
+          "windInfluence": 0.55,
+          "roughness": 0.66,
+          "colorVariation": 0.4,
+          "density": 0.025887573964497042,
+          "tiltDegrees": 10,
+          "minPlantsPerClump": 3,
+          "maxPlantsPerClump": 8,
+          "minLeavesPerPlant": 3,
+          "maxLeavesPerPlant": 5,
+          "plantSpacing": 1.75,
+          "yawJitterDegrees": 15,
+          "groundOffset": 0.03,
+          "castShadows": false,
+          "sizeModifier": 1,
+          "maximumHeight": 3.04
+        }
+      },
+      {
+        "id": "flower-white",
+        "kind": "foliage",
+        "x": 518.4508394128318,
+        "y": 2302.684183095519,
+        "label": "Flower White",
+        "enabled": true,
+        "params": {
+          "seed": 1337,
+          "clumpDensity": 0.001294378698224852,
+          "clumpRadius": 4.5,
+          "scaleVariation": 0.3,
+          "windInfluence": 1.04,
+          "roughness": 0.68,
+          "colorVariation": 0,
+          "density": 0.01812130177514793,
+          "tiltDegrees": 10,
+          "minPlantsPerClump": 3,
+          "maxPlantsPerClump": 8,
+          "minLeavesPerPlant": 3,
+          "maxLeavesPerPlant": 5,
+          "plantSpacing": 1.75,
+          "yawJitterDegrees": 15,
+          "groundOffset": 0.03,
+          "castShadows": false,
+          "sizeModifier": 1.75,
+          "maximumHeight": 4.6208
+        }
+      },
+      {
+        "id": "flower-yellow",
+        "kind": "foliage",
+        "x": -574.013283749379,
+        "y": 1519.5281655576464,
+        "label": "Flower Yellow",
+        "enabled": true,
+        "params": {
+          "seed": 1337,
+          "clumpDensity": 0.0004622781065088757,
+          "clumpRadius": 4.5,
+          "scaleVariation": 0.3,
+          "windInfluence": 1.04,
+          "roughness": 0.68,
+          "colorVariation": 0,
+          "density": 0.00647189349112426,
+          "tiltDegrees": 10,
+          "minPlantsPerClump": 3,
+          "maxPlantsPerClump": 8,
+          "minLeavesPerPlant": 3,
+          "maxLeavesPerPlant": 5,
+          "plantSpacing": 1.75,
+          "yawJitterDegrees": 15,
+          "groundOffset": 0.03,
+          "castShadows": false,
+          "sizeModifier": 0.6,
+          "maximumHeight": 6.688
+        }
+      },
+      {
+        "id": "flower-blue",
+        "kind": "foliage",
+        "x": -556.3123150858119,
+        "y": 2297.945444688254,
+        "label": "Flower Blue",
+        "enabled": true,
+        "params": {
+          "seed": 1337,
+          "clumpDensity": 0.00009245562130177515,
+          "clumpRadius": 4.5,
+          "scaleVariation": 0.3,
+          "windInfluence": 1.04,
+          "roughness": 0.68,
+          "colorVariation": 0,
+          "density": 0.001294378698224852,
+          "tiltDegrees": 10,
+          "minPlantsPerClump": 3,
+          "maxPlantsPerClump": 8,
+          "minLeavesPerPlant": 3,
+          "maxLeavesPerPlant": 5,
+          "plantSpacing": 1.75,
+          "yawJitterDegrees": 15,
+          "groundOffset": 0.03,
+          "castShadows": false,
+          "sizeModifier": 1,
+          "maximumHeight": 6.688
+        }
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "x": 1246.535059013218,
+        "y": 59.54812339482123,
+        "label": "Output",
+        "params": {
+          "normalStrength": 2,
+          "inputs": [
+            {
+              "id": "in-1"
+            },
+            {
+              "id": "in-2"
+            },
+            {
+              "id": "in-3"
+            },
+            {
+              "id": "in-4"
+            },
+            {
+              "id": "in-5"
+            },
+            {
+              "id": "in-6"
+            }
+          ]
+        }
+      },
+      {
+        "id": "grass-model",
+        "kind": "blade-model",
+        "x": 161.84080882875787,
+        "y": -101.92545510948833,
+        "label": "Blade model",
+        "params": {
+          "width": 0.24,
+          "outlineCurvature": 0.25,
+          "topWidth": 0.01,
+          "height": 2.05,
+          "segments": 6,
+          "subdivisionDistribution": 0.83,
+          "tipDropRatio": 0.8,
+          "tipAngleDegrees": 40
+        }
+      },
+      {
+        "id": "grass-mat",
+        "kind": "blade-material",
+        "x": 162.25253983666676,
+        "y": 291.5667093333834,
+        "label": "Blade material",
+        "params": {
+          "rootColor": "#47832f",
+          "tipColor": "#a2df58",
+          "glintColor": "#fffca3",
+          "diffuseEnabled": true,
+          "specularEnabled": true,
+          "translucencyEnabled": true,
+          "translucencyStrength": 1.44,
+          "darkSideAmbientBoost": 0,
+          "roughness": 0.13,
+          "specularIntensity": 0.5,
+          "glintSpread": 0.37,
+          "glintTipBias": 0.85,
+          "diffuseDirectionality": 1,
+          "rootOcclusion": 0,
+          "viewFacing": 1
+        }
+      },
+      {
+        "id": "grass-clump",
+        "kind": "clump-field",
+        "x": 165.12739891296292,
+        "y": 853.0931591194948,
+        "label": "Vector Map",
+        "params": {
+          "patchSize": 32,
+          "cellJitter": 0.54,
+          "transitionWidth": 0.4,
+          "seed": 0,
+          "noiseType": "voronoi",
+          "directionIntensity": 1,
+          "directionRotationDegrees": -1,
+          "strengthBaseline": 0.29,
+          "strengthJitter": 0.14
+        }
+      },
+      {
+        "id": "grass-mat-tint",
+        "kind": "noise-texture",
+        "x": 165.331921806129,
+        "y": 575.756032711967,
+        "label": "Tint noise",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 46,
+          "contrast": 0.69,
+          "offset": 0,
+          "seed": 1831566540
+        }
+      },
+      {
+        "id": "grass-mat-tip-ramp",
+        "kind": "color-ramp",
+        "x": -210.94670659569397,
+        "y": 600.0497739021919,
+        "label": "Tip gradient",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#a8ea57"
+            },
+            {
+              "t": 0.67,
+              "color": "#dcff5c"
+            },
+            {
+              "t": 1,
+              "color": "#efff9e"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "ground-noise",
+        "kind": "noise-texture",
+        "x": -1942.5762955972914,
+        "y": 1193.8881391510358,
+        "label": "Ground noise",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 9,
+          "contrast": 1,
+          "offset": 0,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "ground-ramp",
+        "kind": "color-ramp",
+        "x": -1037.2545446570687,
+        "y": 10.782464265496628,
+        "label": "Ground colors",
+        "params": {
+          "stops": [
+            {
+              "t": 0,
+              "color": "#5aa159"
+            },
+            {
+              "t": 1,
+              "color": "#b5e66b"
+            }
+          ],
+          "factor": 0.5
+        }
+      },
+      {
+        "id": "grass-root-adjust",
+        "kind": "color-adjust",
+        "x": -213.5868821556346,
+        "y": 285.48339842143446,
+        "label": "Root darkening",
+        "params": {
+          "color": "#ffffff",
+          "hueDegrees": 0,
+          "saturation": 1,
+          "intensity": 1.06,
+          "contrast": 1,
+          "gamma": 1,
+          "clampResult": true
+        }
+      },
+      {
+        "id": "n46",
+        "kind": "noise-texture",
+        "x": -1957.3669701920908,
+        "y": 230.0732886069452,
+        "label": "Noise 47",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 78,
+          "contrast": 1.47,
+          "offset": 0.17,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "leaf-model",
+        "kind": "foliage-model",
+        "x": 105.31931375546924,
+        "y": 1500.0048451726325,
+        "label": "Broadleaf",
+        "params": {
+          "model": "broadleaf",
+          "radius": 0.48,
+          "centerRadius": 0.17,
+          "centerLift": 0.025,
+          "petalNormalStrength": 0.85,
+          "centerNormalStrength": 1.4,
+          "length": 2.4,
+          "width": 1.1,
+          "rise": 0.72,
+          "seamStrength": 0.8,
+          "curveStrength": 0.55,
+          "coneDepth": 0.18
+        }
+      },
+      {
+        "id": "leaf-map",
+        "kind": "uv-map",
+        "x": 109.72520949971022,
+        "y": 1791.2516993783222,
+        "label": "UV map",
+        "params": {
+          "colors": {
+            "petals": "#f4f1dd",
+            "center": "#495b2a",
+            "edge": "#678934",
+            "body": "#7a9150"
+          }
+        }
+      },
+      {
+        "id": "flower-white-model",
+        "kind": "foliage-model",
+        "x": 104.79915799817138,
+        "y": 2260.03525488086,
+        "label": "Flower disc",
+        "params": {
+          "model": "flower-disc",
+          "radius": 0.3,
+          "centerRadius": 0.1,
+          "centerLift": 0.025,
+          "petalNormalStrength": 0.85,
+          "centerNormalStrength": 1.4,
+          "length": 2.4,
+          "width": 1.1,
+          "rise": 0.72,
+          "seamStrength": 0.75,
+          "curveStrength": 0.55,
+          "coneDepth": 0.18
+        }
+      },
+      {
+        "id": "flower-white-map",
+        "kind": "uv-map",
+        "x": 103.13888160871579,
+        "y": 2521.9261151809287,
+        "label": "UV map",
+        "params": {
+          "colors": {
+            "petals": "#ffffff",
+            "center": "#eeb287",
+            "edge": "#6b9654",
+            "body": "#7faa62"
+          }
+        }
+      },
+      {
+        "id": "flower-yellow-model",
+        "kind": "foliage-model",
+        "x": -997.1115403821872,
+        "y": 1394.2879673833622,
+        "label": "Flower disc",
+        "params": {
+          "model": "flower-disc",
+          "radius": 1,
+          "centerRadius": 0.4,
+          "centerLift": 0.025,
+          "petalNormalStrength": 0.85,
+          "centerNormalStrength": 1.4,
+          "length": 2.4,
+          "width": 1.1,
+          "rise": 0.72,
+          "seamStrength": 0.75,
+          "curveStrength": 0.55,
+          "coneDepth": 0.43
+        }
+      },
+      {
+        "id": "flower-yellow-map",
+        "kind": "uv-map",
+        "x": -973.0070288800716,
+        "y": 1710.6604066359605,
+        "label": "UV map",
+        "params": {
+          "colors": {
+            "petals": "#ffd84a",
+            "center": "#a97651",
+            "edge": "#6b9654",
+            "body": "#7faa62"
+          }
+        }
+      },
+      {
+        "id": "flower-blue-model",
+        "kind": "foliage-model",
+        "x": -992.4637706602033,
+        "y": 2216.3242183019047,
+        "label": "Flower disc",
+        "params": {
+          "model": "flower-disc",
+          "radius": 0.48,
+          "centerRadius": 0.17,
+          "centerLift": 0.025,
+          "petalNormalStrength": 0.85,
+          "centerNormalStrength": 1.4,
+          "length": 2.4,
+          "width": 1.1,
+          "rise": 0.72,
+          "seamStrength": 0.75,
+          "curveStrength": 0.55,
+          "coneDepth": 0.18
+        }
+      },
+      {
+        "id": "flower-blue-map",
+        "kind": "uv-map",
+        "x": -983.2522226546076,
+        "y": 2490.033996229624,
+        "label": "UV map",
+        "params": {
+          "colors": {
+            "petals": "#2f6dff",
+            "center": "#a97651",
+            "edge": "#6b9654",
+            "body": "#7faa62"
+          }
+        }
+      },
+      {
+        "id": "n55",
+        "kind": "math",
+        "x": -1278.503788022463,
+        "y": 440.826172966727,
+        "label": "Math 56",
+        "params": {
+          "op": "subtract",
+          "a": 1,
+          "b": 0.23,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n65",
+        "kind": "math",
+        "x": -570.6539160288612,
+        "y": 527.2949746471061,
+        "label": "Math 66",
+        "params": {
+          "op": "multiply",
+          "a": 1,
+          "b": 2.28,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n68",
+        "kind": "noise-texture",
+        "x": -1281.9107695165887,
+        "y": 674.6621926176185,
+        "label": "Noise 69",
+        "params": {
+          "noiseType": "fractal",
+          "patchSize": 11,
+          "contrast": 5.96,
+          "offset": 0.26,
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n69",
+        "kind": "math",
+        "x": -906.6018359606276,
+        "y": 427.6232916810384,
+        "label": "Math 70",
+        "params": {
+          "op": "multiply",
+          "a": 1,
+          "b": 1,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n73",
+        "kind": "random-field",
+        "x": -1283.3285874574674,
+        "y": 959.7437378330706,
+        "label": "Random 74",
+        "params": {
+          "seed": 1337
+        }
+      },
+      {
+        "id": "n74",
+        "kind": "math",
+        "x": -906.9048095440874,
+        "y": 696.6526256733052,
+        "label": "Math 75",
+        "params": {
+          "op": "multiply",
+          "a": 1,
+          "b": 5.52,
+          "t": 0.5
+        }
+      },
+      {
+        "id": "n77",
+        "kind": "group",
+        "x": -1474.4033037706558,
+        "y": -132.42570625733288,
+        "label": "Group 78",
+        "params": {
+          "width": 2430.407748833454,
+          "height": 1434.8351022220224
+        }
+      },
+      {
+        "id": "n78",
+        "kind": "group",
+        "x": -1065.96681346495,
+        "y": 1333.684515811029,
+        "label": "Group 79",
+        "params": {
+          "width": 822.2973037775314,
+          "height": 687.5268541884616
+        }
+      },
+      {
+        "id": "n79",
+        "kind": "group",
+        "x": -5.403595270617188,
+        "y": 1332.2894195568067,
+        "label": "Group 80",
+        "params": {
+          "width": 999.67578125,
+          "height": 764.12109375
+        }
+      },
+      {
+        "id": "n80",
+        "kind": "group",
+        "x": -1067.58203125,
+        "y": 2146.453125,
+        "label": "Group 81",
+        "params": {
+          "width": 811.62890625,
+          "height": 660.30859375
+        }
+      },
+      {
+        "id": "n81",
+        "kind": "group",
+        "x": -6.65625,
+        "y": 2176.6640625,
+        "label": "Group 82",
+        "params": {
+          "width": 850.5625,
+          "height": 653.48828125
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e2",
+        "from": {
+          "node": "ground-noise",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "ground-ramp",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e5",
+        "from": {
+          "node": "ground-ramp",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "leaf",
+          "port": "rootColor"
+        }
+      },
+      {
+        "id": "e6",
+        "from": {
+          "node": "ground-noise",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "flower-white",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e7",
+        "from": {
+          "node": "ground-noise",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "flower-yellow",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e8",
+        "from": {
+          "node": "ground-noise",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "flower-blue",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e9",
+        "from": {
+          "node": "grass",
+          "port": "layer-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "in-1"
+        }
+      },
+      {
+        "id": "e20",
+        "from": {
+          "node": "grass-model",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "grass",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e21",
+        "from": {
+          "node": "grass-mat",
+          "port": "material-out"
+        },
+        "to": {
+          "node": "grass",
+          "port": "material"
+        }
+      },
+      {
+        "id": "e23",
+        "from": {
+          "node": "grass-clump",
+          "port": "tilt-out"
+        },
+        "to": {
+          "node": "grass",
+          "port": "tilt"
+        }
+      },
+      {
+        "id": "e31",
+        "from": {
+          "node": "grass-mat-tip-ramp",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "grass-mat",
+          "port": "tipColor"
+        }
+      },
+      {
+        "id": "e43",
+        "from": {
+          "node": "ground-ramp",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "grass-root-adjust",
+          "port": "color"
+        }
+      },
+      {
+        "id": "e50",
+        "from": {
+          "node": "grass-root-adjust",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "grass-mat",
+          "port": "rootColor"
+        }
+      },
+      {
+        "id": "e34",
+        "from": {
+          "node": "leaf-model",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "leaf",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e35",
+        "from": {
+          "node": "leaf-map",
+          "port": "map-out"
+        },
+        "to": {
+          "node": "leaf",
+          "port": "map"
+        }
+      },
+      {
+        "id": "e36",
+        "from": {
+          "node": "flower-white-model",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "flower-white",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e37",
+        "from": {
+          "node": "flower-white-map",
+          "port": "map-out"
+        },
+        "to": {
+          "node": "flower-white",
+          "port": "map"
+        }
+      },
+      {
+        "id": "e38",
+        "from": {
+          "node": "flower-yellow-model",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "flower-yellow",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e39",
+        "from": {
+          "node": "flower-yellow-map",
+          "port": "map-out"
+        },
+        "to": {
+          "node": "flower-yellow",
+          "port": "map"
+        }
+      },
+      {
+        "id": "e40",
+        "from": {
+          "node": "flower-blue-model",
+          "port": "model-out"
+        },
+        "to": {
+          "node": "flower-blue",
+          "port": "model"
+        }
+      },
+      {
+        "id": "e41",
+        "from": {
+          "node": "flower-blue-map",
+          "port": "map-out"
+        },
+        "to": {
+          "node": "flower-blue",
+          "port": "map"
+        }
+      },
+      {
+        "id": "e42",
+        "from": {
+          "node": "ground-ramp",
+          "port": "color-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "ground"
+        }
+      },
+      {
+        "id": "e44",
+        "from": {
+          "node": "grass-mat-tint",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "grass",
+          "port": "density"
+        }
+      },
+      {
+        "id": "e47",
+        "from": {
+          "node": "n46",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "grass",
+          "port": "height"
+        }
+      },
+      {
+        "id": "e49",
+        "from": {
+          "node": "n46",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "grass-clump",
+          "port": "offset"
+        }
+      },
+      {
+        "id": "e52",
+        "from": {
+          "node": "flower-white",
+          "port": "layer-out"
+        },
+        "to": {
+          "node": "output",
+          "port": "in-2"
+        }
+      },
+      {
+        "id": "e63",
+        "from": {
+          "node": "n46",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n55",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e67",
+        "from": {
+          "node": "n65",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "grass-mat-tip-ramp",
+          "port": "factor"
+        }
+      },
+      {
+        "id": "e70",
+        "from": {
+          "node": "n55",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n69",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e71",
+        "from": {
+          "node": "n69",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n65",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e72",
+        "from": {
+          "node": "n68",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n69",
+          "port": "b"
+        }
+      },
+      {
+        "id": "e75",
+        "from": {
+          "node": "n73",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n74",
+          "port": "a"
+        }
+      },
+      {
+        "id": "e76",
+        "from": {
+          "node": "n74",
+          "port": "field-out"
+        },
+        "to": {
+          "node": "n65",
+          "port": "b"
+        }
+      }
+    ],
+    "globals": {
+      "stages": {
+        "randomization": true,
+        "fbm": false,
+        "warp": false,
+        "surfaceBlend": false,
+        "detailPbr": false,
+        "groundCover": false,
+        "bladeCover": true,
+        "flowerCover": true,
+        "leafCover": true,
+        "shrubCover": false
+      },
+      "slots": [
+        {
+          "textureId": "v4/mixed-meadow",
+          "tiling": 12,
+          "tint": "#ffffff",
+          "coverage": 1,
+          "threshold": 0,
+          "softness": 0.2
+        },
+        {
+          "textureId": "v4/worn-meadow",
+          "tiling": 12,
+          "tint": "#f3ecdb",
+          "coverage": 0.82,
+          "threshold": 0.46,
+          "softness": 0.15
+        },
+        {
+          "textureId": "v4/packed-earth",
+          "tiling": 12,
+          "tint": "#f0e2c8",
+          "coverage": 0.7,
+          "threshold": 0.57,
+          "softness": 0.12
+        },
+        {
+          "textureId": "v4/rocky-verge",
+          "tiling": 12,
+          "tint": "#e3e1d8",
+          "coverage": 0.54,
+          "threshold": 0.66,
+          "softness": 0.1
+        }
+      ],
+      "bombing": {
+        "cells": 8,
+        "scaleMin": 0.8,
+        "scaleMax": 1.25,
+        "offset": 0.9,
+        "rotation": 1,
+        "mirror": 1,
+        "cellBlend": 0.82
+      },
+      "fbm": {
+        "scale": 4,
+        "strength": 0.28,
+        "octaves": 4,
+        "lacunarity": 2,
+        "gain": 0.5
+      },
+      "warp": {
+        "scale": 2.2,
+        "strength": 0.08,
+        "secondaryScale": 2.1
+      },
+      "blend": {
+        "macroTint": 0.2,
+        "edgeBreakup": 0.55
+      },
+      "detail": {
+        "tiling": 32,
+        "diffuse": 0.34,
+        "bump": 0.42,
+        "roughness": 0.3
+      },
+      "pbr": {
+        "baseRoughness": 0.92,
+        "ao": 1,
+        "metallic": 0
+      },
+      "cover": {
+        "count": 1200,
+        "variant": -1,
+        "spread": 248,
+        "offsetX": 0,
+        "offsetZ": 0,
+        "groundOffset": -0.08,
+        "width": 7,
+        "height": 3,
+        "scaleVariation": 0.38,
+        "colorVariation": 0.18,
+        "alphaCutoff": 0.1,
+        "crossedAngle": 90,
+        "cropPadding": 4
+      },
+      "seed": 1337,
+      "fieldSize": 104
+    }
+  }
+}

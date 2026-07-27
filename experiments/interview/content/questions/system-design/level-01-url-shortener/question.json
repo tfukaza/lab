@@ -1,0 +1,98 @@
+{
+  "id": "sd-001",
+  "level": 1,
+  "slug": "url-shortener",
+  "title": "URL Shortener",
+  "category": "system-design",
+  "difficulty": "beginner",
+  "durationMinutes": 35,
+  "prompt": "Design a URL shortening service for 100M monthly active users.",
+  "requirements": [
+    "Create short URLs that redirect to long destination URLs.",
+    "Support custom aliases when available.",
+    "Track basic click analytics.",
+    "Handle high-read, lower-write traffic.",
+    "Discuss expiration, abuse prevention, and rate limits."
+  ],
+  "referenceAnswer": {
+    "overview": "A good design separates write-time URL creation from low-latency redirect reads, using a stateless API tier, durable metadata storage, and cache-heavy redirect serving.",
+    "architecture": [
+      "Clients call an API gateway or load balancer.",
+      "A URL service validates destinations and generates unique short codes.",
+      "A metadata database stores short code, destination URL, owner, timestamps, and expiration.",
+      "A cache sits in front of the database for hot redirects.",
+      "An asynchronous analytics path records click events through a queue or stream."
+    ],
+    "dataModel": [
+      "short_code primary key",
+      "destination_url",
+      "owner_id",
+      "created_at",
+      "expires_at",
+      "status"
+    ],
+    "apiDesign": [
+      "POST /urls creates a short URL.",
+      "GET /{code} redirects to the destination.",
+      "GET /urls/{code}/analytics returns aggregate click metrics."
+    ],
+    "scaling": [
+      "Shard by short code or use a distributed key-value store.",
+      "Use cache for read-heavy redirect traffic.",
+      "Use background workers for analytics aggregation."
+    ],
+    "reliability": [
+      "Replicate metadata storage.",
+      "Use cache fallback to database on miss.",
+      "Avoid losing analytics by writing click events to durable queues."
+    ],
+    "tradeoffs": [
+      "Random short codes are simple but need collision handling.",
+      "Sequential IDs are compact but can leak volume unless obfuscated.",
+      "Analytics can be eventually consistent to keep redirects fast."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Clarifies read/write traffic and latency goals.",
+      "Explains short-code generation and collision handling.",
+      "Places cache between redirect service and metadata database.",
+      "Separates analytics from the critical redirect path.",
+      "Discusses rate limiting, abuse prevention, and expiration."
+    ],
+    "badAnswer": [
+      "Stores everything in one unscaled SQL table without read caching.",
+      "Does not explain how short codes are generated.",
+      "Makes analytics synchronous on redirect requests.",
+      "Ignores abuse, invalid URLs, and hot-key behavior.",
+      "Only draws boxes without explaining data flow or tradeoffs."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Requirements",
+      "weight": 20,
+      "expectations": ["Functional scope", "traffic assumptions", "latency goals"]
+    },
+    {
+      "name": "Architecture",
+      "weight": 30,
+      "expectations": ["API tier", "metadata store", "cache", "async analytics"]
+    },
+    {
+      "name": "Scalability",
+      "weight": 25,
+      "expectations": ["sharding", "cache strategy", "queue/stream processing"]
+    },
+    {
+      "name": "Tradeoffs",
+      "weight": 15,
+      "expectations": ["ID generation", "consistency", "analytics accuracy"]
+    },
+    {
+      "name": "Communication",
+      "weight": 10,
+      "expectations": ["clear explanation", "diagram matches speech"]
+    }
+  ]
+}

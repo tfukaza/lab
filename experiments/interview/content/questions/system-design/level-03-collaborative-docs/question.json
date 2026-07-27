@@ -1,0 +1,95 @@
+{
+  "id": "sd-003",
+  "level": 3,
+  "slug": "collaborative-docs",
+  "title": "Collaborative Document Editor",
+  "category": "system-design",
+  "difficulty": "advanced",
+  "durationMinutes": 60,
+  "prompt": "Design a real-time collaborative document editor.",
+  "requirements": [
+    "Multiple users can edit the same document concurrently.",
+    "Changes appear in near real time.",
+    "Users can reconnect without losing work.",
+    "Maintain document history.",
+    "Discuss conflict resolution, presence, permissions, and offline edits."
+  ],
+  "referenceAnswer": {
+    "overview": "A strong answer explains real-time transport, operation ordering, conflict resolution using OT or CRDTs, durable snapshots/logs, and collaboration metadata such as presence.",
+    "architecture": [
+      "Clients connect to collaboration servers over WebSockets.",
+      "Collaboration service validates permissions and sequences operations.",
+      "Operation log stores edits durably.",
+      "Snapshot service compacts operation history.",
+      "Presence service tracks active collaborators."
+    ],
+    "dataModel": [
+      "document_id, owner_id, permissions, latest_snapshot_id",
+      "operation_id, document_id, user_id, sequence, operation_payload",
+      "snapshot_id, document_id, content, created_at"
+    ],
+    "apiDesign": [
+      "GET /documents/{id}",
+      "POST /documents/{id}/share",
+      "WebSocket /documents/{id}/collaborate"
+    ],
+    "scaling": [
+      "Route active document sessions to the same collaboration shard.",
+      "Partition by document_id.",
+      "Use snapshots to avoid replaying long operation histories."
+    ],
+    "reliability": [
+      "Persist operations before acknowledging them.",
+      "Use reconnect cursors to replay missed operations.",
+      "Use idempotent operation IDs to handle retries."
+    ],
+    "tradeoffs": [
+      "OT can be efficient but complex to implement correctly.",
+      "CRDTs simplify offline convergence but can increase metadata overhead.",
+      "Strict global ordering is simpler per document than across all documents."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Names OT or CRDT and explains why it is needed.",
+      "Separates WebSocket collaboration from durable storage.",
+      "Uses operation logs and snapshots.",
+      "Handles reconnect and missed operation replay.",
+      "Discusses permissions and presence."
+    ],
+    "badAnswer": [
+      "Overwrites the whole document on every keystroke.",
+      "Ignores concurrent edits.",
+      "Does not persist operations before acknowledging.",
+      "Has no reconnect or offline story.",
+      "Treats presence and permissions as afterthoughts."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Collaboration Model",
+      "weight": 30,
+      "expectations": ["OT or CRDT", "operation ordering", "conflict resolution"]
+    },
+    {
+      "name": "Realtime Architecture",
+      "weight": 25,
+      "expectations": ["WebSockets", "session routing", "presence"]
+    },
+    {
+      "name": "Storage",
+      "weight": 20,
+      "expectations": ["operation log", "snapshots", "history"]
+    },
+    {
+      "name": "Failure Handling",
+      "weight": 15,
+      "expectations": ["reconnect", "idempotency", "replay"]
+    },
+    {
+      "name": "Communication",
+      "weight": 10,
+      "expectations": ["clear tradeoffs", "diagram consistency"]
+    }
+  ]
+}

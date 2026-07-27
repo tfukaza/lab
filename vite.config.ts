@@ -3,12 +3,12 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 const root = __dirname;
-const grassLabRoot = path.resolve(root, 'experiments/grass-lab');
+const painterlyShaderRoot = path.resolve(root, 'experiments/painterly-shader');
 const snapEngineRoot = path.resolve(root, 'SnapEngineJS');
 
 export default defineConfig({
   plugins: [svelte()],
-  publicDir: path.resolve(grassLabRoot, 'public'),
+  publicDir: path.resolve(painterlyShaderRoot, 'public'),
   resolve: {
     dedupe: ['svelte'],
     alias: {
@@ -43,7 +43,13 @@ export default defineConfig({
     },
   },
   server: {
-    fs: { allow: [root, grassLabRoot, snapEngineRoot] },
+    fs: { allow: [root, painterlyShaderRoot, snapEngineRoot] },
+    proxy: {
+      '/experiments/interview': {
+        target: 'http://127.0.0.1:5175',
+        changeOrigin: true,
+      },
+    },
   },
   optimizeDeps: {
     exclude: ['@babylonjs/core', '@babylonjs/loaders'],
@@ -53,7 +59,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: path.resolve(root, 'index.html'),
-        grassLab: path.resolve(grassLabRoot, 'index.html'),
+        painterlyShader: path.resolve(painterlyShaderRoot, 'index.html'),
       },
     },
   },

@@ -1,0 +1,95 @@
+{
+  "id": "sd-002",
+  "level": 2,
+  "slug": "news-feed",
+  "title": "News Feed",
+  "category": "system-design",
+  "difficulty": "intermediate",
+  "durationMinutes": 45,
+  "prompt": "Design a news feed system for a social network.",
+  "requirements": [
+    "Users can create posts.",
+    "Users can follow other users.",
+    "The home feed should show recent and relevant posts.",
+    "Support celebrity users with many followers.",
+    "Discuss fanout, ranking, freshness, and privacy."
+  ],
+  "referenceAnswer": {
+    "overview": "A good design separates post ingestion, follow graph storage, feed generation, ranking, and read serving, with hybrid fanout for normal and celebrity users.",
+    "architecture": [
+      "Post service writes posts to durable storage.",
+      "Follow graph service stores follower relationships.",
+      "Fanout workers push posts into feed caches for normal users.",
+      "Read service merges precomputed feed items with pull-time celebrity posts.",
+      "Ranking service scores candidate posts."
+    ],
+    "dataModel": [
+      "post_id, author_id, body/media metadata, created_at, visibility",
+      "follower_id, followee_id",
+      "user_id, feed_item_id, score, created_at"
+    ],
+    "apiDesign": [
+      "POST /posts",
+      "POST /follow/{user_id}",
+      "GET /feed?cursor=..."
+    ],
+    "scaling": [
+      "Use push fanout for ordinary users.",
+      "Use pull or hybrid fanout for high-follower accounts.",
+      "Cache feeds and paginate with cursors."
+    ],
+    "reliability": [
+      "Use queues for fanout retries.",
+      "Store canonical posts separately from feed cache.",
+      "Handle stale feed cache by rebuilding from post and graph data."
+    ],
+    "tradeoffs": [
+      "Fanout-on-write gives fast reads but expensive writes.",
+      "Fanout-on-read reduces writes but increases feed latency.",
+      "Ranking complexity can be introduced after correctness and freshness."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Identifies follow graph and post storage as separate concerns.",
+      "Explains fanout-on-write versus fanout-on-read tradeoffs.",
+      "Handles celebrity accounts.",
+      "Includes pagination and feed cache invalidation.",
+      "Mentions privacy and ranking at least at a high level."
+    ],
+    "badAnswer": [
+      "Queries every followee post synchronously on every feed read.",
+      "Ignores high-follower users.",
+      "Does not explain freshness or pagination.",
+      "Mixes canonical post storage with ephemeral feed cache.",
+      "Provides no strategy for failed fanout jobs."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Data Model",
+      "weight": 20,
+      "expectations": ["posts", "follow graph", "feed entries"]
+    },
+    {
+      "name": "Feed Generation",
+      "weight": 30,
+      "expectations": ["fanout strategy", "celebrity handling", "ranking"]
+    },
+    {
+      "name": "Read Path",
+      "weight": 20,
+      "expectations": ["cache", "pagination", "latency"]
+    },
+    {
+      "name": "Reliability",
+      "weight": 15,
+      "expectations": ["queues", "retries", "rebuilds"]
+    },
+    {
+      "name": "Communication",
+      "weight": 15,
+      "expectations": ["clear sequencing", "explicit tradeoffs"]
+    }
+  ]
+}

@@ -1,12 +1,22 @@
-# Terrain Laboratory
+# Exist Lab
 
-An independent Svelte and Babylon.js client for authoring and profiling Wollosseum's procedural terrain, foliage, and meadow soundscape. The project contains its own source textures, ElevenLabs-generated audio, reference assets, tests, and build configuration; it does not import the game client, simulation, multiplayer, HUD, or production audio code.
+Exist Lab is Tomoki's collection of web experiments. The repository is an npm
+workspace so experiments can share Svelte, graphics libraries, tests, and local
+packages while remaining independently buildable.
 
-## Requirements
+## Workspace
 
-- Node.js 20 or newer
-- npm
-- The [SnapEngineJS](https://github.com/tfukaza/SnapEngineJS) submodule (`git submodule update --init` after cloning): the node-graph editor (Snap Line) is a private, source-only package aliased from `SnapEngineJS/` in `vite.config.ts`. The submodule tracks the `pilot/terrain-lab` branch — commit and push Snap Line changes from inside `SnapEngineJS/` to that branch (run its `npm run test:snapline` and `test:snapline-camera` suites first — they need an `npm install` inside the submodule), then commit the updated submodule pointer here
+```text
+apps/
+  home/                 Exist Lab catalog and landing page
+experiments/
+  painterly-shader/     Hand-painted object shader experiment
+  interview/            AI-assisted mock system-design interviews
+SnapEngineJS/           Shared interaction and node-editor packages
+```
+
+Every app and experiment owns its own `package.json`, source, tests, and Vite
+configuration. The root package orchestrates development and production builds.
 
 ## Development
 
@@ -15,15 +25,30 @@ npm install
 npm run dev
 ```
 
-The app is served at the Vite root URL. Production output is written to `dist/` with `npm run build`.
+The catalog is served at `/`; Painterly Shader is served at
+`/experiments/painterly-shader/`, and Interview Prep is served at
+`/experiments/interview/`. The root development command starts both the catalog
+server and Interview Prep's SvelteKit server.
 
-## Verification
+An individual package can also run on its own:
+
+```sh
+npm run dev --workspace @exist-lab/painterly-shader
+npm run dev --workspace @exist-lab/interview
+```
+
+The Painterly Shader standalone command opens its `?dev=true` editor mode;
+catalog and production links use the public tour flow.
+
+## Build and verification
 
 ```sh
 npm run check
 npm run test:e2e
+npm run build
 ```
 
-Playwright's browser binaries must be installed before the end-to-end suite (`npx playwright install chromium`).
-
-The large files under `public/` and `src/assets/terrain/` are runtime inputs copied into this repository so the lab remains self-contained. Meadow audio lives under `public/audio/meadow/`; browsers keep it silent until the first click or keypress because autoplay without a user gesture is blocked.
+The production build writes the homepage and Painterly Shader to `dist/`, and
+also builds Interview Prep as a server-backed SvelteKit application. Interview
+Prep requires server routing because its OpenAI and Deepgram keys remain
+private.

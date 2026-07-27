@@ -1,0 +1,9 @@
+node_modules
+.svelte-kit
+build
+.playwright-mcp
+system-design-trainer*.png
+.env
+.env.*
+!.env.example
+*.local

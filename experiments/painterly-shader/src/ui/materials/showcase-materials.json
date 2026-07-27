@@ -1,0 +1,91 @@
+{
+  "formatVersion": 1,
+  "showcaseMaterialState": {
+    "version": 1,
+    "assignments": {
+      "specular-sphere": "painterly-specular",
+      "specular-cube": "painterly-specular",
+      "specular-cylinder-vertical": "painterly-specular",
+      "specular-cylinder-horizontal": "painterly-specular",
+      "specular-blue-stripe-silver": "painterly-specular"
+    },
+    "positions": {
+      "specular-sphere": [0, 4.8, 0],
+      "specular-cube": [-14, 3.6, 2],
+      "specular-cylinder-vertical": [14, 4.8, 2],
+      "specular-cylinder-horizontal": [27, 3.2, 2],
+      "specular-blue-stripe-silver": [41, 1.706, 2]
+    },
+    "materials": {
+      "painterly-specular": {
+        "kind": "painterly-reflection",
+        "name": "Painterly specular",
+        "params": {
+          "baseColor": "#d6d6d6",
+          "borderColor": "#5b7586",
+          "borderThicknessPixels": 1,
+          "borderBleedPixels": 0,
+          "f0": 0.04,
+          "fresnelExponent": 1,
+          "fresnelEnabled": false,
+          "flatReflectivity": 0.52,
+          "reflectionIntensity": 1.4,
+          "sunAzimuthDegrees": 297,
+          "sunElevationDegrees": 78,
+          "ambientColor": "#505358",
+          "glossiness": 0.11,
+          "specularStrength": 4,
+          "exaggeratedSpecularAmount": 0.56,
+          "exaggeratedSpecularTint": "#ffc87a",
+          "regularSpecularBloom": 0.2,
+          "exaggeratedSpecularBloom": 1.3,
+          "specularBloomRadius": 8,
+          "finalKuwaharaStrength": 0,
+          "finalKuwaharaRadiusPixels": 2,
+          "diffuseStrength": 0.26,
+          "bandWobble": 0.045,
+          "bandWobbleScale": 3,
+          "specularRoughness": 0.51,
+          "specularBands": 4,
+          "specularBandSoftness": 0.89,
+          "diffuseBands": 8,
+          "diffuseBandSoftness": 0.96,
+          "reflectionRoughness": 0.15,
+          "diffuseRampStops": 5,
+          "diffuseStop0": "#25353c",
+          "diffuseStop1": "#63727e",
+          "diffuseStop2": "#9ca4b0",
+          "diffuseStop3": "#bcc8c8",
+          "diffuseStop4": "#fff5db",
+          "diffuseStop5": "#fff9bd",
+          "specularRampStops": 2,
+          "specularStop0": "#000000",
+          "specularStop1": "#ffb375",
+          "specularStop2": "#ffb54d",
+          "specularStop3": "#ffc675",
+          "specularStop4": "#ffc252",
+          "specularStop5": "#ffc338",
+          "viewMode": "composite",
+          "bandCount": 5,
+          "bandSoftness": 0.13,
+          "bandStrength": 1,
+          "kuwahara": 0.95,
+          "kuwaharaRadius": 0.005,
+          "lightingKuwahara": 1,
+          "lightingKuwaharaRadius": 0.02,
+          "bevel": 0.25
+        }
+      },
+      "matte-pbr": {
+        "kind": "pbr",
+        "name": "Matte PBR",
+        "params": {
+          "baseColor": "#ededed",
+          "metallic": 0,
+          "roughness": 0.72,
+          "bevel": 0.35
+        }
+      }
+    }
+  }
+}
