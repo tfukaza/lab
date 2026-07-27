@@ -14,6 +14,7 @@
     "dev": "concurrently -k -n catalog,interview \"npm run dev:catalog\" \"npm run dev:interview\"",
     "dev:catalog": "vite --host 127.0.0.1",
     "dev:interview": "npm run dev --workspace @exist-lab/interview -- --host 127.0.0.1 --port 5175",
+    "generate:og": "node scripts/generate-social-images.mjs",
     "preview": "vite preview",
     "build": "npm run build --workspace @exist-lab/home && npm run build --workspace @exist-lab/painterly-shader && npm run build --workspace @exist-lab/interview",
     "typecheck": "npm run typecheck --workspaces --if-present",

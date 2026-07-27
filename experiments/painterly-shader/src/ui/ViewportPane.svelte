@@ -36,7 +36,6 @@ export let soakResult: PainterlyShaderStutterSoak | null = null;
 export let soakCopyLabel = 'Copy soak JSON';
 export let onCameraPreset: (preset: CameraPreset) => void;
 export let onStartTour: () => void;
-export let onTourWheel: (deltaY: number) => void;
 export let onToggleFlyby: () => void;
 export let onCapture: () => void;
 export let onCycleViewMode: () => void;
@@ -58,20 +57,12 @@ export let onDeselectCube: () => void;
 export let onRunProfiler: () => void;
 export let onToggleSoak: () => void;
 export let onCopySoak: () => void;
-
-function handleCanvasWheel(event: WheelEvent): void {
-  if (!tourMode) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  onTourWheel(event.deltaY);
-}
 </script>
 
 <section class="viewport" aria-label="Terrain preview">
   <canvas
     bind:this={canvas}
     aria-label="Rendered terrain preview"
-    on:wheel|capture|nonpassive={handleCanvasWheel}
   ></canvas>
   {#if !tourMode}
     <ViewportToolRail

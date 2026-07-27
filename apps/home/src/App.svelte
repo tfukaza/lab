@@ -1,7 +1,6 @@
 <script lang="ts">
   import Wordmark from './Wordmark.svelte';
   import painterlyShaderPreview from './assets/painterly-shader.png';
-  import interviewPreview from './assets/interview-prep.png';
 
   const experiments = [
     {
@@ -11,16 +10,20 @@
       image: painterlyShaderPreview,
       alt: 'Reflective geometric objects arranged in a bright procedural meadow',
       objectPosition: '50% 50%',
+      available: true,
     },
     {
       title: 'Agentic Interview',
       description: 'Can an AI be the best pal for your mock interviews?',
       href: '/experiments/interview/',
-      image: interviewPreview,
-      alt: 'The Interview Prep level picker for mock system-design interviews',
+      image: null,
+      alt: 'Agentic Interview is coming soon',
       objectPosition: '50% 0%',
+      available: false,
     },
   ] as const;
+
+  const comingSoonGrid = Array.from({ length: 160 }, (_, index) => index);
 </script>
 
 <svelte:head>
@@ -44,19 +47,38 @@
     <h2 id="experiments-title" class="sr-only">Experiments</h2>
 
     {#each experiments as experiment}
-      <article class="experiment">
-        <a class="experiment-card" href={experiment.href} aria-label={`Open ${experiment.title}`}>
-          <img
-            src={experiment.image}
-            alt={experiment.alt}
-            style:object-position={experiment.objectPosition}
-          />
-        </a>
+      <article class="experiment" data-status={experiment.available ? 'available' : 'coming-soon'}>
+        {#if experiment.available}
+          <a class="experiment-card" href={experiment.href} aria-label={`Open ${experiment.title}`}>
+            <img
+              src={experiment.image}
+              alt={experiment.alt}
+              style:object-position={experiment.objectPosition}
+            />
+          </a>
+        {:else}
+          <div
+            class="experiment-card coming-soon-card"
+            role="img"
+            aria-label={experiment.alt}
+          >
+            <div class="coming-soon-grid" aria-hidden="true">
+              {#each comingSoonGrid as cell (cell)}
+                <span>+</span>
+              {/each}
+            </div>
+            <span class="coming-soon-label">Coming Soon</span>
+          </div>
+        {/if}
 
-        <a class="experiment-copy" href={experiment.href}>
+        <svelte:element
+          this={experiment.available ? 'a' : 'div'}
+          class="experiment-copy"
+          href={experiment.available ? experiment.href : undefined}
+        >
           <h3><Wordmark text={experiment.title} label="" /></h3>
           <p>{experiment.description}</p>
-        </a>
+        </svelte:element>
       </article>
     {/each}
   </section>

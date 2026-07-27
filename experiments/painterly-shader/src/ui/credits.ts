@@ -16,11 +16,21 @@ export const GRASS_VIDEO_CREDITS = [
 ] as const;
 
 export const TOUR_MUSIC_CREDIT = {
-  title: 'Always with Me — Spirited Away',
-  performer: 'Ru’s Piano',
-  videoUrl: 'https://www.youtube.com/watch?v=7Ia6meT4fKU',
+  title: 'Spirited Away — Always With Me (Relaxing Piano)',
+  performer: 'Riyandi Kusuma',
+  videoUrl: 'https://www.youtube.com/watch?v=-VIZpkiwZcg',
   embedUrl:
-    'https://www.youtube-nocookie.com/embed/7Ia6meT4fKU?autoplay=1&loop=1&playlist=7Ia6meT4fKU&controls=0&playsinline=1',
+    'https://www.youtube-nocookie.com/embed/-VIZpkiwZcg?autoplay=1&mute=1&loop=1&playlist=-VIZpkiwZcg&controls=0&playsinline=1&enablejsapi=1',
+} as const;
+
+export const CREATOR_CREDIT = {
+  name: 'Tomoki Fukazawa',
+  url: 'https://github.com/tfukaza',
+} as const;
+
+export const SNAP_ENGINE_CREDIT = {
+  name: 'SnapEngineJS',
+  url: 'https://snapengine.dev',
 } as const;
 
 export const MEADOW_AUDIO_CREDITS: readonly MeadowSoundCredit[] = Array.from(

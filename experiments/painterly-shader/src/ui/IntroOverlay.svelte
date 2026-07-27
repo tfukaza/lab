@@ -222,8 +222,24 @@
   }
 
   @media (max-width: 640px) {
+    .intro-overlay {
+      gap: 28px;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .intro-title {
+      max-width: calc(100vw - 32px);
+      font-size: clamp(2rem, 11.5vw, 3rem);
+      text-align: center;
+    }
+
     .intro-tour {
       width: min(82vw, 320px);
+      min-height: 44px;
     }
   }
 

@@ -604,6 +604,25 @@ async function chooseEnvironmentPreset(id: string): Promise<void> {
     padding: 8px 10px 12px;
     overflow: auto;
   }
+  @media (max-width: 800px) {
+    .global-settings {
+      top: 8px;
+      right: 8px;
+    }
+    .sidebar-toggle {
+      width: 44px;
+      height: 44px;
+      padding: 11px;
+    }
+    .global-sidebar {
+      width: calc(100vw - 16px);
+      max-height: calc(50dvh - 16px);
+    }
+    .sidebar-tabs {
+      grid-template-columns: repeat(6, minmax(54px, 1fr));
+      overflow-x: auto;
+    }
+  }
   section + section {
     margin-top: 13px;
     padding-top: 10px;

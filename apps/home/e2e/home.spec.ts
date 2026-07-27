@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test';
 
+test('Exist Lab publishes social sharing metadata', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'http://127.0.0.1:5173/',
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'Exist Lab',
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'http://127.0.0.1:5173/og/exist-lab.png',
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    'content',
+    'summary_large_image',
+  );
+});
+
 test('Exist Lab catalogs its experiments and opens Painterly Shader', async ({
   page,
 }, testInfo) => {
@@ -23,9 +43,14 @@ test('Exist Lab catalogs its experiments and opens Painterly Shader', async ({
     page.getByText('How do you render objects as if they were painted by hand?'),
   ).toBeVisible();
 
-  const interviewCard = page.getByRole('link', { name: 'Open Agentic Interview' });
-  await expect(interviewCard).toHaveAttribute('href', '/experiments/interview/');
-  await expect(interviewCard.locator('img')).toHaveJSProperty('complete', true);
+  await expect(page.getByRole('link', { name: 'Open Agentic Interview' })).toHaveCount(0);
+  await expect(
+    page.getByRole('img', { name: 'Agentic Interview is coming soon' }),
+  ).toContainText('Coming Soon');
+  await expect(page.getByText('Agentic Interview', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Can an AI be the best pal for your mock interviews?'),
+  ).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('exist-lab-home.png'),
     fullPage: true,

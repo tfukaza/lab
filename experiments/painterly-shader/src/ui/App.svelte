@@ -54,6 +54,7 @@ import {
   type ViewMode,
 } from './view-mode.js';
 import IntroOverlay from './IntroOverlay.svelte';
+import TourMusicPlayer from './TourMusicPlayer.svelte';
 import TourGuide from './tour/TourGuide.svelte';
 import {
   createIllustrationTour,
@@ -146,6 +147,8 @@ let copyNodesLabel = 'Copy Nodes';
 let copyEnvironmentLabel = 'Copy Environment';
 const appMode: AppMode = initialAppMode(window.location.search);
 let viewMode: ViewMode = initialViewMode(window.location.search, appMode);
+const hasExplicitViewMode = new URLSearchParams(window.location.search).has('view');
+let viewModeWasChosen = false;
 let introVisible = appMode === 'public';
 let sceneReady = false;
 let tourActive = false;
@@ -155,7 +158,8 @@ let tourChapterIndex = 0;
 let tourScrollProgress = 0;
 let tourSoundEnabled = false;
 let tourMusicEnabled = false;
-let tourGuide: { scrollByDelta: (deltaY: number) => void } | null = null;
+let tourCameraState = '';
+let tourMusicPlayer: { prime: () => void } | null = null;
 let savedTourCamera: TerrainCameraState | null = null;
 let applyingTourRendererState = false;
 let profileStatus: 'idle' | 'running' | 'complete' | 'failed' = 'idle';
@@ -230,6 +234,15 @@ function handleGraphChange(changeClass: GraphChangeClass): void {
 onMount(() => {
   let disposed = false;
   let readyPoll: number | null = null;
+  const mobileEditorQuery = window.matchMedia('(max-width: 800px)');
+  const syncResponsiveEditorLayout = (): void => {
+    if (appMode !== 'dev' || hasExplicitViewMode || viewModeWasChosen) return;
+    // "horizontal" is the editor's top/bottom split: the preview is above the
+    // node or material editor, which is the useful orientation on a phone.
+    viewMode = mobileEditorQuery.matches ? 'horizontal' : 'vertical';
+  };
+  syncResponsiveEditorLayout();
+  mobileEditorQuery.addEventListener('change', syncResponsiveEditorLayout);
   // Babylon and the scene stack load behind the intro overlay so first paint
   // is not blocked by the WebGL/shader code.
   void (async () => {
@@ -351,6 +364,7 @@ onMount(() => {
   const interval = window.setInterval(refreshDiagnostics, 1000);
   return () => {
     disposed = true;
+    mobileEditorQuery.removeEventListener('change', syncResponsiveEditorLayout);
     if (readyPoll !== null) window.clearInterval(readyPoll);
     unsubscribeGraph();
     unsubscribeEnvironment();
@@ -427,7 +441,16 @@ function applyTourProgress(state: TourScrollState): void {
   applyTourCheckpoint(state.activeIndex);
   const from = tourDefinition.chapters[state.fromIndex];
   const to = tourDefinition.chapters[state.toIndex];
-  if (from && to) renderer.scrubCamera(from.camera, to.camera, state.cameraProgress);
+  if (from && to) {
+    renderer.scrubCamera(from.camera, to.camera, state.cameraProgress);
+    const camera = renderer.captureCameraState();
+    tourCameraState = [
+      camera.alpha,
+      camera.beta,
+      camera.radius,
+      ...camera.target,
+    ].map((value) => value.toFixed(3)).join(',');
+  }
 }
 
 function restoreEditorRendererState(): void {
@@ -450,6 +473,7 @@ async function startTour(): Promise<string | null> {
   if (tourActive) return null;
   if (tourLoading) return 'The tour is already starting.';
   if (!renderer) return errorMessage || 'The scene is not ready yet.';
+  tourMusicPlayer?.prime();
   tourLoading = true;
   soundscape?.apply(
     { ...structuredClone(soundConfig), enabled: false },
@@ -475,6 +499,9 @@ async function startTour(): Promise<string | null> {
     const finalChapter = tourDefinition.chapters.at(-1);
     if (!finalChapter) throw new Error('The tour has no chapters.');
     await renderer.prepareTour(finalChapter.config);
+    finalChapter.camera = renderer.frameCameraStateToFieldBottom(
+      finalChapter.camera,
+    );
     tourActive = true;
     const first = tourDefinition.chapters[0]!;
     applyTourCheckpoint(0, true);
@@ -501,7 +528,6 @@ function exitTour(): void {
   if (!tourActive || !renderer) return;
   tourActive = false;
   restoreEditorRendererState();
-  tourGuide = null;
   if (appMode === 'public') viewMode = 'vertical';
 }
 
@@ -675,6 +701,7 @@ function resetAll(): void {
 }
 
 function cycleViewMode(): void {
+  viewModeWasChosen = true;
   viewMode = nextViewMode(viewMode);
 }
 
@@ -768,7 +795,9 @@ async function copyEnvironment(): Promise<void> {
 }
 </script>
 
-<main class="painterly-shader" data-app-mode={appMode} data-entry-phase={entryPhase} data-ready={diagnostics.ready} data-shader-variant={diagnostics.shaderVariant} data-reference={referenceMode} data-post-dof={environmentConfig.postProcessing.depthOfFieldEnabled} data-post-bloom={environmentConfig.postProcessing.bloomEnabled} data-auto-flyby={autoFlyby} data-cover-instances={diagnostics.groundCoverInstances} data-blade-instances={diagnostics.bladeCoverInstances} data-flower-instances={diagnostics.flowerCoverInstances} data-leaf-instances={diagnostics.leafCoverInstances} data-shrub-instances={diagnostics.shrubCoverInstances} data-shrub-card-count={diagnostics.shrubCardCount} data-shrub-leaf-card-count={diagnostics.shrubLeafCardCount} data-shrub-visible-card-count={diagnostics.shrubVisibleCardCount} data-shrub-visible-leaf-count={diagnostics.shrubVisibleLeafCardCount} data-shrub-visible-core-triangles={diagnostics.shrubVisibleCoreTriangles} data-blade-rebuilds={diagnostics.bladeRebuilds} data-shrub-rebuilds={diagnostics.shrubRebuilds} data-ground-normal-strength={diagnostics.groundNormalStrength.toFixed(3)} data-ground-vertices={diagnostics.groundVertices} data-profile-status={profileStatus} data-soak-status={soakStatus} data-audio-status={soundStatus} data-wind-audio-active={windAudioActive} data-editor-cube-visible={worldEditorState.cube.visible} data-editor-cube-selected={cubeSelected} data-editor-cube-tool={worldEditorState.cube.tool} data-editor-cube-position={worldEditorState.cube.position.join(',')} data-editor-cube-size={worldEditorState.cube.size.join(',')} data-rusted-car-visible={worldEditorState.rustedCarVisible} data-stop-sign-visible={worldEditorState.stopSignVisible} data-interaction-sphere-visible={worldEditorState.interactionSphereVisible} data-showcase-objects-visible={worldEditorState.showcaseObjectsVisible} data-selected-showcase-object={selectedShowcaseObject ?? ''} data-showcase-preview-mode={showcasePreviewMode} data-specular-sphere-material={showcaseMaterialState.assignments['specular-sphere']} data-specular-sphere-position={showcaseMaterialState.positions['specular-sphere'].join(',')} data-specular-cube-material={showcaseMaterialState.assignments['specular-cube']} data-specular-cube-position={showcaseMaterialState.positions['specular-cube'].join(',')} data-specular-cylinder-vertical-material={showcaseMaterialState.assignments['specular-cylinder-vertical']} data-specular-cylinder-vertical-position={showcaseMaterialState.positions['specular-cylinder-vertical'].join(',')} data-specular-cylinder-horizontal-material={showcaseMaterialState.assignments['specular-cylinder-horizontal']} data-specular-cylinder-horizontal-position={showcaseMaterialState.positions['specular-cylinder-horizontal'].join(',')} data-tour-active={tourActive} data-tour-chapter={tourDefinition?.chapters[tourChapterIndex]?.id ?? ''} data-tour-progress={tourScrollProgress.toFixed(3)} data-tour-sound-enabled={tourSoundEnabled} data-tour-music-enabled={tourMusicEnabled}>
+<main class="painterly-shader" data-app-mode={appMode} data-entry-phase={entryPhase} data-ready={diagnostics.ready} data-shader-variant={diagnostics.shaderVariant} data-reference={referenceMode} data-post-dof={environmentConfig.postProcessing.depthOfFieldEnabled} data-post-bloom={environmentConfig.postProcessing.bloomEnabled} data-auto-flyby={autoFlyby} data-cover-instances={diagnostics.groundCoverInstances} data-blade-instances={diagnostics.bladeCoverInstances} data-flower-instances={diagnostics.flowerCoverInstances} data-leaf-instances={diagnostics.leafCoverInstances} data-shrub-instances={diagnostics.shrubCoverInstances} data-shrub-card-count={diagnostics.shrubCardCount} data-shrub-leaf-card-count={diagnostics.shrubLeafCardCount} data-shrub-visible-card-count={diagnostics.shrubVisibleCardCount} data-shrub-visible-leaf-count={diagnostics.shrubVisibleLeafCardCount} data-shrub-visible-core-triangles={diagnostics.shrubVisibleCoreTriangles} data-blade-rebuilds={diagnostics.bladeRebuilds} data-shrub-rebuilds={diagnostics.shrubRebuilds} data-ground-normal-strength={diagnostics.groundNormalStrength.toFixed(3)} data-ground-vertices={diagnostics.groundVertices} data-profile-status={profileStatus} data-soak-status={soakStatus} data-audio-status={soundStatus} data-wind-audio-active={windAudioActive} data-editor-cube-visible={worldEditorState.cube.visible} data-editor-cube-selected={cubeSelected} data-editor-cube-tool={worldEditorState.cube.tool} data-editor-cube-position={worldEditorState.cube.position.join(',')} data-editor-cube-size={worldEditorState.cube.size.join(',')} data-rusted-car-visible={worldEditorState.rustedCarVisible} data-stop-sign-visible={worldEditorState.stopSignVisible} data-interaction-sphere-visible={worldEditorState.interactionSphereVisible} data-showcase-objects-visible={worldEditorState.showcaseObjectsVisible} data-selected-showcase-object={selectedShowcaseObject ?? ''} data-showcase-preview-mode={showcasePreviewMode} data-specular-sphere-material={showcaseMaterialState.assignments['specular-sphere']} data-specular-sphere-position={showcaseMaterialState.positions['specular-sphere'].join(',')} data-specular-cube-material={showcaseMaterialState.assignments['specular-cube']} data-specular-cube-position={showcaseMaterialState.positions['specular-cube'].join(',')} data-specular-cylinder-vertical-material={showcaseMaterialState.assignments['specular-cylinder-vertical']} data-specular-cylinder-vertical-position={showcaseMaterialState.positions['specular-cylinder-vertical'].join(',')} data-specular-cylinder-horizontal-material={showcaseMaterialState.assignments['specular-cylinder-horizontal']} data-specular-cylinder-horizontal-position={showcaseMaterialState.positions['specular-cylinder-horizontal'].join(',')} data-tour-active={tourActive} data-tour-chapter={tourDefinition?.chapters[tourChapterIndex]?.id ?? ''} data-tour-progress={tourScrollProgress.toFixed(3)} data-tour-camera={tourCameraState} data-tour-sound-enabled={tourSoundEnabled} data-tour-music-enabled={tourMusicEnabled}>
+  <TourMusicPlayer bind:this={tourMusicPlayer} active={tourMusicEnabled} />
+
   {#if errorMessage}
     <div class="error-banner" role="alert">{errorMessage}</div>
   {/if}
@@ -803,7 +832,6 @@ async function copyEnvironment(): Promise<void> {
       tourMode={tourActive}
       onCycleViewMode={cycleViewMode}
       onStartTour={() => void startTour()}
-      onTourWheel={(deltaY) => tourGuide?.scrollByDelta(deltaY)}
       onCameraPreset={chooseCameraPreset}
       onToggleFlyby={toggleAutoFlyby}
       onCapture={capturePng}
@@ -852,7 +880,6 @@ async function copyEnvironment(): Promise<void> {
     {/if}
     {#if tourActive && tourDefinition}
       <TourGuide
-        bind:this={tourGuide}
         definition={tourDefinition}
         activeIndex={tourChapterIndex}
         onProgress={applyTourProgress}

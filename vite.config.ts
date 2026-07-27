@@ -1,13 +1,21 @@
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { socialMetadataPlugin } from './build/social-metadata.js';
 
 const root = __dirname;
 const painterlyShaderRoot = path.resolve(root, 'experiments/painterly-shader');
 const snapEngineRoot = path.resolve(root, 'SnapEngineJS');
 
-export default defineConfig({
-  plugins: [svelte()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    socialMetadataPlugin({
+      mode,
+      repositoryRoot: root,
+      localOrigin: 'http://127.0.0.1:5173',
+    }),
+    svelte(),
+  ],
   publicDir: path.resolve(painterlyShaderRoot, 'public'),
   resolve: {
     dedupe: ['svelte'],
@@ -63,4 +71,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

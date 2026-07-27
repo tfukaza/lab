@@ -86,8 +86,8 @@ function shrubLayer(config: CompiledMeadow): CompiledShrubLayer {
 
 function neutralizeShrub(layer: CompiledShrubLayer): void {
   layer.gradientStops = [
-    { t: 0, color: '#5e685a' },
-    { t: 1, color: '#d8ded0' },
+    { t: 0, color: '#727272' },
+    { t: 1, color: '#d2d2d2' },
   ];
   layer.fields.cardAlpha = { kind: 'constant', value: 1 };
   layer.fields.cardTint = null;
@@ -226,7 +226,9 @@ export async function createIllustrationTour(): Promise<IllustrationTourDefiniti
   const scenicCamera = (): TerrainCameraState =>
     camera(-Math.PI / 2, 0.4, 165);
   const creditsCamera = (): TerrainCameraState =>
-    camera(-Math.PI / 2.7, 1.34, 118);
+    camera(-Math.PI / 4, 1.5, 205, [0, 2, 0]);
+  const sunlightCameraAlpha =
+    ((finalConfig.lighting.sunAzimuth - 90) * Math.PI) / 180;
 
   return {
     id: 'illustration-meadow',
@@ -259,14 +261,14 @@ export async function createIllustrationTour(): Promise<IllustrationTourDefiniti
         'The scaffold itself stays invisible. Instead, its joints become overlapping metaballs, and Surface Nets extracts one smooth hull whose normals make the whole canopy read as a single soft volume.',
         camera(-1.42, 1.05, 52, [10, 1, -4]), presentation([CONTOUR_GRASS_ID, HIGHLIGHT_GRASS_ID, SHRUB_ID], { core: true })),
       chapter(shrubCards, 'billboards', 'shrubs', '09 · Surface marks', 'Cover it with billboards',
-        'We sample anchors and smooth normals across the hull, then place collapsed quads there. The vertex shader opens each quad toward the camera, turning a neutral surface into a cloud of economical paint dabs.',
+        'We cover the neutral canopy with many small billboard cards. Each card begins as a collapsed quad anchored to the hull, then the vertex shader opens it toward the camera to build the shrub silhouette from inexpensive, view-facing marks.',
         camera(-1.18, 1.16, 43, [10, 1.5, -4]), presentation([CONTOUR_GRASS_ID, HIGHLIGHT_GRASS_ID, SHRUB_ID], { core: true, cards: true })),
       chapter(paintedShrubs, 'shrub-ink', 'shrubs', '10 · Painted shader', 'Shade the cards like paint',
         'The production shader clips each card with a noisy mask, quantizes light into color bands, breaks their boundaries, adds field-driven tint and a restrained rim, and shades the inset core with the same visual language.',
         camera(-1.05, 1.22, 48, [8, 1.5, -3]), presentation([CONTOUR_GRASS_ID, HIGHLIGHT_GRASS_ID, SHRUB_ID], { core: true, cards: true })),
       chapter(leafyShrubs, 'leaves', 'shrubs', '11 · Leaf highlights', 'Add highlight leaves',
         'Leaves are a second sampled card shell, not details baked into the blob. A sun-facing and silhouette gate keeps the bright marks selective, while independent offset, size, and facing jitter loosen their edge.',
-        camera(-1.34, 1.12, 58, [7, 1, -2]), presentation([CONTOUR_GRASS_ID, HIGHLIGHT_GRASS_ID, SHRUB_ID], { core: true, cards: true, leaves: true })),
+        camera(sunlightCameraAlpha, 1.5, 12, [10, 3, -4]), presentation([CONTOUR_GRASS_ID, HIGHLIGHT_GRASS_ID, SHRUB_ID], { core: true, cards: true, leaves: true })),
       chapter(finalConfig, 'breathe', 'finish', '12 · Motion', 'Let the system breathe',
         'Finally, shared wind ties grass, shrub cards, leaves, cores, and their shadows together. The finished meadow is a stack of small systems designed to reinforce the same illustration.',
         scenicCamera(), finishedPresentation()),
@@ -276,8 +278,13 @@ export async function createIllustrationTour(): Promise<IllustrationTourDefiniti
       chapter(finalConfig, 'music', 'finish', '14 Music', 'Cue vibey music',
         'Cue vibey music.',
         scenicCamera(), finishedPresentation()),
-      chapter(finalConfig, 'credits', 'finish', '15 Roll the credits', 'Roll the credits',
+      chapter(finalConfig, 'credits-intro', 'finish', '15 Roll the credits', 'Roll the credits',
         'Roll the credits.',
+        scenicCamera(), finishedPresentation()),
+      // An unnumbered scroll panel lets the Chapter 15 card leave the viewport
+      // naturally before the credits take over the meadow.
+      chapter(finalConfig, 'credits', 'finish', '', 'Credits',
+        '',
         creditsCamera(), finishedPresentation()),
     ],
   };

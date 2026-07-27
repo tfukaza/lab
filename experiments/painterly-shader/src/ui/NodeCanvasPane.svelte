@@ -557,4 +557,20 @@ function handleLineChange(request: LineChangeRequest): void {
       grid-template-columns: 1fr;
     }
   }
+  @media (max-width: 800px) {
+    .add-node-menu {
+      top: 8px;
+      left: 8px;
+    }
+    .add-node-trigger {
+      min-height: 44px;
+    }
+    .add-node-popover {
+      width: calc(100vw - 16px);
+      max-height: calc(50dvh - 64px);
+    }
+    .add-node-items button {
+      min-height: 40px;
+    }
+  }
 </style>

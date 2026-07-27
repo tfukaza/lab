@@ -1,6 +1,26 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('Painterly Shader publishes social sharing metadata', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'http://127.0.0.1:5173/experiments/painterly-shader/',
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'Painterly Shader',
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'http://127.0.0.1:5173/experiments/painterly-shader/og/painterly-shader.png',
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    'content',
+    'summary_large_image',
+  );
+});
+
 async function selectAndPlaceNode(
   page: import('@playwright/test').Page,
   menuItemName: string,

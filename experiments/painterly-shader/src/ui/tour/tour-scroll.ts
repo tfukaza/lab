@@ -5,7 +5,6 @@ export interface TourScrollState {
   segmentProgress: number;
   cameraProgress: number;
   activeIndex: number;
-  veilStrength: number;
 }
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
@@ -27,11 +26,6 @@ export function resolveTourScrollState(
   const toIndex = Math.min(lastIndex, fromIndex + 1);
   const segmentProgress = toIndex === fromIndex ? 0 : progress - fromIndex;
   const activeIndex = Math.min(lastIndex, Math.floor(progress + 0.5));
-  const checkpointDistance = Math.abs(segmentProgress - 0.5);
-  const veilStrength =
-    reducedMotion || toIndex === fromIndex
-      ? 0
-      : smoothstep(1 - checkpointDistance / 0.09);
   return {
     progress,
     fromIndex,
@@ -39,6 +33,5 @@ export function resolveTourScrollState(
     segmentProgress,
     cameraProgress: reducedMotion ? (segmentProgress < 0.5 ? 0 : 1) : smoothstep(segmentProgress),
     activeIndex,
-    veilStrength,
   };
 }

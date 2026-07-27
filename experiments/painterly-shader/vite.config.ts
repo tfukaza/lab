@@ -2,6 +2,7 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { socialMetadataPlugin } from '../../build/social-metadata.js';
 
 // Snap Line and its dependencies remain shared repository infrastructure. The
 // experiment compiles their source directly so it can iterate on both projects.
@@ -56,9 +57,17 @@ function localMaterialSavePlugin(): Plugin {
   };
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
   base: command === 'build' ? '/experiments/painterly-shader/' : '/',
-  plugins: [svelte(), ...(command === 'serve' ? [localMaterialSavePlugin()] : [])],
+  plugins: [
+    socialMetadataPlugin({
+      mode,
+      repositoryRoot,
+      localOrigin: 'http://127.0.0.1:5173',
+    }),
+    svelte(),
+    ...(command === 'serve' ? [localMaterialSavePlugin()] : []),
+  ],
   resolve: {
     // A single Svelte runtime: snapline components must not resolve their own copy.
     dedupe: ['svelte'],

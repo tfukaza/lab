@@ -29,7 +29,7 @@ function shrub(config: CompiledMeadow): CompiledShrubLayer {
   return layer;
 }
 
-test('Illustration Meadow tour is an isolated, cumulative fifteen-phase story', async () => {
+test('Illustration Meadow tour is an isolated, cumulative fifteen-chapter story with a credits panel', async () => {
   const editorGraphBefore = structuredClone(currentGraph());
   const editorEnvironmentBefore = structuredClone(currentEnvironment());
   const tour = await createIllustrationTour();
@@ -39,15 +39,15 @@ test('Illustration Meadow tour is an isolated, cumulative fifteen-phase story', 
     return config;
   };
 
-  assert.equal(tour.chapters.length, 15);
-  assert.equal(new Set(tour.chapters.map((chapter) => chapter.id)).size, 15);
+  assert.equal(tour.chapters.length, 16);
+  assert.equal(new Set(tour.chapters.map((chapter) => chapter.id)).size, 16);
   assert.deepEqual(
     tour.chapters.map((chapter) => chapter.section),
     [
       ...Array(5).fill('terrain'),
       ...Array(2).fill('grass'),
       ...Array(4).fill('shrubs'),
-      ...Array(4).fill('finish'),
+      ...Array(5).fill('finish'),
     ],
   );
   assert.equal(tour.environment.sound.enabled, true);
@@ -58,8 +58,8 @@ test('Illustration Meadow tour is an isolated, cumulative fifteen-phase story', 
     'We first start with a very basic green plate.',
   );
   assert.deepEqual(
-    tour.chapters.slice(-3).map((chapter) => chapter.id),
-    ['ambience', 'music', 'credits'],
+    tour.chapters.slice(-4).map((chapter) => chapter.id),
+    ['ambience', 'music', 'credits-intro', 'credits'],
   );
   assert.deepEqual(currentGraph(), editorGraphBefore);
   assert.deepEqual(currentEnvironment(), editorEnvironmentBefore);
@@ -103,6 +103,10 @@ test('Illustration Meadow tour is an isolated, cumulative fifteen-phase story', 
   assert.equal(shrub(byId('blob')).clump.leafDensity, 0);
   assert.ok(shrub(byId('billboards')).clump.tuftDensity > 0);
   assert.equal(shrub(byId('billboards')).clump.leafDensity, 0);
+  assert.deepEqual(shrub(byId('billboards')).gradientStops, [
+    { t: 0, color: '#727272' },
+    { t: 1, color: '#d2d2d2' },
+  ]);
   assert.deepEqual(
     shrub(byId('shrub-ink')).gradientStops,
     shrub(finished).gradientStops,

@@ -794,4 +794,38 @@ async function saveJsonFile(): Promise<void> {
     .material-editor-body { grid-template-columns: 150px minmax(0, 1fr); }
     .field-grid { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
   }
+  @media (max-width: 640px) {
+    .material-editor-header {
+      min-height: 52px;
+      padding: 6px 10px;
+    }
+    .material-editor-header button {
+      min-height: 44px;
+    }
+    .material-editor-body {
+      display: block;
+      height: calc(100% - 53px);
+      overflow: auto;
+    }
+    .material-context {
+      border-right: 0;
+      border-bottom: 1px solid #30382c;
+    }
+    .material-controls {
+      padding: 14px 14px 40px;
+      overflow: visible;
+    }
+    .field-grid {
+      grid-template-columns: 1fr;
+    }
+    .preview-modes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ramp-counts {
+      overflow-x: auto;
+    }
+    .ramp-row {
+      min-width: 520px;
+    }
+  }
 </style>

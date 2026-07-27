@@ -6654,6 +6654,83 @@ export class PainterlyShaderScene {
     this.applyCameraState(this.interpolateCameraState(from, to, progress));
   }
 
+  /**
+   * Vertically frames a camera state so the lowest projected corner of the
+   * cropped field lands on the viewport's bottom edge. Moving an ArcRotate
+   * camera's target also moves its eye, so this preserves the authored angle
+   * and distance while solving only the composition's vertical placement.
+   */
+  frameCameraStateToFieldBottom(
+    state: TerrainCameraState,
+    bottomPaddingPixels = 0,
+  ): TerrainCameraState {
+    const original = this.captureCameraState();
+    const bounds = this.activeCoverBounds();
+    const canvasBounds = this.canvas.getBoundingClientRect();
+    const viewport = this.camera.viewport.toGlobal(
+      Math.max(1, canvasBounds.width),
+      Math.max(1, canvasBounds.height),
+    );
+    const desiredBottom =
+      viewport.y + viewport.height - Math.max(0, bottomPaddingPixels);
+    const fieldCorners = [
+      new Vector3(bounds.minimumX, this.terrain.position.y, bounds.minimumZ),
+      new Vector3(bounds.maximumX, this.terrain.position.y, bounds.minimumZ),
+      new Vector3(bounds.minimumX, this.terrain.position.y, bounds.maximumZ),
+      new Vector3(bounds.maximumX, this.terrain.position.y, bounds.maximumZ),
+    ];
+
+    const projectedBottom = (targetY: number): number => {
+      this.applyCameraState({
+        ...state,
+        target: [state.target[0], targetY, state.target[2]],
+      });
+      const transform = this.camera
+        .getViewMatrix(true)
+        .multiply(this.camera.getProjectionMatrix(true));
+      return Math.max(
+        ...fieldCorners.map((corner) =>
+          Vector3.Project(
+            corner,
+            Matrix.IdentityReadOnly,
+            transform,
+            viewport,
+          ).y,
+        ),
+      );
+    };
+
+    let low = state.target[1] - state.radius;
+    let high = state.target[1] + state.radius;
+    let lowBottom = projectedBottom(low);
+    let highBottom = projectedBottom(high);
+    const increasesWithTarget = highBottom > lowBottom;
+    for (let iteration = 0; iteration < 28; iteration += 1) {
+      const midpoint = (low + high) / 2;
+      const midpointBottom = projectedBottom(midpoint);
+      const shouldRaiseLowerBound = increasesWithTarget
+        ? midpointBottom < desiredBottom
+        : midpointBottom > desiredBottom;
+      if (shouldRaiseLowerBound) {
+        low = midpoint;
+        lowBottom = midpointBottom;
+      } else {
+        high = midpoint;
+        highBottom = midpointBottom;
+      }
+    }
+
+    const solvedTargetY =
+      Math.abs(lowBottom - desiredBottom) <= Math.abs(highBottom - desiredBottom)
+        ? low
+        : high;
+    this.applyCameraState(original);
+    return {
+      ...state,
+      target: [state.target[0], solvedTargetY, state.target[2]],
+    };
+  }
+
   transitionCameraToPreset(preset: CameraPreset, durationMs = 850): void {
     if (this.autoFlyby) this.setAutoFlyby(false);
     this.transitionCamera(this.cameraStateForPreset(preset), durationMs);
@@ -6685,10 +6762,13 @@ export class PainterlyShaderScene {
   }
 
   private applyCameraState(state: TerrainCameraState): void {
+    // ArcRotateCamera.setTarget() rebuilds alpha, beta, and radius from the
+    // current eye position. Set the target first so the authored orbit values
+    // remain authoritative instead of being silently replaced.
+    this.camera.setTarget(new Vector3(state.target[0], state.target[1], state.target[2]));
     this.camera.alpha = state.alpha;
     this.camera.beta = state.beta;
     this.camera.radius = state.radius;
-    this.camera.setTarget(new Vector3(state.target[0], state.target[1], state.target[2]));
   }
 
   private interpolateCameraState(

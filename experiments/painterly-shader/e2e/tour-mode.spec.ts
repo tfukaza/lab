@@ -14,7 +14,7 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await expect(lab).toHaveAttribute('data-tour-chapter', 'field');
   await expect(lab).toHaveAttribute('data-tour-sound-enabled', 'false');
   await expect(lab).toHaveAttribute('data-audio-status', 'muted');
-  await expect(page.getByRole('button', { name: 'Skip Tour' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'End Tour' }).first()).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'How we painted a meadow' }),
   ).toHaveCount(0);
@@ -34,14 +34,7 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await expect(
     page.locator('.tour-chapter.active .tour-chapter-card'),
   ).toHaveCSS('opacity', '1');
-  const activeCardAboveVeil = await page.evaluate(() => {
-    const card = document.querySelector<HTMLElement>('.tour-chapter.active .tour-chapter-card');
-    const veil = document.querySelector<HTMLElement>('.tour-transition-veil');
-    if (!card || !veil) return false;
-    return Number(getComputedStyle(card.closest('.tour-story')!).zIndex) >
-      Number(getComputedStyle(veil).zIndex);
-  });
-  expect(activeCardAboveVeil).toBe(true);
+  await expect(page.locator('.tour-transition-veil')).toHaveCount(0);
   await expect.poll(async () => Number(await lab.getAttribute('data-tour-progress'))).toBeGreaterThan(0.5);
   await page.mouse.wheel(0, -canvasBounds!.height * 0.7);
   await expect(lab).toHaveAttribute('data-tour-chapter', 'field');
@@ -74,12 +67,29 @@ test('tour advances through authored chapters and returns to the untouched lab',
   await page.getByRole('button', { name: 'Go to Cue vibey music' }).click();
   await expect(lab).toHaveAttribute('data-tour-chapter', 'music');
   await expect(lab).toHaveAttribute('data-tour-music-enabled', 'true');
-  await expect(page.locator('.tour-background-music')).toHaveCount(1);
+  await expect(page.locator('.tour-background-music iframe')).toHaveCount(1);
+  await expect(page.locator('.tour-background-music iframe')).toHaveAttribute('src', /enablejsapi=1/);
+  await expect(page.getByRole('button', { name: 'Play music' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Go to Roll the credits' }).click();
+  await expect(lab).toHaveAttribute('data-tour-chapter', 'credits-intro');
+  await expect(page.locator('.tour-chapter.active .tour-chapter-card')).toBeVisible();
+  await expect(page.locator('.tour-chapter.active .tour-kicker')).toHaveText('15 Roll the credits');
+  await page.locator('.tour-story').evaluate((element) => {
+    element.scrollTo({
+      top: element.scrollTop + element.clientHeight,
+      behavior: 'auto',
+    });
+  });
   await expect(lab).toHaveAttribute('data-tour-chapter', 'credits');
   await expect(page.getByLabel('Credits', { exact: true })).toBeVisible();
+  await expect(page.locator('.tour-chapter.active .tour-chapter-card')).toHaveCount(0);
+  await expect(page.locator('.tour-credits-overlay')).toBeVisible();
+  await expect(page.locator('.tour-final-exit')).toBeAttached();
   await expect(page.getByText('Created by Tomoki Fukazawa')).toBeAttached();
-  await expect(page.getByText('Node UI powered by Snap Engine')).toBeAttached();
+  await expect(page.getByRole('link', { name: /UI powered by SnapEngineJS/i })).toHaveAttribute(
+    'href',
+    'https://snapengine.dev',
+  );
   await expect.poll(async () => Number(await lab.getAttribute('data-shrub-instances'))).toBeGreaterThan(0);
   await page.waitForTimeout(1_100);
   await expect(lab).toHaveAttribute('data-blade-rebuilds', String(preparedBladeRebuilds));

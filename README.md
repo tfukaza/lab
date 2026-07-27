@@ -52,3 +52,15 @@ The production build writes the homepage and Painterly Shader to `dist/`, and
 also builds Interview Prep as a server-backed SvelteKit application. Interview
 Prep requires server routing because its OpenAI and Deepgram keys remain
 private.
+
+Set `VITE_SITE_URL` to the deployment origin (for example,
+`https://lab.example.com`) so Open Graph, Twitter-card, and canonical metadata
+use absolute production URLs. Local builds fall back to
+`http://127.0.0.1:5173`.
+
+Regenerate the homepage and Painterly Shader social images after changing their
+source thumbnails or branding:
+
+```sh
+npm run generate:og
+```
