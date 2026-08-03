@@ -27,7 +27,15 @@
 
   const current = $derived(page.url.pathname);
 
-  onMount(() => store.hydrate());
+  onMount(() => {
+    store.hydrate();
+    // A terminal session: `pantry-pilot browse` opened this tab with ?cli=1. The flag lives in
+    // sessionStorage so it survives step navigation but never a fresh, human-opened session —
+    // which is what keeps the order page's Finish button out of normal use entirely.
+    if (page.url.searchParams.get('cli') === '1') {
+      try { sessionStorage.setItem('pp:cli', '1'); } catch { /* private mode */ }
+    }
+  });
 </script>
 
 <LiveStatus />

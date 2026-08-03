@@ -74,7 +74,7 @@
     ],
     "instructions": "step 1\r\nLay the aubergine out in one layer on a large baking sheet. Brush sparingly with vegetable oil, then season generously. Grill for 15 mins, turning twice and brushing with oil until the slices are softened and cooked through. Meanwhile, whizz the bread into crumbs. Add 2 tsp oil and whizz briefly again, to coat.\r\n\r\nstep 2\r\nSpread a couple of tsps of hummus on top of each slice of aubergine. Tip the breadcrumbs onto a large plate, then press the hummus side of the aubergines into the crumbs to coat. Grill again, crumb-side up, for about 3 mins until golden.\r\n\r\nstep 3\r\nToss the walnuts, parsley and cherry tomatoes in a bowl, season, then add the lemon juice and olive oil and toss again. Serve the grills with the salad, a dollop more hummus and some pitta bread.",
     "fit": {
-      "difficulty": "moderate",
+      "difficulty": "easy",
       "criticalEquipment": [
         "grill"
       ],
@@ -86,6 +86,7 @@
         "method": "grill"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or grill until warmed through.",
       "supportedYields": [
@@ -167,7 +168,7 @@
     ],
     "instructions": "step 1\r\nHeat grill to high. Put the aubergine on a baking sheet, brush with oil and season. Grill for about 15 mins, turning and brushing with more oil halfway, until browned and softened.\r\n\r\nstep 2\r\nMeanwhile, tip the couscous into a large bowl, pour over the stock, then cover and leave for 10 mins. Mix the tomatoes, mint, goat’s cheese and remaining oil together. Fluff the couscous up with a fork, then stir in the aubergines, tomato mixture and lemon juice.",
     "fit": {
-      "difficulty": "moderate",
+      "difficulty": "easy",
       "criticalEquipment": [
         "grill"
       ],
@@ -179,8 +180,9 @@
         "method": "grill"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Serve cold or at room temperature.",
+      "storageReheat": "Serve cold or at room temperature; no reheating needed.",
       "supportedYields": [
         2,
         4,
@@ -277,15 +279,12 @@
         "flavor": "creamy-dairy",
         "method": "roast"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or microwave until hot.",
+      "storageReheat": "Reheat in the oven until heated through.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -361,11 +360,12 @@
       "varietySignature": {
         "base": "vegetable",
         "format": "plate",
-        "flavor": "tomato",
+        "flavor": "fresh-herb",
         "method": "bake"
       },
       "scalable": "as-written",
-      "safeUseDays": 2,
+      "substance": "entree",
+      "safeUseDays": 3,
       "storageReheat": "Reheat in the oven until warmed through.",
       "supportedYields": [
         2
@@ -522,16 +522,17 @@
       "criticalEquipment": [
         "wok"
       ],
-      "heat": "not_spicy",
+      "heat": "mild",
       "varietySignature": {
         "base": "meat-forward",
         "format": "bowl",
-        "flavor": "soy-ginger",
+        "flavor": "garlic-allium",
         "method": "stir-fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan or microwave until hot.",
+      "storageReheat": "Reheat in a pan over medium heat until hot.",
       "supportedYields": [
         2,
         4,
@@ -617,12 +618,13 @@
       "varietySignature": {
         "base": "rice",
         "format": "bowl",
-        "flavor": "garlic-allium",
+        "flavor": "soy-ginger",
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the microwave or on the stove.",
+      "storageReheat": "Reheat in the microwave or on the stovetop until hot.",
       "supportedYields": [
         2,
         4,
@@ -736,8 +738,9 @@
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or pan until warmed through.",
+      "storageReheat": "Reheat in a pan or oven until warmed through.",
       "supportedYields": [
         2,
         4,
@@ -821,6 +824,7 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
       "supportedYields": [
@@ -908,10 +912,11 @@
       "varietySignature": {
         "base": "meat-forward",
         "format": "plate",
-        "flavor": "soy-ginger",
+        "flavor": "garlic-allium",
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan or microwave until heated through.",
       "supportedYields": [
@@ -1071,12 +1076,13 @@
       "varietySignature": {
         "base": "potato",
         "format": "plate",
-        "flavor": "sweet-savory",
+        "flavor": "garlic-allium",
         "method": "fry"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or on the stovetop until warmed through.",
+      "storageReheat": "Reheat in a low oven or on the stovetop until warmed through.",
       "supportedYields": [
         4,
         8,
@@ -1160,8 +1166,9 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pot on the stove or in the microwave until hot.",
+      "storageReheat": "Reheat in a pot on the stovetop until hot.",
       "supportedYields": [
         2,
         4,
@@ -1329,12 +1336,13 @@
       "varietySignature": {
         "base": "meat-forward",
         "format": "taco",
-        "flavor": "chili-heat",
+        "flavor": "warm-spice",
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 2,
-      "storageReheat": "Reheat the fish in a pan until warmed through.",
+      "storageReheat": "Reheat fish in a pan until warmed through.",
       "supportedYields": [
         2,
         4,
@@ -1415,13 +1423,14 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "soup",
+        "format": "plate",
         "flavor": "fresh-herb",
         "method": "grill"
       },
       "scalable": "as-written",
-      "safeUseDays": 2,
-      "storageReheat": "Reheat gently on the grill or in a pan.",
+      "substance": "entree",
+      "safeUseDays": 3,
+      "storageReheat": "Reheat on the grill or in a pan until heated through.",
       "supportedYields": [
         2
       ],
@@ -1508,13 +1517,14 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "stew",
+        "format": "bowl",
         "flavor": "sweet-savory",
         "method": "simmer"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 4,
-      "storageReheat": "Reheat on the stovetop or in the microwave.",
+      "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
       "supportedYields": [
         6,
         12
@@ -1608,13 +1618,14 @@
       "heat": "mild",
       "varietySignature": {
         "base": "other-grain",
-        "format": "curry",
-        "flavor": "warm-spice",
-        "method": "fry"
+        "format": "bowl",
+        "flavor": "sweet-savory",
+        "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan or microwave.",
+      "storageReheat": "Reheat in a pan or microwave until heated through.",
       "supportedYields": [
         2,
         4,
@@ -1737,13 +1748,14 @@
       "heat": "mild",
       "varietySignature": {
         "base": "rice",
-        "format": "stir-fry",
+        "format": "bowl",
         "flavor": "garlic-allium",
         "method": "stir-fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a wok or skillet.",
+      "storageReheat": "Reheat in a pan or microwave until hot.",
       "supportedYields": [
         2,
         4,
@@ -1829,22 +1841,27 @@
     ],
     "instructions": "Add the ginger, garlic, soy sauce, sake and sugar to a bowl and whisk to combine. Add the chicken, then stir to coat evenly. Cover and refrigerate for at least 1 hour.\r\n\r\nAdd 1 inch of vegetable oil to a heavy bottomed pot and heat until the oil reaches 360 degrees F. Line a wire rack with 2 sheets of paper towels and get your tongs out. Put the potato starch in a bowl\r\n\r\nAdd a handful of chicken to the potato starch and toss to coat each piece evenly.\r\n\r\nFry the karaage in batches until the exterior is a medium brown and the chicken is cooked through. Transfer the fried chicken to the paper towel lined rack. If you want the karaage to stay crispy longer, you can fry the chicken a second time, until it's a darker color after it's cooled off once. Serve with lemon wedges.",
     "fit": {
-      "difficulty": "advanced",
+      "difficulty": "moderate",
       "criticalEquipment": [
         "deep-fryer"
       ],
       "heat": "not_spicy",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "bowl",
+        "format": "plate",
         "flavor": "garlic-allium",
         "method": "fry"
       },
-      "scalable": "as-written",
+      "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven to maintain crispiness.",
+      "storageReheat": "Reheat in the oven or air fryer to maintain crispiness.",
       "supportedYields": [
-        4
+        2,
+        4,
+        6,
+        8,
+        12
       ],
       "confidence": "high"
     }
@@ -1913,15 +1930,20 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "bowl",
+        "format": "plate",
         "flavor": "garlic-allium",
         "method": "fry"
       },
-      "scalable": "as-written",
+      "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or air fryer for crispiness.",
+      "storageReheat": "Reheat in the oven or air fryer for best results.",
       "supportedYields": [
-        4
+        2,
+        4,
+        6,
+        8,
+        12
       ],
       "confidence": "high"
     }
@@ -2014,19 +2036,18 @@
     "instructions": "Cook the quinoa following the pack instructions, then rinse in cold water and drain thoroughly.\r\n\r\nMeanwhile, mix the butter, chilli and garlic into a paste. Toss the chicken fillets in 2 tsp of the olive oil with some seasoning. Lay in a hot griddle pan and cook for 3-4 mins each side or until cooked through. Transfer to a plate, dot with the spicy butter and set aside to melt.\r\n\r\nNext, tip the tomatoes, olives, onion, feta and mint into a bowl. Toss in the cooked quinoa. Stir through the remaining olive oil, lemon juice and zest, and season well. Serve with the chicken fillets on top, drizzled with any buttery chicken juices.",
     "fit": {
       "difficulty": "moderate",
-      "criticalEquipment": [
-        "grill"
-      ],
+      "criticalEquipment": [],
       "heat": "adjustable",
       "varietySignature": {
-        "base": "other-grain",
+        "base": "legume",
         "format": "taco",
         "flavor": "fresh-herb",
-        "method": "grill"
+        "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+      "storageReheat": "Reheat in a skillet or microwave until heated through.",
       "supportedYields": [
         2,
         4,
@@ -2174,8 +2195,9 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat on the stovetop or in the microwave.",
+      "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
       "supportedYields": [
         2,
         4,
@@ -2271,16 +2293,19 @@
       "criticalEquipment": [],
       "heat": "not_spicy",
       "varietySignature": {
-        "base": "vegetable",
+        "base": "potato",
         "format": "stew",
-        "flavor": "warm-spice",
+        "flavor": "smoky",
         "method": "braise"
       },
-      "scalable": "as-written",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 4,
-      "storageReheat": "Reheat gently on the stovetop.",
+      "storageReheat": "Reheat gently on the stovetop or in the oven.",
       "supportedYields": [
-        2
+        2,
+        4,
+        6
       ],
       "confidence": "high"
     }
@@ -2358,8 +2383,9 @@
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a skillet or microwave.",
+      "storageReheat": "Reheat in a skillet over medium heat until warmed through.",
       "supportedYields": [
         2,
         4,
@@ -2507,22 +2533,19 @@
       "criticalEquipment": [
         "deep-fryer"
       ],
-      "heat": "mild",
+      "heat": "not_spicy",
       "varietySignature": {
-        "base": "meat-forward",
+        "base": "other-grain",
         "format": "stir-fry",
         "flavor": "smoky",
         "method": "fry"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 2,
-      "storageReheat": "Reheat in a skillet to maintain crispiness.",
+      "storageReheat": "Reheat in a skillet or oven until crispy again.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -2618,8 +2641,9 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat on the stovetop or in the microwave.",
+      "storageReheat": "Reheat in a pot or microwave until hot.",
       "supportedYields": [
         2,
         4,
@@ -2696,13 +2720,12 @@
         "flavor": "creamy-dairy",
         "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat gently on the stovetop or in the microwave.",
       "supportedYields": [
-        2,
         4,
-        6,
         8,
         12
       ],
@@ -2781,15 +2804,12 @@
         "flavor": "creamy-dairy",
         "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat gently on the stovetop, adding a splash of water if needed.",
+      "storageReheat": "Reheat gently on the stovetop or in the microwave.",
       "supportedYields": [
-        1,
-        2,
-        3,
-        4,
-        6
+        2
       ],
       "confidence": "high"
     }
@@ -2864,13 +2884,14 @@
       "heat": "mild",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "taco",
+        "format": "plate",
         "flavor": "garlic-allium",
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 2,
-      "storageReheat": "Best served fresh, but can be reheated in an oven to maintain crispness.",
+      "storageReheat": "Reheat in a hot oven or air fryer to maintain crispiness.",
       "supportedYields": [
         2,
         4,
@@ -2943,13 +2964,14 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "legume",
-        "format": "soup",
-        "flavor": "garlic-allium",
+        "format": "bowl",
+        "flavor": "fresh-herb",
         "method": "simmer"
       },
       "scalable": "freely",
-      "safeUseDays": 4,
-      "storageReheat": "Reheat on the stovetop or in the microwave.",
+      "substance": "entree",
+      "safeUseDays": 3,
+      "storageReheat": "Reheat on the stovetop with a splash of water if needed.",
       "supportedYields": [
         2,
         4,
@@ -3164,13 +3186,14 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "vegetable",
-        "format": "taco",
+        "format": "plate",
         "flavor": "fresh-herb",
         "method": "grill"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+      "storageReheat": "Reheat gently in the microwave or serve cold.",
       "supportedYields": [
         2,
         4,
@@ -3284,7 +3307,7 @@
       "criticalEquipment": [
         "grill"
       ],
-      "heat": "adjustable",
+      "heat": "mild",
       "varietySignature": {
         "base": "vegetable",
         "format": "plate",
@@ -3292,6 +3315,7 @@
         "method": "grill"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat gently on the stovetop or in the microwave.",
       "supportedYields": [
@@ -3367,7 +3391,7 @@
     ],
     "instructions": "STEP 1\r\n\r\nPut all of the ingredients, except the sardines, into a bowl and mix together with some seasoning. Pour into a baking dish, add the sardines and toss really well. Cover and chill for a few hours.\r\n\r\nSTEP 2\r\n\r\nHeat a BBQ or griddle pan until hot. Cook the sardines for 4-5 minutes on each side or until really caramelised and charred. Put onto a serving plate, drizzle with oil, sprinkle with a little more paprika and squeeze over the lemon wedges.",
     "fit": {
-      "difficulty": "moderate",
+      "difficulty": "easy",
       "criticalEquipment": [
         "grill"
       ],
@@ -3379,8 +3403,9 @@
         "method": "grill"
       },
       "scalable": "as-written",
-      "safeUseDays": 2,
-      "storageReheat": "Reheat gently in a pan or on the grill.",
+      "substance": "entree",
+      "safeUseDays": 3,
+      "storageReheat": "Reheat in a pan or grill until warmed through.",
       "supportedYields": [
         4
       ],
@@ -3472,8 +3497,9 @@
         "method": "simmer"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan over low heat, adding a splash of milk if needed.",
+      "storageReheat": "Reheat in a pan over low heat until warmed through.",
       "supportedYields": [
         4
       ],
@@ -3576,15 +3602,12 @@
         "flavor": "fresh-herb",
         "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat on the stovetop until warmed through.",
+      "storageReheat": "Reheat on the stovetop until hot.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -3739,11 +3762,14 @@
         "flavor": "sweet-savory",
         "method": "roast"
       },
-      "scalable": "whole-multiples",
+      "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or on the stovetop until heated through.",
+      "storageReheat": "Reheat in the oven or microwave until heated through.",
       "supportedYields": [
+        1,
         2,
+        3,
         4,
         6
       ],
@@ -3828,11 +3854,13 @@
         "flavor": "warm-spice",
         "method": "simmer"
       },
-      "scalable": "as-written",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 4,
-      "storageReheat": "Reheat gently on the stovetop with a bit of water if needed.",
+      "storageReheat": "Reheat in a pot over low heat until warmed through.",
       "supportedYields": [
-        6
+        6,
+        12
       ],
       "confidence": "high"
     }
@@ -3974,8 +4002,9 @@
         "method": "fry"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+      "storageReheat": "Reheat in a pan over medium heat until hot.",
       "supportedYields": [
         4
       ],
@@ -4056,15 +4085,12 @@
         "flavor": "fresh-herb",
         "method": "grill"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the grill or in a pan until heated through.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -4156,8 +4182,9 @@
         "method": "bake"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven for best results.",
+      "storageReheat": "Reheat in the oven until heated through.",
       "supportedYields": [
         4
       ],
@@ -4249,8 +4276,9 @@
         "method": "braise"
       },
       "scalable": "as-written",
-      "safeUseDays": 4,
-      "storageReheat": "Reheat in the oven or on the stovetop.",
+      "substance": "entree",
+      "safeUseDays": 3,
+      "storageReheat": "Reheat in the oven or on the stovetop until hot.",
       "supportedYields": [
         6
       ],
@@ -4342,6 +4370,7 @@
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a skillet until warmed through.",
       "supportedYields": [
@@ -4578,15 +4607,12 @@
         "flavor": "creamy-dairy",
         "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat gently on the stovetop.",
+      "storageReheat": "Reheat on the stovetop with a splash of water if needed.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -4661,19 +4687,16 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "stew",
+        "format": "soup",
         "flavor": "tomato",
         "method": "grill"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the grill or in a pan until heated through.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -4815,8 +4838,9 @@
         "method": "fry"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+      "storageReheat": "Reheat in a skillet over medium heat until warmed through.",
       "supportedYields": [
         4
       ],
@@ -4894,7 +4918,8 @@
     "fit": {
       "difficulty": "moderate",
       "criticalEquipment": [
-        "grill"
+        "grill",
+        "oven"
       ],
       "heat": "not_spicy",
       "varietySignature": {
@@ -4904,6 +4929,7 @@
         "method": "grill"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven until heated through.",
       "supportedYields": [
@@ -4987,6 +5013,7 @@
         "method": "simmer"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the stovetop until hot.",
       "supportedYields": [
@@ -5105,15 +5132,12 @@
         "flavor": "soy-ginger",
         "method": "fry"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat chicken in a skillet until warmed through.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -5204,15 +5228,12 @@
         "flavor": "warm-spice",
         "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the stovetop until hot.",
       "supportedYields": [
-        2,
-        4,
-        6,
-        8,
-        12
+        4
       ],
       "confidence": "high"
     }
@@ -5317,11 +5338,12 @@
       "heat": "mild",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "bowl",
+        "format": "plate",
         "flavor": "garlic-allium",
         "method": "simmer"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the stovetop until hot.",
       "supportedYields": [
@@ -5409,6 +5431,7 @@
         "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Serve fresh, no reheating needed.",
       "supportedYields": [
@@ -5559,17 +5582,16 @@
       "heat": "mild",
       "varietySignature": {
         "base": "pasta",
-        "format": "taco",
+        "format": "plate",
         "flavor": "tomato",
-        "method": "fry"
+        "method": "simmer"
       },
-      "scalable": "freely",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat gently on the stovetop or microwave.",
+      "storageReheat": "Reheat gently on the stovetop or in the microwave.",
       "supportedYields": [
-        2,
         4,
-        6,
         8,
         12
       ],
@@ -5725,8 +5747,9 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Serve cold or at room temperature, no reheating needed.",
+      "storageReheat": "Best served cold, no reheating needed.",
       "supportedYields": [
         2,
         4,
@@ -5800,20 +5823,21 @@
     ],
     "instructions": "step 1\r\nFire up the barbecue or heat a griddle pan to high. Tip chicken, curry paste and coconut milk into a bowl, then mix well until the chicken is evenly coated. Thread vegetables and chicken onto skewers. Cook the skewers on the barbecue or griddle for 5-8 mins, turning every so often, until the chicken is cooked through and charred. Serve with herby rice, salad and a lime half to squeeze over.",
     "fit": {
-      "difficulty": "moderate",
+      "difficulty": "easy",
       "criticalEquipment": [
         "grill"
       ],
       "heat": "mild",
       "varietySignature": {
         "base": "meat-forward",
-        "format": "taco",
+        "format": "plate",
         "flavor": "chili-heat",
         "method": "grill"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat on the grill or stovetop.",
+      "storageReheat": "Reheat on the grill or in a pan until warmed through.",
       "supportedYields": [
         4,
         8,
@@ -5903,20 +5927,21 @@
     ],
     "instructions": "step 1\r\nHeat oven to 200C/180C fan/gas 6. Brush the aubergine slices with 1 tbsp of the oil, then season. Arrange on a baking tray or sheet and roast for 20 mins until browned, popping the tomatoes on the tray for the final 5 mins. Tear the flatbread into pieces and place on a separate baking sheet. Brown in the oven for 8 mins, or until crisp, then remove.\r\n\r\nstep 2\r\nFor the dressing, in a small bowl, mix the vinegar, mint, chopped shallots, chilli, remaining oil and some salt and pepper.\r\n\r\nstep 3\r\nScatter the aubergine slices, tomatoes, sliced shallot and crisp flatbread into a serving bowl. Pour over the dressing, sprinkle with the goat’s cheese and scatter over a little rocket.",
     "fit": {
-      "difficulty": "easy",
+      "difficulty": "moderate",
       "criticalEquipment": [
         "oven"
       ],
       "heat": "mild",
       "varietySignature": {
         "base": "vegetable",
-        "format": "salad",
+        "format": "bowl",
         "flavor": "smoky",
         "method": "roast"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Serve warm or at room temperature, no reheating needed.",
+      "storageReheat": "Reheat in the oven or serve at room temperature.",
       "supportedYields": [
         1,
         2,
@@ -6000,18 +6025,17 @@
       "criticalEquipment": [],
       "heat": "not_spicy",
       "varietySignature": {
-        "base": "meat-forward",
-        "format": "salad",
+        "base": "vegetable",
+        "format": "plate",
         "flavor": "citrus-bright",
         "method": "fry"
       },
-      "scalable": "freely",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 2,
-      "storageReheat": "Reheat gently in a pan.",
+      "storageReheat": "Reheat gently in a pan or serve cold.",
       "supportedYields": [
-        2,
         4,
-        6,
         8,
         12
       ],
@@ -6115,6 +6139,7 @@
         "method": "simmer"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat gently on the stovetop or in the microwave.",
       "supportedYields": [
@@ -6249,11 +6274,12 @@
       "heat": "not_spicy",
       "varietySignature": {
         "base": "other-grain",
-        "format": "salad",
-        "flavor": "sweet-savory",
+        "format": "plate",
+        "flavor": "fresh-herb",
         "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
       "storageReheat": "Serve cold or at room temperature.",
       "supportedYields": [
@@ -6335,10 +6361,11 @@
       "varietySignature": {
         "base": "meat-forward",
         "format": "plate",
-        "flavor": "smoky",
+        "flavor": "garlic-allium",
         "method": "fry"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat gently in a pan or microwave.",
       "supportedYields": [
@@ -6503,7 +6530,7 @@
       "criticalEquipment": [
         "wok"
       ],
-      "heat": "mild",
+      "heat": "adjustable",
       "varietySignature": {
         "base": "meat-forward",
         "format": "plate",
@@ -6511,6 +6538,7 @@
         "method": "stir-fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan or microwave.",
       "supportedYields": [
@@ -6634,6 +6662,7 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan or microwave.",
       "supportedYields": [
@@ -6703,12 +6732,13 @@
       "varietySignature": {
         "base": "other-grain",
         "format": "plate",
-        "flavor": "fresh-herb",
+        "flavor": "creamy-dairy",
         "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 2,
-      "storageReheat": "Enjoy cold or reheat in the microwave.",
+      "storageReheat": "Reheat gently in the microwave.",
       "supportedYields": [
         2,
         4,
@@ -6812,6 +6842,7 @@
         "method": "roast"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or on the stovetop until heated through.",
       "supportedYields": [
@@ -6899,7 +6930,8 @@
         "method": "roast"
       },
       "scalable": "as-written",
-      "safeUseDays": 4,
+      "substance": "entree",
+      "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or on the stovetop until warmed through.",
       "supportedYields": [
         8
@@ -6974,6 +7006,7 @@
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan over low heat, adding a splash of water if needed.",
       "supportedYields": [
@@ -7077,6 +7110,7 @@
         "method": "simmer"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
       "supportedYields": [
@@ -7161,13 +7195,14 @@
       "heat": "mild",
       "varietySignature": {
         "base": "vegetable",
-        "format": "bowl",
+        "format": "plate",
         "flavor": "fresh-herb",
-        "method": "stir-fry"
+        "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+      "storageReheat": "Reheat in a skillet or microwave until warmed through.",
       "supportedYields": [
         2,
         4,
@@ -7253,6 +7288,7 @@
         "method": "bake"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or microwave until hot.",
       "supportedYields": [
@@ -7349,9 +7385,10 @@
         "base": "legume",
         "format": "stir-fry",
         "flavor": "creamy-dairy",
-        "method": "stir-fry"
+        "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan over medium heat until warmed through.",
       "supportedYields": [
@@ -7469,6 +7506,7 @@
         "method": "grill"
       },
       "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or on the grill until heated through.",
       "supportedYields": [
@@ -7566,6 +7604,7 @@
         "method": "bake"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or microwave until hot.",
       "supportedYields": [
@@ -7731,6 +7770,7 @@
         "method": "fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a frying pan over medium heat until warmed through.",
       "supportedYields": [
@@ -7820,6 +7860,7 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 2,
       "storageReheat": "Reheat in a saucepan over medium heat until hot.",
       "supportedYields": [
@@ -7906,11 +7947,14 @@
         "flavor": "sweet-savory",
         "method": "bake"
       },
-      "scalable": "as-written",
+      "scalable": "whole-multiples",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven until heated through.",
       "supportedYields": [
-        4
+        4,
+        8,
+        12
       ],
       "confidence": "high"
     }
@@ -8000,8 +8044,9 @@
         "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat in the oven or microwave until warm.",
+      "storageReheat": "Reheat in the oven or microwave until warmed through.",
       "supportedYields": [
         2,
         4,
@@ -8117,6 +8162,7 @@
         "method": "bake"
       },
       "scalable": "as-written",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in the oven or microwave until heated through.",
       "supportedYields": [
@@ -8210,7 +8256,8 @@
         "method": "simmer"
       },
       "scalable": "whole-multiples",
-      "safeUseDays": 2,
+      "substance": "entree",
+      "safeUseDays": 3,
       "storageReheat": "Reheat in a pan or microwave until hot.",
       "supportedYields": [
         2,
@@ -8321,7 +8368,7 @@
     "fit": {
       "difficulty": "easy",
       "criticalEquipment": [],
-      "heat": "adjustable",
+      "heat": "mild",
       "varietySignature": {
         "base": "rice",
         "format": "salad",
@@ -8329,8 +8376,9 @@
         "method": "raw-assemble"
       },
       "scalable": "freely",
+      "substance": "light",
       "safeUseDays": 3,
-      "storageReheat": "Reheat noodles and serve warm or cold.",
+      "storageReheat": "Reheat noodles and chicken separately if desired.",
       "supportedYields": [
         2,
         4,
@@ -8438,6 +8486,7 @@
         "method": "simmer"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a saucepan or microwave until hot.",
       "supportedYields": [
@@ -8605,6 +8654,7 @@
         "method": "stir-fry"
       },
       "scalable": "freely",
+      "substance": "entree",
       "safeUseDays": 3,
       "storageReheat": "Reheat in a pan or microwave until hot.",
       "supportedYields": [

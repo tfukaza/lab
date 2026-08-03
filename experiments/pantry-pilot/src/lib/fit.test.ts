@@ -26,6 +26,7 @@ const FIT_STUB = {
   heat: 'not_spicy',
   varietySignature: { base: 'vegetable', format: 'plate', flavor: 'fresh-herb', method: 'simmer' },
   scalable: 'freely',
+  substance: 'entree',
   supportedYields: [2, 4, 6, 8, 12],
   safeUseDays: 3,
   storageReheat: 'Keeps three days refrigerated; reheat gently.',
@@ -113,6 +114,16 @@ describe('the committed catalog', () => {
   it('treats a recipe with no instructions as ineligible rather than incomplete', () => {
     const withoutInstructions = RECIPES.filter((recipe) => (recipe.instructions ?? '').length < 40);
     for (const recipe of withoutInstructions) expect(isBaselineEligible(recipe)).toBe(false);
+  });
+
+  it('carries a substance label on every eligible recipe, with enough entrees to plan from', () => {
+    for (const recipe of ELIGIBLE_RECIPES) {
+      expect(['entree', 'light', 'side']).toContain(recipe.fit.substance);
+    }
+    // The anti-hummus rule needs entrees to fill an auto-plan. If the catalog ever drifts below
+    // this, Budget/Gourmet plans stop being constructible before any user sees why.
+    const entrees = ELIGIBLE_RECIPES.filter((recipe) => recipe.fit.substance === 'entree');
+    expect(entrees.length).toBeGreaterThanOrEqual(6);
   });
 
   it('can cover the default week: three cooks that each feed one and save one', () => {

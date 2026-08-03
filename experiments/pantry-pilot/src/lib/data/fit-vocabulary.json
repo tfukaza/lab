@@ -82,6 +82,11 @@
     ]
   },
 
+  "substance": {
+    "note": "Whether a recipe can BE a meal, or merely accompany one. Exists so a cost optimizer cannot win by proposing three bowls of hummus: auto-generated plans exclude `side` outright and cap `light` at one in three. `entree` carries a dinner alone. `light` is a real meal that eats small — brothy soups, salads even with protein, tofu plates. `side` is an accompaniment — dips, spreads, plain vegetable dishes — and never fills a meal slot. Manual picking is deliberately unrestricted.",
+    "values": ["entree", "light", "side"]
+  },
+
   "scalable": {
     "note": "How a recipe may be resized. The MODEL rules on this property; CODE derives supportedYields from it, so no yield number is ever invented. `as-written` covers recipes whose quantities do not divide (one whole fish, one pastry case). `whole-multiples` covers recipes that double cleanly but do not halve. `freely` covers recipes that also halve.",
     "values": ["as-written", "whole-multiples", "freely"]

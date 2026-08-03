@@ -14,8 +14,9 @@
    * Everything analytical — cook-first sequence, waste forecast, cost per portion — lives one
    * quiet link away on /details. This page is for checking and sending.
    */
-  import { Check, Copy, Plus, ShoppingBasket, Sparkles } from '@lucide/svelte';
+  import { Check, Copy, FileDown, Plus, ShoppingBasket, Sparkles } from '@lucide/svelte';
   import { getIngredient, RECIPES } from '$lib/recipes';
+  import { buildRecipeDoc } from '$lib/recipe-doc';
   import { buildAgentHandoff, HANDOFF_STORE_ID } from '$lib/handoff';
   import { optimizePlan, resolvePantry } from '$lib/planner';
   import { estimateWeek, formatMoney } from '$lib/estimate';
@@ -23,10 +24,39 @@
   import { Button, Notice } from '$lib/ui';
   import { store, type CartView } from '$lib/stores/session.svelte';
 
+  import { onMount } from 'svelte';
+
   let cart = $state<CartView | null>(null);
   let cartLoading = $state(false);
   /** Flips the copy button's label briefly — the only feedback a clipboard write can give. */
   let copied = $state(false);
+
+  /**
+   * True only when this tab was opened by `pantry-pilot browse` (?cli=1, stamped by the step
+   * shell). A normal human session never sees the Finish button, so the one-CTA rule holds.
+   */
+  let cliSession = $state(false);
+  let finished = $state(false);
+  onMount(() => {
+    try { cliSession = sessionStorage.getItem('pp:cli') === '1'; } catch { /* private mode */ }
+  });
+
+  /** Hands the selection back to the terminal that spawned this tab, and tries to close it. */
+  async function finishToTerminal() {
+    await fetch('/api/cli-handoff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        selectedIds: store.session.selectedIds,
+        feeds: store.session.feeds,
+        pantry: store.session.pantry
+      })
+    });
+    finished = true;
+    // Best-effort: browsers only honor close() for script-opened tabs. The fallback message
+    // below covers the rest.
+    setTimeout(() => window.close(), 400);
+  }
 
   const selected = $derived(store.session.selectedIds);
   const feeds = $derived(store.session.feeds);
@@ -84,6 +114,31 @@
     setTimeout(() => { copied = false; }, 2000);
   }
 
+  /** The selected recipes, in pick order — the cookbook the shopping list exists to serve. */
+  const selectedRecipes = $derived(
+    selected
+      .map((id) => RECIPES.find((recipe) => recipe.id === id))
+      .filter((recipe): recipe is NonNullable<typeof recipe> => Boolean(recipe))
+  );
+
+  /** null = idle, 'all' = combined download, otherwise the recipe id being downloaded. */
+  let pdfBusy = $state<string | null>(null);
+  async function downloadPdf(which: 'all' | string) {
+    if (pdfBusy) return;
+    pdfBusy = which;
+    try {
+      const renderer = await import('$lib/pdf/recipe-pdf');
+      if (which === 'all') {
+        await renderer.downloadCombinedPdf(selectedRecipes.map(buildRecipeDoc));
+      } else {
+        const recipe = selectedRecipes.find((candidate) => candidate.id === which);
+        if (recipe) await renderer.downloadRecipePdf(buildRecipeDoc(recipe));
+      }
+    } finally {
+      pdfBusy = null;
+    }
+  }
+
   async function reviewCart() {
     if (!result) return;
     cartLoading = true;
@@ -111,6 +166,18 @@
     {/if}
   </div>
 
+  {#if cliSession && result}
+    <!-- Terminal session: the ONE way back to the CLI that spawned this tab. -->
+    <div class="cli-finish">
+      {#if finished}
+        <p><b>List handed back to the terminal.</b> You can close this tab.</p>
+      {:else}
+        <p>This session was started from the terminal.</p>
+        <Button variant="primary" onclick={finishToTerminal}>Finish — send this list to the terminal</Button>
+      {/if}
+    </div>
+  {/if}
+
   {#if result && estimate}
     <div class="order-grid">
       <div class="panel shopping-list">
@@ -124,6 +191,27 @@
               <strong>${item.cash.toFixed(2)}</strong>
               <Button variant="tertiary" icon label={`I already have ${item.name}`} onclick={() => alreadyHave(item.canonical, item.needLabel)}>
                 <Plus size={15} />
+              </Button>
+            </div>
+          {/each}
+        </div>
+      </div>
+
+      <!-- The meals behind the list — each one opens as a page and downloads as a printable PDF. -->
+      <div class="panel your-recipes">
+        <div class="list-title"><h3>Your recipes</h3><span>{selectedRecipes.length} {selectedRecipes.length === 1 ? 'meal' : 'meals'}</span></div>
+        <p class="list-hint">Save or print these — they're the cooking steps for what you're ordering.</p>
+        <div class="recipe-rows">
+          {#each selectedRecipes as recipe (recipe.id)}
+            <div class="recipe-row">
+              <a href={`/recipes/${recipe.id}`}>{recipe.name}</a>
+              <Button
+                variant="tertiary" icon
+                label={`Download ${recipe.name} as PDF`}
+                busy={pdfBusy === recipe.id}
+                onclick={() => downloadPdf(recipe.id)}
+              >
+                <FileDown size={15} />
               </Button>
             </div>
           {/each}
@@ -162,6 +250,10 @@
           -->
           <Button variant="secondary" onclick={copyForAgent}>
             {#if copied}<Check size={15} /> Copied — paste it to your agent{:else}<Copy size={15} /> Copy order for an AI agent{/if}
+          </Button>
+          <!-- The recipes themselves, to keep: one printable PDF, a recipe per page. -->
+          <Button variant="secondary" busy={pdfBusy === 'all'} busyLabel="Preparing…" onclick={() => downloadPdf('all')}>
+            <FileDown size={15} /> Download all recipes (PDF)
           </Button>
           {#if cart}
             {#if cart.error}
@@ -214,12 +306,35 @@
     /*
      * The action card keeps itself in view while the list scrolls, so the total and the button
      * never leave the screen. Desktop only — on mobile it already leads the page — and it is a
-     * child of the content column, not another shell layer.
+     * child of the content column, not another shell layer. Placed explicitly: with the recipes
+     * panel as a third grid child, auto-placement would drift it into the right column.
      */
     .order-grid > .cost-card {
+      grid-column: 2;
+      grid-row: 1 / span 2;
       position: sticky;
       top: calc(var(--shell-height) + var(--space-4));
     }
+    .order-grid > .shopping-list { grid-column: 1; }
+    .order-grid > .your-recipes { grid-column: 1; }
+  }
+
+  .recipe-rows { display: flex; flex-direction: column; }
+  .recipe-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .recipe-row:last-child { border-bottom: 0; }
+  .recipe-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
 
   /*
@@ -248,6 +363,20 @@
   .details-link:hover { color: var(--ink); }
 
   .cart-refused { margin: 0; color: var(--danger-fg); font-weight: 700; font-size: var(--text-sm); }
+
+  .cli-finish {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--info-border);
+    border-radius: var(--radius);
+    background: var(--info-bg);
+    color: var(--info-fg);
+  }
+  .cli-finish p { margin: 0; font-size: var(--text-sm); font-weight: 700; }
 
   ul { margin: 0 0 var(--space-2); padding-left: var(--space-4); }
 </style>

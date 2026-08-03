@@ -15,14 +15,16 @@
    * imported as standalone lunch-or-dinner meals), so there is deliberately no meal-type toggle —
    * they're meals; eat them whenever.
    */
-  import { Clock3, Minus, Plus, Search, Sparkles } from '@lucide/svelte';
+  import { Clock3, Eye, FileDown, Minus, Plus, Search, Sparkles } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { goto } from '$app/navigation';
   import { RECIPES } from '$lib/recipes';
+  import { buildRecipeDoc } from '$lib/recipe-doc';
   import { resolvePantry, cartCost, type PlanInput } from '$lib/planner';
   import { buildGrid } from '$lib/recommend';
   import { pickForMe, coversMeals } from '$lib/pick';
-  import { Button, announce } from '$lib/ui';
+  import { optimizeSet, type Objective } from '$lib/optimize';
+  import { Button, TaskSheet, announce } from '$lib/ui';
   import { store } from '$lib/stores/session.svelte';
 
   const FILTERS = [
@@ -42,6 +44,19 @@
   // --- Pick-for-me state -----------------------------------------------------------------------
   /** How many to auto-pick. A visible control, not a constant. */
   let pickCount = $state(3);
+
+  /**
+   * Plan styles — what "pick for me" optimizes. Surprise is the original recommendation pick;
+   * the rest run the exact set optimizer with different objectives. Every style obeys the
+   * substance rule (no sides, light meals capped), so Budget cannot win with three bowls of soup.
+   */
+  const STYLES = [
+    { id: 'surprise', label: 'Surprise', objective: null },
+    { id: 'budget', label: 'Budget', objective: 'cheapest' },
+    { id: 'gourmet', label: 'Gourmet', objective: 'gourmet' },
+    { id: 'fridge', label: 'Fridge-first', objective: 'use-fridge' }
+  ] as const satisfies readonly { id: string; label: string; objective: Objective | null }[];
+  let styleId = $state<typeof STYLES[number]['id']>('surprise');
   /**
    * True while the current selection is Pick-for-me's work, untouched. That ownership is what
    * makes re-choosing on a filter change safe: the feature only ever replaces its own picks.
@@ -154,24 +169,57 @@
   /**
    * The three behaviours of one button, distinguished by state rather than by extra buttons:
    *
-   *   first press            best-ranked picks from whatever is filtered right now
-   *   press again            a different hand from the same pool (salt bump)
+   *   first press            the style's best answer from whatever is filtered right now
+   *   press again            Surprise deals a different hand (salt bump); optimizer styles cycle
+   *                          through their ranked runner-up sets — #2, #3, … — so "again" stays
+   *                          meaningful without breaking determinism
    *   change a filter after  re-choose from the NEW pool automatically — but only while the
    *                          selection is still Pick-for-me's own work
    */
   function autoPick(rechoose = false) {
     if (autoActive && !rechoose) autoSalt += 1;
-    const ids = pickForMe({ count: pickCount, pool: recommendationPool, salt: autoSalt });
-    if (!ids.length) {
-      announce('Nothing matches those filters — clear one and try again.', 'pick-for-me', 'assertive');
-      return;
+    const style = STYLES.find((candidate) => candidate.id === styleId)!;
+
+    let ids: string[];
+    let money: number | null = null;
+    if (style.objective) {
+      const result = optimizeSet({
+        count: pickCount,
+        feeds,
+        pantry: store.session.pantry,
+        pool: recommendationPool,
+        objective: style.objective,
+        top: 10
+      });
+      if (!result.sets.length) {
+        announce('Nothing matches those filters — clear one and try again.', 'pick-for-me', 'assertive');
+        return;
+      }
+      const set = result.sets[autoSalt % result.sets.length];
+      ids = set.ids;
+      money = set.cash;
+    } else {
+      ids = pickForMe({ count: pickCount, pool: recommendationPool, salt: autoSalt });
+      if (!ids.length) {
+        announce('Nothing matches those filters — clear one and try again.', 'pick-for-me', 'assertive');
+        return;
+      }
     }
+
     const short = ids.length < pickCount ? ` — only ${ids.length} match your filters` : '';
-    store.apply(`Picked ${ids.length} ${ids.length === 1 ? 'meal' : 'meals'} for you${short}`, (draft) => ({
-      ...draft,
-      selectedIds: ids
-    }));
+    const cost = money !== null ? ` — $${money.toFixed(2)} of groceries` : '';
+    store.apply(
+      `${style.label}-picked ${ids.length} ${ids.length === 1 ? 'meal' : 'meals'}${cost}${short}`,
+      (draft) => ({ ...draft, selectedIds: ids })
+    );
     autoActive = true;
+  }
+
+  /** Style switches re-choose immediately while the selection is Pick-for-me's own work. */
+  function setStyle(next: typeof STYLES[number]['id']) {
+    styleId = next;
+    autoSalt = 0;
+    if (autoActive) autoPick(true);
   }
 
   /** Filter chips route through here so an active auto-pick follows the filters. */
@@ -183,6 +231,32 @@
 
   function setFeeds(next: number) {
     store.apply(`Cooking for ${next}`, (draft) => ({ ...draft, feeds: Math.max(1, Math.min(8, next)) }));
+  }
+
+  // --- Recipe preview -----------------------------------------------------------------------------
+  // See a recipe before committing to it: photo, ingredients, the actual steps. One sheet for the
+  // whole grid; the apply action is the same toggle the price button performs.
+  let previewId = $state<string | null>(null);
+  let previewOpen = $state(false);
+  let previewDownloading = $state(false);
+  const previewRecipe = $derived(previewId ? RECIPES.find((recipe) => recipe.id === previewId) ?? null : null);
+  const previewDoc = $derived(previewRecipe ? buildRecipeDoc(previewRecipe) : null);
+  const previewPicked = $derived(previewId ? selected.includes(previewId) : false);
+
+  function openPreview(recipeId: string) {
+    previewId = recipeId;
+    previewOpen = true;
+  }
+
+  async function downloadPreviewPdf() {
+    if (!previewDoc) return;
+    previewDownloading = true;
+    try {
+      const { downloadRecipePdf } = await import('$lib/pdf/recipe-pdf');
+      await downloadRecipePdf(previewDoc);
+    } finally {
+      previewDownloading = false;
+    }
   }
 </script>
 
@@ -215,6 +289,10 @@
         <label class="sr-only" for="pick-count">How many meals to pick</label>
         <select id="pick-count" bind:value={pickCount} onchange={() => { if (autoActive) autoPick(true); }}>
           {#each [1, 2, 3, 4, 5, 6, 7] as n (n)}<option value={n}>{n}</option>{/each}
+        </select>
+        <label class="sr-only" for="pick-style">Plan style</label>
+        <select id="pick-style" value={styleId} onchange={(event) => setStyle(event.currentTarget.value as typeof STYLES[number]['id'])}>
+          {#each STYLES as style (style.id)}<option value={style.id}>{style.label}</option>{/each}
         </select>
         <Button variant="secondary" onclick={() => autoPick()}>
           <Sparkles size={15} /> {autoActive ? 'Pick again' : `Pick ${pickCount} for me`}
@@ -251,19 +329,24 @@
             {#if card?.reason}<p class="reason" class:rescue={card.kind === 'use-it-up'}>{card.reason}</p>{/if}
             <span class="time">
               <Clock3 size={13} /> {recipe.minutesEstimated ? '~' : ''}{recipe.minutes} min{#if recipe.fit}
-                · {recipe.fit.difficulty}{#if recipe.fit.heat !== 'not_spicy'} · {recipe.fit.heat.replace('_', ' ')}{/if}{/if}
+                · {recipe.fit.difficulty}{#if recipe.fit.heat !== 'not_spicy'} · {recipe.fit.heat.replace('_', ' ')}{/if}{#if recipe.fit.substance !== 'entree'} · {recipe.fit.substance}{/if}{/if}
             </span>
             {#if picked && coversMeals(recipe, feeds).covers > 1}
               <!-- Leftovers as information, never as scheduling. -->
               <span class="covers">{coversMeals(recipe, feeds).label}</span>
             {/if}
           </div>
-          <button class="btn-add" class:remove={picked}
-            onclick={() => toggle(recipe.id)}
-            aria-label={`${picked ? 'Remove' : 'Add'} ${recipe.name}, $${price.toFixed(0)} of groceries`}>
-            {#if picked}<Minus size={14} />{:else}<Plus size={14} />{/if}
-            ${price.toFixed(0)}
-          </button>
+          <div class="card-actions">
+            <Button variant="tertiary" icon label={`Preview ${recipe.name}`} onclick={() => openPreview(recipe.id)}>
+              <Eye size={15} />
+            </Button>
+            <button class="btn-add" class:remove={picked}
+              onclick={() => toggle(recipe.id)}
+              aria-label={`${picked ? 'Remove' : 'Add'} ${recipe.name}, $${price.toFixed(0)} of groceries`}>
+              {#if picked}<Minus size={14} />{:else}<Plus size={14} />{/if}
+              ${price.toFixed(0)}
+            </button>
+          </div>
         </div>
       </article>
     {/each}
@@ -288,6 +371,49 @@
     </p>
     <Button variant="primary" onclick={() => goto('/order')}>Next: your order</Button>
   </div>
+{/if}
+
+{#if previewDoc}
+  <TaskSheet
+    bind:open={previewOpen}
+    heading={previewDoc.title}
+    applyLabel={previewPicked ? 'Remove from plan' : 'Add to plan'}
+    onapply={() => { if (previewId) toggle(previewId); previewOpen = false; }}
+    onclose={() => { previewId = null; }}
+  >
+    <img class="preview-photo" src={previewDoc.imageUrl} alt={previewDoc.title} />
+    <p class="preview-meta">{previewDoc.metaLine}</p>
+
+    <div>
+      <h3 class="preview-heading">Ingredients</h3>
+      <ul class="preview-ingredients">
+        {#each previewDoc.ingredients as ingredient (ingredient.label)}
+          <li><b>{ingredient.amountLabel}</b> {ingredient.label}{#if ingredient.optional} <i>(optional)</i>{/if}</li>
+        {/each}
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="preview-heading">Steps</h3>
+      {#if previewDoc.steps.length}
+        <ol class="preview-steps">
+          {#each previewDoc.steps as step, index (index)}<li>{step}</li>{/each}
+        </ol>
+      {:else}
+        <p class="preview-meta">
+          No verified cooking steps in this catalog yet{#if previewDoc.sourceUrl} —
+            <a href={previewDoc.sourceUrl} target="_blank" rel="noreferrer">see the source</a>{/if}.
+        </p>
+      {/if}
+    </div>
+
+    <div class="preview-links">
+      <a href={`/recipes/${previewDoc.id}`}>Open full page →</a>
+      <Button variant="tertiary" busy={previewDownloading} busyLabel="Preparing…" onclick={downloadPreviewPdf}>
+        <FileDown size={15} /> Download PDF
+      </Button>
+    </div>
+  </TaskSheet>
 {/if}
 
 <style>
@@ -372,6 +498,53 @@
     display: block;
     color: var(--success-fg);
     font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex: none;
+  }
+
+  /* --- Preview sheet body --- */
+  .preview-photo {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .preview-meta { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+  .preview-heading {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .preview-ingredients,
+  .preview-steps {
+    margin: 0;
+    padding-left: var(--space-4);
+    line-height: var(--leading-readable);
+    font-size: var(--text-sm);
+  }
+  .preview-steps { display: flex; flex-direction: column; gap: var(--space-2); }
+  .preview-steps li::marker { font-weight: 800; }
+  .preview-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .preview-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-size: var(--text-sm);
     font-weight: 700;
   }
 </style>

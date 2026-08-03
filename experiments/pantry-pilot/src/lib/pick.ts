@@ -2,6 +2,7 @@ import { ELIGIBLE_RECIPES, RECIPES, type Recipe } from './recipes';
 import { batchesFor, type PlanInput, type ResolvedPantry } from './planner';
 import { mulberry32 } from './recommend';
 import { differingDimensions, MIN_DIFFERING_DIMENSIONS } from './variety';
+import { substanceAllows } from './optimize';
 import type { Week } from './week';
 
 /**
@@ -58,13 +59,17 @@ export function pickForMe(options: PickForMeOptions = {}): string[] {
 
   const byId = new Map(RECIPES.map((recipe) => [recipe.id, recipe]));
 
-  // First pass: greedy, variety-enforced. Every pair of picks must differ on at least two
-  // signature dimensions — the same rule the engine's week check uses (R2-13).
+  // First pass: greedy, variety- AND substance-enforced. Every pair of picks must differ on at
+  // least two signature dimensions (R2-13), and the anti-hummus rule holds: no sides, at most one
+  // light meal in three — the same `substanceAllows` the optimizer uses, so Surprise and Budget
+  // agree on what counts as a dinner.
   const chosen: string[] = [];
   for (const id of sequence) {
     if (chosen.length >= count) break;
     const fit = byId.get(id)?.fit;
     if (!fit) continue;
+    const substances = chosen.map((pickedId) => byId.get(pickedId)?.fit?.substance ?? 'entree');
+    if (!substanceAllows(substances, fit.substance, count)) continue;
     const distinct = chosen.every((pickedId) => {
       const other = byId.get(pickedId)?.fit;
       return !other || differingDimensions(fit.varietySignature, other.varietySignature).length >= MIN_DIFFERING_DIMENSIONS;
@@ -73,11 +78,14 @@ export function pickForMe(options: PickForMeOptions = {}): string[] {
   }
 
   // Second pass: if variety cannot be satisfied within this pool (say, the Seafood filter is on
-  // and everything is a fish plate), fill the remainder anyway. A user who asked for five seafood
-  // meals should get five seafood meals, not three and a shrug.
+  // and everything is a fish plate), fill the remainder anyway — but sides still never fill a
+  // meal slot. A user who asked for five seafood meals should get five seafood meals, not three
+  // and a shrug; nobody asked for a bowl of dip as dinner.
   for (const id of sequence) {
     if (chosen.length >= count) break;
-    if (!chosen.includes(id)) chosen.push(id);
+    if (chosen.includes(id)) continue;
+    if (byId.get(id)?.fit?.substance === 'side') continue;
+    chosen.push(id);
   }
 
   return chosen;

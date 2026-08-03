@@ -20,6 +20,27 @@ This is deliberate, not a stopgap dressed up: our ingredient names are the plann
 
 Direct wiring exists behind its guards for later (`DD_MODE=live-order`, curated item ids required, per-order token in `DD_ORDER_CONFIRMATION`) — see `src/lib/server/dd.ts` and `scripts/lib/dd-adapter.mjs`.
 
+## The CLI
+
+The three steps are also a terminal surface — same engine, same filters, same estimates, so an agent (or a human in a hurry) never needs the browser:
+
+```sh
+npm run cli -- recipes --filter seafood                # browse/search the catalog
+npm run cli -- plan --count 3 --feeds 2                # recommendation pick + full shopping list
+npm run cli -- plan --count 3 --optimize cheapest \
+  --fridge "kale:16oz:2d, brown rice:15oz"             # exact-search the cheapest set for YOUR fridge
+npm run cli -- plan --count 3 --handoff                # print the dd-cli agent ordering brief
+npm run cli -- browse                                  # open the web app; the list returns HERE
+```
+
+`--optimize` is the set optimizer: an exhaustive search of every combination over the ~30 best-ranked candidates, scored by **true set cost** (`cartCost` — packages shared across recipes, the fridge claimed exactly once), with pairwise variety as a constraint. Objectives: `cheapest`, `per-serving` (cost efficiency — big batches win), `use-fridge` (urgency-weighted credit for rescuing what's expiring), and `gourmet` (showpiece cooking: ambitious all-entree sets with maximum variety spread — cost reported, not optimized).
+
+On the web, the same objectives are the **plan styles** next to Pick for me: Surprise · Budget · Gourmet · Fridge-first. Every auto-plan obeys the **substance rule**: recipes carry an `entree` / `light` / `side` label, sides never fill a meal slot, and light meals (brothy soups, salads, tofu plates) are capped at one in three — so the Budget plan can't win by proposing three bowls of hummus. Manual picking is deliberately unrestricted. When a filtered pool can't satisfy the rule, the plan is still produced and the waiver is stated. It prints the **top 3 sets with their tradeoffs**, then the full list for the winner — measured against the default pick it roughly *halved* the grocery bill ($36.70 vs $73.16). Search bounds are always stated in the output.
+
+`browse` spawns the local web app, opens `/pick`, and waits: pick meals by hand, press **Finish — send this list to the terminal** on the Order page, and the CLI prints the shopping list and shuts the server down.
+
+The CLI never orders. Output ends at the ingredient list or the `--handoff` brief, and the brief instructs the receiving agent to build a cart, report it, and stop for explicit human confirmation.
+
 An earlier iteration made the planner the primary interface: a natural-language brief, a scheduled week with linked leftover dinners, a four-mode review shell. It closed its review findings and was rolled back for being too much product between a hungry person and their groceries. What survived is everything that cost no interaction: **Pick for me** is the same engine (complete, variety-checked, budget-screened, from bundled data in about a millisecond), estimates are still ranges because every catalog price is a category default, extra portions are shown as `makes 4 · covers 2 meals` instead of being scheduled, and a cart is still never called an order.
 
 ## Run locally

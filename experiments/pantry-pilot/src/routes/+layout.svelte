@@ -15,7 +15,7 @@
 
   let { children } = $props();
 
-  const STEP_ROUTES = ['/fridge', '/pick', '/order', '/details'];
+  const STEP_ROUTES = ['/fridge', '/pick', '/order', '/details', '/recipes'];
   const inSteps = $derived(STEP_ROUTES.some((route) => page.url.pathname.startsWith(route)));
 
   onMount(() => store.hydrate());

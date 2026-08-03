@@ -23,6 +23,7 @@ export const DIFFICULTY = new Set(VOCAB.difficulty.values);
 export const EQUIPMENT = new Set(VOCAB.criticalEquipment.values);
 export const HEAT = new Set(VOCAB.heat.values);
 export const SCALABLE = new Set(VOCAB.scalable.values);
+export const SUBSTANCE = new Set(VOCAB.substance.values);
 /** @type {(keyof VarietySignature)[]} */
 export const SIGNATURE_DIMENSIONS = ['base', 'format', 'flavor', 'method'];
 export const SIGNATURE_VALUES = Object.fromEntries(
@@ -44,6 +45,7 @@ export const HEAT_FLOOR = VOCAB.hotIngredients.floor;
  *   heat: string,
  *   varietySignature: VarietySignature,
  *   scalable: string,
+ *   substance: string,
  *   supportedYields?: number[],
  *   safeUseDays: number,
  *   storageReheat: string,
@@ -174,6 +176,7 @@ export function fitProblems(recipe) {
   }
 
   if (!SCALABLE.has(fit.scalable)) problems.push(`scalable ${JSON.stringify(fit.scalable)} outside vocabulary`);
+  if (!SUBSTANCE.has(fit.substance)) problems.push(`substance ${JSON.stringify(fit.substance)} outside vocabulary`);
 
   if (!Array.isArray(fit.supportedYields) || !fit.supportedYields.length) {
     problems.push('no supported yields');
@@ -210,7 +213,7 @@ export function fitInferenceSchema() {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['id', 'difficulty', 'criticalEquipment', 'heat', 'varietySignature', 'scalable', 'safeUseDays', 'storageReheat', 'confidence'],
+          required: ['id', 'difficulty', 'criticalEquipment', 'heat', 'varietySignature', 'scalable', 'substance', 'safeUseDays', 'storageReheat', 'confidence'],
           properties: {
             id: { type: 'string' },
             difficulty: { type: 'string', enum: [...DIFFICULTY] },
@@ -225,6 +228,7 @@ export function fitInferenceSchema() {
               )
             },
             scalable: { type: 'string', enum: [...SCALABLE] },
+            substance: { type: 'string', enum: [...SUBSTANCE] },
             safeUseDays: { type: 'integer', minimum: 1, maximum: 5 },
             storageReheat: { type: 'string', minLength: 10, maxLength: 160 },
             confidence: { type: 'string', enum: ['high', 'medium', 'low'] }
@@ -247,6 +251,8 @@ export const FIT_SYSTEM_PROMPT = [
   'varietySignature: pick the single dominant value per dimension. base is what bulks the plate. format is how it is served. flavor is the dominant family, not every note present. method is the main cooking action.',
   '',
   'scalable: "as-written" when quantities do not divide or multiply cleanly (a whole fish, one pastry case, one loaf). "whole-multiples" when it doubles but does not halve. "freely" when it both halves and doubles.',
+  '',
+  'substance: whether this can BE dinner. "entree" carries a dinner alone: substantial protein or starch, a full plate. "light" is a genuine meal that eats small: brothy soups, salads even with protein, simple tofu or egg plates. "side" is an accompaniment that nobody would call dinner: dips, spreads, breads, plain vegetable dishes. Judge from the instructions and ingredient quantities, not the name. When torn between entree and light, choose light — under-claiming substance is the safe error.',
   '',
   'safeUseDays: how many days cooked leftovers stay safe refrigerated. Cooked seafood and cooked rice dishes get 2 at most; most cooked meat and vegetable dishes get 3; robust stews and braises may get 4.',
   '',

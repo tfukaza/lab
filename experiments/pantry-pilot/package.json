@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "pantry-pilot": "./bin/pantry-pilot.mjs"
+  },
   "scripts": {
+    "cli": "node bin/pantry-pilot.mjs",
     "dev": "vite --host 127.0.0.1 --port 5176",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4176",
@@ -17,6 +21,7 @@
     "@lucide/svelte": "^1.17.0",
     "@sveltejs/kit": "^2.49.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "jspdf": "^3.0.4",
     "svelte": "^5.38.7"
   },
   "devDependencies": {

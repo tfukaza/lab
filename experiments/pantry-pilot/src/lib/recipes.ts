@@ -46,6 +46,11 @@ export type IngredientDefinition = {
 export type Difficulty = 'easy' | 'moderate' | 'advanced';
 export type HeatOutcome = 'not_spicy' | 'mild' | 'spicy' | 'adjustable';
 export type Scalable = 'as-written' | 'whole-multiples' | 'freely';
+/**
+ * Whether a recipe can BE a meal or merely accompany one. Exists so a cost optimizer cannot win
+ * by proposing three bowls of hummus: auto-plans exclude `side` and cap `light` at one in three.
+ */
+export type Substance = 'entree' | 'light' | 'side';
 
 /**
  * The four dimensions of the variety check.
@@ -78,6 +83,8 @@ export type RecipeFit = {
   heat: HeatOutcome;
   varietySignature: VarietySignature;
   scalable: Scalable;
+  /** Can this be dinner on its own? Auto-plans exclude sides and cap light meals. */
+  substance: Substance;
   /** Derived in code from `scalable` and `baseServings`; never inferred. */
   supportedYields: number[];
   /** Days cooked leftovers stay safe. Bounds every linked leftover dinner. */
