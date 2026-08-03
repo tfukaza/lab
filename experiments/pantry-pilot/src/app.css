@@ -1,0 +1,1355 @@
+/*
+ * DESIGN TOKENS
+ * =============
+ *
+ * candidate-x-ui-review.md P1-6 is that this product had no control taxonomy: "Page-local
+ * interpretations can produce inconsistent sizes, competing primary buttons, interactive badges,
+ * nonsemantic link-buttons, tiny remove controls, and color-only distinctions." Every one of those
+ * was present. This block is the vocabulary the primitives in src/lib/ui/ are built from.
+ *
+ * The palette is the existing brand, CORRECTED. Measuring it turned up three shipping defects:
+ *
+ *   --muted    #6f7c76 was 3.96:1 on cream — below the 4.5:1 needed for body text, and it is the
+ *              colour every secondary line in the product uses.
+ *   --accent   #f07a46 was 2.73:1 on paper and 2.77:1 under white text. Unusable for either.
+ *   borders    #dcded5 is 1.34:1. Fine for a decorative divider, not for the boundary that tells
+ *              someone where an input is — which is what it was being used for.
+ *
+ * Every ratio below is measured, not estimated, and stated so a later edit cannot quietly undo it.
+ * Where a corrected value would have cost the brand its character, the original is kept for
+ * decorative use and a compliant sibling added for load-bearing use, rather than flattening both.
+ */
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #17382d;
+  background: #fffdf8;
+  font-synthesis: none;
+
+  /* --- surfaces --------------------------------------------------------------------------- */
+  --paper: #fffdf8;
+  --cream: #f7f4eb;
+  --forest: #174b3a;
+  --lime: #d8f06a;
+
+  /* --- text ------------------------------------------------------------------------------- */
+  --ink: #17382d;                 /* 12.60:1 on paper */
+  --muted: #5c6862;               /* 5.72:1 on paper, 5.29:1 on cream — was #6f7c76 at 3.96 */
+  --on-forest: #ffffff;           /* 9.98:1 */
+  --on-lime: #17382d;             /* 10.12:1 */
+
+  /* --- accent ----------------------------------------------------------------------------- */
+  --accent: #c8461a;              /* 4.75:1 on paper AND 4.83:1 under white — was #f07a46 at 2.73 */
+  --accent-decorative: #f07a46;   /* the original. Large shapes and fills only, never text. */
+
+  /* --- borders ---------------------------------------------------------------------------- */
+  --line: #dcded5;                /* decorative hairlines and dividers. Carries no meaning. */
+  --line-control: #818a7a;        /* 3.53:1 — required wherever a border IS the control boundary */
+
+  /* --- focus ------------------------------------------------------------------------------ */
+  /* 9.82:1 on paper. Never removed, never hidden; see the global rule below. */
+  --focus: #174b3a;
+  --focus-on-dark: #d8f06a;       /* 7.89:1 on forest */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* --- status ----------------------------------------------------------------------------- */
+  /* Each triple is foreground >= 4.5:1 on its own background AND on paper; border >= 3:1 on both.
+     Colour is never the only cue — every status primitive pairs these with an icon and text. */
+  --success-fg: #1a6b45;
+  --success-bg: #e8f5ec;
+  --success-border: #3f8c66;
+  --warning-fg: #8a5a00;
+  --warning-bg: #fdf3dd;
+  --warning-border: #9c7420;
+  --danger-fg: #a8301c;
+  --danger-bg: #fdecea;
+  --danger-border: #bd5a48;
+  --info-fg: #1f5673;
+  --info-bg: #e9f2f8;
+  --info-border: #4a7f9c;
+
+  /* --- spacing ---------------------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* --- type ------------------------------------------------------------------------------- */
+  /* Two pairs, not a scale of ten. `readable` is for anything a person reads a sentence of;
+     `compact` is for dense record metadata and never shrinks a hit area (see --target). */
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --leading-readable: 1.6;
+  --leading-compact: 1.35;
+  --leading-tight: 1.15;
+  /* Caps prose so instructions and boundary summaries stay readable on a wide screen. */
+  --measure: 68ch;
+
+  /* --- shape ------------------------------------------------------------------------------ */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* --- targets and shell ------------------------------------------------------------------ */
+  /* 44x44 CSS px, required of EVERY interactive control — including disclosure chevrons, remove
+     buttons and menu triggers, which is where the old 34px controls failed. */
+  --target: 44px;
+  --shell-height: 60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  /* --- stacking --------------------------------------------------------------------------- */
+  /* Three layers, declared once. P1-7 was that a conforming implementation could end up with a
+     sticky header, sticky nav, sticky summary, sticky error and sticky footer all at once. */
+  --layer-content: 0;
+  --layer-shell: 100;
+  --layer-overlay: 200;
+}
+
+/*
+ * Focus, globally and unconditionally.
+ *
+ * There were ZERO :focus-visible rules in this stylesheet, and `.search input` set
+ * `outline: none` outright — a live WCAG 2.4.7 failure, and exactly what the keyboard and
+ * magnification profile reported. This rule is deliberately un-scoped: a primitive may restyle its
+ * focus ring, but nothing in this product is allowed to have no focus indicator at all.
+ */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * Anchors and focus targets clear the sticky shell.
+ *
+ * Without this, jumping to an error summary or a linked basket line scrolls it exactly under the
+ * top bar — which reads as the link being broken.
+ */
+:target,
+[id] {
+  scroll-margin-top: calc(var(--shell-height) + var(--space-4));
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.topbar {
+  height: 76px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 5vw;
+  border-bottom: 1px solid #e6e4db;
+  background: #fffdf8f2;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(18px);
+}
+.brand {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+}
+.brand > span:last-child {
+  color: var(--orange);
+}
+.brand-mark {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  background: var(--lime);
+  display: grid;
+  place-items: center;
+}
+.topbar nav {
+  display: flex;
+  gap: 3px;
+  background: #f0eee7;
+  border-radius: 28px;
+  padding: 5px;
+}
+.topbar nav a {
+  text-decoration: none;
+  color: #66736d;
+  padding: 8px 13px 8px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.topbar nav a span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  font-size: 10px;
+}
+.week-chip {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+.week-chip b {
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--orange);
+  color: white;
+}
+.hero {
+  min-height: 560px;
+  color: white;
+  background:
+    radial-gradient(circle at 16% 10%, #27634f 0, transparent 31%),
+    var(--forest);
+  overflow: hidden;
+  position: relative;
+}
+/* Green bleeds full width; the composition inside stays centred and together. The hero used to be
+   a full-bleed 2-column grid, so at 1440px the headline sat at x=86 while the food did not appear
+   until ~930px — two unrelated halves rather than one image. */
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 34px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(90deg, #000, transparent 62%);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.hero-copy {
+  padding: 76px 0 72px;
+  position: relative;
+  z-index: 3;
+}
+.eyebrow,
+.step-kicker {
+  color: #77877f;
+  font-weight: 850;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  color: var(--lime);
+  border: 1px solid #ffffff1f;
+  background: #ffffff0c;
+  border-radius: 999px;
+  padding: 8px 11px;
+}
+.hero h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  /* Sized to the CONTAINER, not the viewport. `use what you have.` has to sit on one line inside
+     the ~556px copy column; at the old 5.45vw it rendered at 78px, wrapped, and left `have.`
+     stranded on a third line. Letter-spacing is in em so it stays proportional as it clamps. */
+  font-size: clamp(50px, 4.9vw, 70px);
+  line-height: 0.96;
+  letter-spacing: -0.052em;
+  margin: 25px 0 22px;
+}
+.hero h1 em {
+  color: var(--lime);
+  font-weight: 500;
+}
+.hero-copy > p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #d9e4df;
+  max-width: 590px;
+  margin: 0;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  margin-top: 29px;
+}
+.hero-actions a {
+  text-decoration: none;
+}
+/* ONE fade, not three. The image mask used to be stacked with a `.hero-art:after` forest scrim
+   (0→26%) on top of it; where the mask had half-revealed the photo and the scrim was still half
+   opaque, the two multiplied into a muddy vertical band that read as a drop shadow. There is no
+   box-shadow in this hero and never was. */
+.hero-art {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  align-self: stretch;
+  min-height: 420px;
+}
+.hero-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
+  border-radius: 18px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 100%);
+}
+.section {
+  padding: 76px 5vw;
+  max-width: 1500px;
+  margin: auto;
+}
+.section-heading p,
+.helper {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar {
+  display: none;
+}
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.recipe-card {
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  overflow: hidden;
+  background: white;
+  transition: 0.2s;
+}
+.recipe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px #17382d1c;
+}
+.recipe-card.selected {
+  border-color: #6f9b4e;
+  box-shadow: 0 0 0 2px #cfe6a0;
+}
+.recipe-image {
+  height: 242px;
+  background-position: center;
+  background-size: cover;
+  position: relative;
+  color: white;
+}
+.source {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  border-radius: 7px;
+  background: #ffffffe6;
+  color: var(--ink);
+  font-size: 9px;
+  text-transform: uppercase;
+  font-weight: 850;
+  padding: 6px 8px;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  z-index: 2;
+}
+.source:hover {
+  background: white;
+}
+.selected .select-button {
+  background: var(--lime);
+}
+.no-recipes {
+  min-height: 180px;
+  border: 1px dashed #bdc6c0;
+  border-radius: 18px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+}
+.no-recipes p {
+  margin: 0;
+  font-size: 12px;
+}
+.catalog-attribution a,
+.timeline-row b a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid #ded9cb;
+  border-radius: 22px;
+  padding: 30px;
+  box-shadow: 0 15px 36px #33382e0d;
+}
+.helper {
+  margin: 7px 0 22px;
+}
+.pantry-table {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.table-head,
+.pantry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) 92px 88px 118px var(--target);
+  justify-content: start;
+  column-gap: 14px;
+  gap: 8px;
+  align-items: center;
+}
+/*
+ * Below the width where five columns fit, the row wraps: ingredient on its own line, the numeric
+ * fields beneath it. Reflow, never horizontal scroll — the audit rule the four-mode pages held to
+ * applies to the resurrected table too.
+ */
+@media (max-width: 560px) {
+  .table-head { display: none; }
+  .pantry-row {
+    /* minmax(0, 1fr), not 1fr: a bare 1fr floors at the content's min width, so one long
+       ingredient label re-widens the whole page — grid's classic overflow. */
+    grid-template-columns: minmax(0, 1fr) 74px 74px var(--target);
+    grid-template-areas:
+      'name name name remove'
+      'amount unit days days';
+  }
+  .pantry-row > .picker { min-width: 0; }
+  .pantry-row > .picker { grid-area: name; }
+  .pantry-row > input[type='number'] { grid-area: amount; }
+  .pantry-row > select { grid-area: unit; }
+  .pantry-row > .days-field { grid-area: days; }
+  .pantry-row > :last-child { grid-area: remove; justify-self: end; }
+}
+.table-head {
+  padding: 9px 12px;
+  background: #f0eee7;
+  color: #78817d;
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.pantry-row {
+  padding: 8px 9px;
+  border-top: 1px solid #eceae3;
+}
+.pantry-row input,
+.pantry-row select {
+  min-width: 0;
+  width: 100%;
+  /* 29px tall at 11px text was both an unreadable size and a sub-target hit area. */
+  min-height: var(--target);
+  border: 0;
+  border-radius: 7px;
+  padding: 8px;
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--text-sm);
+}
+.pantry-row input:focus,
+.pantry-row select:focus {
+  outline: 2px solid #a4c766;
+  background: white;
+}
+.pantry-row input[type="number"],
+.pantry-row select {
+  background: #f5f3ed;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.stepper button {
+  border-radius: 0;
+  font-size: 13px;
+  border: 0;
+  background: #f1efe8;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.stepper b {
+  width: 38px;
+  text-align: center;
+}
+.privacy-note,
+.error {
+  text-align: center;
+  color: #89918c;
+  font-size: 9px;
+  margin: 11px 0 0;
+}
+.error {
+  color: #b94f45;
+}
+.plan-section {
+  min-height: 520px;
+}
+.empty-plan {
+  border: 1px dashed #bfc8c3;
+  background: #f8f8f3;
+  border-radius: 20px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #7d8983;
+  text-align: center;
+}
+.empty-plan > span {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: #eaf1d2;
+}
+.empty-plan p {
+  max-width: 460px;
+  line-height: 1.6;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.78fr;
+  gap: 20px;
+  align-items: start;
+}
+.result-grid h3 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  margin: 0 0 17px;
+}
+.panel-title,
+.list-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.panel-title > span.ai {
+  background: #ebf4d5;
+  color: #3f713f;
+}
+.timeline-row {
+  display: grid;
+  grid-template-columns: 43px 1fr auto;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eceae3;
+}
+.timeline-day {
+  width: 41px;
+  height: 41px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #eaece7;
+  font-size: 10px;
+  font-weight: 900;
+}
+.timeline-day.cook {
+  background: var(--lime);
+}
+.timeline-row b,
+.timeline-row small {
+  display: block;
+}
+.timeline-row b {
+  font-size: 12px;
+}
+.timeline-row b a {
+  text-decoration-color: #a9b4ae;
+  text-underline-offset: 2px;
+}
+.timeline-row small {
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 3px;
+}
+.timeline-label {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 5px 8px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+.cost-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--forest);
+  color: white;
+}
+.cost-top {
+  padding: 26px 26px 21px;
+}
+.cost-top span,
+.cost-top small {
+  display: block;
+  color: #b9cdc4;
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+.cost-top strong {
+  font-family: Georgia, serif;
+  color: var(--lime);
+  display: block;
+  font-size: 46px;
+  margin: 6px 0;
+}
+.cost-lines {
+  background: white;
+  color: var(--ink);
+  padding: 18px 25px;
+}
+.cost-lines > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  padding: 7px 0;
+}
+.cost-lines .free,
+.cost-lines .saved b {
+  color: #4f8c58;
+}
+.cost-lines .saved {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 12px;
+  font-weight: 800;
+}
+.comparison {
+  padding: 17px 25px 21px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  background: #0f3c2e;
+}
+.comparison span {
+  font-size: 10px;
+}
+.comparison b {
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+.comparison small {
+  color: var(--lime);
+  margin-top: 4px;
+  font-size: var(--text-xs);
+}
+.shopping-list {
+  grid-column: 1;
+}
+.list-title h3 {
+  margin-bottom: 4px;
+}
+.list-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.list-title > span {
+  border-radius: 20px;
+  padding: 6px 9px;
+  background: #f0eee7;
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+.shopping-items {
+  margin-top: 15px;
+  columns: 2;
+  column-gap: 26px;
+}
+.shopping-items > div {
+  break-inside: avoid;
+  display: grid;
+  /*
+   * FOUR columns for four children. This had three (8px 1fr auto), so the "+ already have" button
+   * wrapped onto its own grid row under every line — which is why the list read as all air and no
+   * text: each item was two rows tall with the second row nearly empty.
+   */
+  grid-template-columns: 8px minmax(0, 1fr) auto var(--target);
+  align-items: center;
+  gap: 4px 9px;
+  padding: 4px 0;
+  border-bottom: 1px solid #eceae3;
+}
+.category-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d5aa42;
+}
+.category-dot.produce {
+  background: #79aa4f;
+}
+.category-dot.meat {
+  background: #dc725e;
+}
+.category-dot.dairy {
+  background: #6b9ec8;
+}
+.shopping-items b,
+.shopping-items small {
+  display: block;
+}
+/* 10px names over 8px meta was decoration, not a list someone shops from. */
+.shopping-items b {
+  font-size: var(--text-sm);
+  line-height: var(--leading-compact);
+}
+.shopping-items small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+}
+.shopping-items strong {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.waste-card {
+  grid-column: 2;
+}
+.waste-meter {
+  height: 9px;
+  background: #e7edd2;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.waste-meter span {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+}
+.waste-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+.waste-stats div {
+  border-radius: 11px;
+  background: #f5f3ed;
+  padding: 12px;
+}
+.waste-stats strong,
+.waste-stats span {
+  display: block;
+}
+.waste-stats strong {
+  font-size: 20px;
+}
+.waste-stats span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.waste-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.waste-card li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  color: #56665e;
+  padding: 4px 0;
+}
+footer {
+  max-width: 1500px;
+  margin: auto;
+  border-top: 1px solid var(--line);
+  padding: 28px 5vw 42px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  color: var(--muted);
+  font-size: 10px;
+}
+footer > span:last-child {
+  margin-left: auto;
+}
+@media (max-width: 1050px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+  .topbar nav {
+    display: none;
+  }
+  .hero-copy {
+    padding: 68px 0 64px;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 5.6vw, 58px);
+  }
+  .recipe-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .topbar {
+    height: 64px;
+    padding: 0 18px;
+  }
+  .week-chip {
+    font-size: 0;
+  }
+  .week-chip b {
+    font-size: 11px;
+  }
+  .hero {
+    min-height: auto;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 10vw, 50px);
+    margin-top: 23px;
+  }
+  .hero-copy > p {
+    font-size: 15px;
+  }
+  .hero-actions {
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+  }
+  .hero-art {
+    position: relative;
+    height: 340px;
+  }
+    .hero-art > img {
+    inset: -1%;
+    width: 102%;
+    height: 102%;
+    object-position: 67% 50%;
+    mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 100%);
+  }
+  .section {
+    padding: 54px 18px;
+  }
+  .recipe-toolbar .filters {
+    margin-top: 9px;
+    padding-bottom: 2px;
+  }
+  .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 21px 16px;
+  }
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+  .shopping-list,
+  .waste-card {
+    grid-column: auto;
+  }
+  .shopping-items {
+    columns: 1;
+  }
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  footer > span:last-child {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .recipe-card {
+    transition: none;
+  }
+}
+.recipe-reason.rescue { color: #b96a12; opacity: 1; }
+.recipe-reason.free { color: var(--accent, #2f7a4f); font-weight: 800; opacity: 1; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.chips-row button {
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.chips-row button.on { background: var(--ink, #10281c); color: #fff; border-color: transparent; }
+
+.list-hint { margin: 0 0 10px; font-size: var(--text-xs); color: var(--muted); }
+
+.delivery-note {
+  margin: 10px 0 0; font-size: 12px; line-height: 1.4; opacity: .75;
+}
+
+
+.unresolved b { display: block; margin-bottom: 6px; font-size: 13.5px; }
+.unresolved ul { margin: 0 0 8px; padding-left: 18px; font-size: 12.5px; }
+.unresolved span { font-size: 12px; opacity: .7; }
+
+/* ---- Phase 5: the cart --------------------------------------------------------------- */
+
+.cart-result {
+  margin-top: 4px; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid var(--line);
+}
+/* Whole border takes the tone — no left-edge stripe; the bold first line is the cue. */
+.cart-result.simulated { border-color: var(--warning-border); background: var(--warning-bg); }
+.cart-result b { display: block; font-size: 13.5px; }
+.cart-result p { margin: 5px 0 0; font-size: 12.5px; opacity: .78; }
+.cart-result code { font-size: 12px; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--line) 45%, transparent); }
+.cart-unresolved { color: #b96a12; }
+.cart-note { font-style: italic; }
+.cart-refused { margin-top: 14px; color: #b23c3c; font-size: 13px; }
+.picker-value {
+  min-height: var(--target);
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: #f1efe8;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.picker-value:hover { border-color: var(--line); }
+.picker-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--forest, #2f5d45);
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+}
+.picker-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px #33382e1f;
+}
+.picker-list li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.picker-list li button:hover { background: #f1efe8; }
+.picker-empty { padding: 9px 10px; font-size: 13px; opacity: .6; }
+
+.days-field { display: flex; align-items: center; gap: 6px; }
+.days-field input { width: 68px; }
+.days-field span { font-size: 12px; opacity: .6; }
+.recipe-price.free { color: var(--forest, #2f5d45); }
+.catalog-count.at-cap strong { color: var(--forest, #2f5d45); }
+
+/* ---- Step 04: lead with the two panels people read ------------------------------------ */
+/* Four equal panels competed for attention. Sequence and cost answer "what do I cook" and
+   "what does it cost"; the list and waste forecast are reference, so they sit below. */
+.result-grid > .weekly-plan { order: 1; }
+.result-grid > .cost-card   { order: 2; }
+.result-grid > .shopping-list { order: 3; }
+.result-grid > .waste-card  { order: 4; }
+.result-grid > .unresolved  { order: 5; }
+.result-grid > .checkout    { order: 6; }
+
+/* ============================================================================================
+   BUTTON SYSTEM
+   ============================================================================================
+   An audit found 44 buttons rendering in 13 distinct visual styles — "Add another item" and
+   "Clear everything" sat side by side at different sizes, weights and paddings, and pills came
+   in both 999px and 30px radii. Everything below is expressed as one of four primitives.
+   ============================================================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0 16px;
+  min-height: var(--target);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+
+.btn-primary { background: var(--forest, #2f5d45); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #244936; }
+
+.btn-secondary { background: transparent; color: inherit; border-color: var(--line); }
+.btn-secondary:hover:not(:disabled) { background: #f1efe8; }
+
+.btn-ghost { background: transparent; border-color: var(--line); min-height: var(--target); padding: 0 13px; font-size: 12.5px; }
+
+.btn-icon { min-width: var(--target); min-height: var(--target); padding: 0; background: transparent; border-color: transparent; opacity: .55; }
+.btn-icon:hover { opacity: 1; background: #f1efe8; }
+
+/* Pills: chips and filters were 999px and 30px radius with different weights. Now one. */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: var(--target); padding: 0 13px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent;
+  font: inherit; font-size: 12.5px; font-weight: 700;
+  cursor: pointer;
+}
+.chip:hover { background: #f1efe8; }
+.chip.on { background: var(--forest, #2f5d45); color: #fff; border-color: transparent; }
+
+/* ---- Step pages -------------------------------------------------------------------------- */
+/*
+ * width:100% matters: without it, `margin: 0 auto` inside the step shell's flex column makes the
+ * page size to its widest unwrapped content instead of the viewport — the whole layout went 682px
+ * wide on a 320px screen. The classic centered-container triple, in full.
+ */
+.step { width: 100%; max-width: 860px; margin: 0 auto; padding: 46px 22px 90px; }
+.step-wide { max-width: 1240px; }
+.step-head { margin-bottom: 26px; }
+.step-head h1 { font-family: Georgia, serif; font-size: 34px; font-weight: 850; letter-spacing: -1px; margin: 4px 0 0; }
+.step-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .5; }
+.step-sub { margin: 8px 0 0; font-size: 13.5px; opacity: .7; }
+.step-sub.at-cap { color: var(--forest, #2f5d45); font-weight: 700; opacity: 1; }
+/* The real cart, beside cards whose prices are deliberately standalone and do not sum to it. */
+.running-total { margin: 6px 0 0; font-size: 13.5px; opacity: .75; }
+.running-total b { font-size: 16px; font-weight: 800; opacity: 1; }
+.step-next { margin-top: 30px; display: flex; align-items: center; gap: 14px; }
+.row-actions { margin-top: 14px; display: flex; gap: 10px; }
+
+.chips-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 22px; }
+
+.count-card { max-width: 400px; border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px 14px; background: var(--paper); }
+.count-card .count-row { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.count-card .count-row:last-of-type { border-bottom: 0; }
+
+.toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; padding: 0 14px; min-height: var(--target); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+/* `outline: none` was here. It removed the only focus indicator this field had. */
+.search input { border: 0; background: transparent; flex: 1; align-self: stretch; font: inherit; font-size: 13.5px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---- Recipe card: one title, one reason, one price on the button -------------------------- */
+.recipe-card { background: var(--paper); border: 1px solid #ded9cb; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.recipe-card.selected { border-color: var(--forest, #2f5d45); box-shadow: 0 0 0 1px var(--forest, #2f5d45); }
+.recipe-image { position: relative; height: 190px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 14px; }
+.recipe-image h3 { margin: 0; color: #fff; font-family: Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+.badge-useitup {
+  position: absolute; top: 11px; left: 11px; z-index: 2;
+  padding: 3px 9px; border-radius: 999px;
+  background: #d98324; color: #fff;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+}
+.recipe-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.recipe-info { min-width: 0; }
+.recipe-info .reason { margin: 0; font-size: 12.5px; font-weight: 600; opacity: .72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recipe-info .reason.rescue { color: #b96a12; opacity: 1; }
+.recipe-info .time { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; opacity: .55; }
+
+/* The price sits ON the control that changes it: +$16 to add, −$16 to remove. */
+.btn-add {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: var(--target); padding: 0 12px; flex: 0 0 auto;
+  border: 1px solid var(--forest, #2f5d45); border-radius: 9px;
+  background: var(--forest, #2f5d45); color: #fff;
+  font: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+.btn-add:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-add:disabled { opacity: .3; cursor: not-allowed; }
+.btn-add.remove { background: transparent; color: var(--forest, #2f5d45); }
+
+.show-more { margin: 22px auto 0; display: flex; }
+.hero-points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 9px; }
+.hero-points li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; opacity: .78; }
+
+.topbar .steps { display: flex; gap: 4px; }
+.topbar .steps a {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; text-decoration: none; color: inherit; opacity: .55;
+}
+.topbar .steps a span {
+  display: inline-grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: var(--line); font-size: 10.5px; font-weight: 800;
+}
+.topbar .steps a:hover { opacity: .85; background: #f1efe8; }
+.topbar .steps a.current { opacity: 1; background: var(--forest, #2f5d45); color: #fff; }
+.topbar .steps a.current span { background: rgba(255,255,255,.24); color: #fff; }
+
+
+/* Wrongly swept as dead in the CSS purge — both are still used by /pantry. */
+.picker { position: relative; }
+
+.restored-note {
+  display: flex; align-items: center; gap: 12px;
+  /* Wraps at 320px: the text takes the first row, the two buttons drop cleanly beneath it. */
+  flex-wrap: wrap;
+  padding: 8px 14px; margin-bottom: 18px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: color-mix(in srgb, var(--line) 20%, transparent);
+}
+.restored-note > div { flex: 1 1 200px; }
+.restored-note b { display: block; font-size: 13.5px; }
+.restored-note span { font-size: 12px; opacity: .65; }
+.restored-note .btn { margin-left: auto; }
+
+/* ============================================================================================
+   LANDING PAGE
+   ============================================================================================
+   The page was a hero and nothing else — 797px, then straight into the footer. It stated a
+   headline but never explained the product. Four bands now do that, reusing the existing .btn
+   primitives and palette rather than introducing a parallel marketing style.
+   ============================================================================================ */
+
+.landing .band { padding: 84px 28px; }
+.landing .band-cream { background: var(--cream); }
+.band-inner { max-width: 1180px; margin: 0 auto; }
+
+.band-head { max-width: 620px; margin-bottom: 44px; }
+.band-head-row {
+  max-width: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.band-head-row > div { max-width: 620px; }
+.band-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.band-head h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 850;
+  letter-spacing: -1.2px;
+  line-height: 1.08;
+  margin: 10px 0 0;
+}
+.band-head p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* 1 — how it works */
+.steps-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+}
+.steps-grid li { border-top: 2px solid var(--line); padding-top: 18px; }
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 850;
+}
+.steps-grid h3 { margin: 13px 0 7px; font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.steps-grid p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+/* 2 — why it's different */
+.points-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.points-grid article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+}
+.point-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--ink);
+}
+.points-grid h3 { margin: 15px 0 8px; font-size: 16.5px; font-weight: 800; }
+.points-grid p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+
+/* 3 — a look at the dinners */
+.showcase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.showcase-card {
+  position: relative;
+  min-height: 208px;
+  border-radius: 15px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  background-size: cover;
+  background-position: center;
+  text-decoration: none;
+  color: #fff;
+  overflow: hidden;
+  transition: transform .16s ease;
+}
+.showcase-card:hover { transform: translateY(-3px); }
+.showcase-card h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.18;
+  text-shadow: 0 1px 10px rgba(0,0,0,.45);
+}
+.showcase-card span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; opacity: .85; }
+
+/* 4 — closing */
+.closing { background: var(--forest); color: #fff; padding: 76px 28px; text-align: center; }
+/* Wide enough that the heading holds one line — at 560px it broke after "you've" and left
+   "got?" stranded underneath. */
+.closing-inner { max-width: 680px; margin: 0 auto; }
+.closing h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 850;
+  letter-spacing: -1.2px;
+  margin: 0;
+}
+.closing p { margin: 12px 0 26px; font-size: 15px; color: #cfe0d8; }
+.closing .btn-primary { background: var(--lime); color: var(--ink); }
+.closing .btn-primary:hover { background: #e4f78d; }
+
+@media (max-width: 980px) {
+  .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .points-grid, .showcase { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  /* Hero stacks; the image keeps its own rounded frame rather than a masked edge. */
+  .hero-inner { grid-template-columns: 1fr; gap: 26px; }
+  .hero-copy { padding: 58px 0 0; }
+  .hero-art { min-height: 260px; margin-bottom: 54px; }
+  .hero-art > img { mask-image: none; }
+}
+@media (max-width: 620px) {
+  .landing .band { padding: 60px 20px; }
+  .steps-grid, .points-grid, .showcase { grid-template-columns: 1fr; }
+}

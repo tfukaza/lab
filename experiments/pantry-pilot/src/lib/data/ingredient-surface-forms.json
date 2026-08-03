@@ -1,0 +1,7375 @@
+{
+  "generatedAt": "2026-08-02T17:48:11.767Z",
+  "note": "Provenance for every ingredient string that reached the shipped catalog. Input to scripts/bootstrap-registry.mjs.",
+  "canonicalCount": 206,
+  "droppedCount": 0,
+  "byCanonical": {
+    "garlic": {
+      "occurrences": 42,
+      "recipeCount": 42,
+      "recipeIds": [
+        "beef-broccoli",
+        "sausage-peppers",
+        "shawarma-bowl",
+        "shrimp-couscous",
+        "themealdb-52772",
+        "themealdb-52806",
+        "themealdb-52819",
+        "themealdb-52831",
+        "themealdb-52837",
+        "themealdb-52851",
+        "themealdb-52869",
+        "themealdb-52943",
+        "themealdb-52993",
+        "themealdb-52994",
+        "themealdb-52997",
+        "themealdb-53009",
+        "themealdb-53011",
+        "themealdb-53025",
+        "themealdb-53029",
+        "themealdb-53035",
+        "themealdb-53041",
+        "themealdb-53069",
+        "themealdb-53135",
+        "themealdb-53178",
+        "themealdb-53206",
+        "themealdb-53236",
+        "themealdb-53247",
+        "themealdb-53255",
+        "themealdb-53274",
+        "themealdb-53302",
+        "themealdb-53313",
+        "themealdb-53366",
+        "themealdb-53367",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53400",
+        "themealdb-53419",
+        "themealdb-53428",
+        "themealdb-53565",
+        "themealdb-53573",
+        "tomato-spinach-pasta",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Garlic",
+          "measure": "2 cloves minced",
+          "count": 6
+        },
+        {
+          "raw": "garlic",
+          "measure": "2 cloves",
+          "count": 5
+        },
+        {
+          "raw": "Garlic",
+          "measure": "1 clove peeled crushed",
+          "count": 3
+        },
+        {
+          "raw": "Garlic",
+          "measure": "2 cloves",
+          "count": 3
+        },
+        {
+          "raw": "Garlic",
+          "measure": "1 clove",
+          "count": 2
+        },
+        {
+          "raw": "Garlic",
+          "measure": "1 clove finely chopped",
+          "count": 2
+        },
+        {
+          "raw": "Garlic",
+          "measure": "3 cloves",
+          "count": 2
+        },
+        {
+          "raw": "Garlic",
+          "measure": "1 tablespoon",
+          "count": 2
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "garlic",
+          "measure": "3 cloves",
+          "count": 1
+        },
+        {
+          "raw": "garlic",
+          "measure": "1 clove finely chopped",
+          "count": 1
+        },
+        {
+          "raw": "Garlic",
+          "measure": "1 large",
+          "count": 1
+        },
+        {
+          "raw": "Garlic",
+          "measure": "5 chopped cloves",
+          "count": 1
+        },
+        {
+          "raw": "Garlic",
+          "measure": "5 cloves",
+          "count": 1
+        },
+        {
+          "raw": "Garlic",
+          "measure": "3 cloves Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Garlic",
+          "measure": "4 cloves",
+          "count": 1
+        },
+        {
+          "raw": "garlic clove",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "3 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "2 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "3 sliced thinly",
+          "count": 1
+        },
+        {
+          "raw": "Garlic Clove",
+          "measure": "4 Cloves Crushed",
+          "count": 1
+        },
+        {
+          "raw": "minced garlic",
+          "measure": "1/2 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        0.9
+      ]
+    },
+    "lemon": {
+      "occurrences": 28,
+      "recipeCount": 28,
+      "recipeIds": [
+        "kale-caesar",
+        "lemon-caper",
+        "med-bowl",
+        "salmon-dill",
+        "shawarma-bowl",
+        "shrimp-couscous",
+        "themealdb-52806",
+        "themealdb-52819",
+        "themealdb-52823",
+        "themealdb-52831",
+        "themealdb-52869",
+        "themealdb-52959",
+        "themealdb-52994",
+        "themealdb-53009",
+        "themealdb-53011",
+        "themealdb-53025",
+        "themealdb-53041",
+        "themealdb-53069",
+        "themealdb-53107",
+        "themealdb-53178",
+        "themealdb-53228",
+        "themealdb-53255",
+        "themealdb-53267",
+        "themealdb-53274",
+        "themealdb-53278",
+        "themealdb-53302",
+        "themealdb-53313",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "lemon",
+          "measure": "1 ",
+          "count": 7
+        },
+        {
+          "raw": "Lemon",
+          "measure": "Juice of 1/2",
+          "count": 6
+        },
+        {
+          "raw": "Lemon",
+          "measure": "Juice of 1",
+          "count": 2
+        },
+        {
+          "raw": "Lemon",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "Lemon",
+          "measure": "Zest of 1",
+          "count": 2
+        },
+        {
+          "raw": "lemon",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "lemon",
+          "measure": "The juice and zest of one",
+          "count": 1
+        },
+        {
+          "raw": "Lemon",
+          "measure": "1/3 cup",
+          "count": 1
+        },
+        {
+          "raw": "Lemon",
+          "measure": "zest and juice of 1",
+          "count": 1
+        },
+        {
+          "raw": "Lemon",
+          "measure": "Zest and juice of 1",
+          "count": 1
+        },
+        {
+          "raw": "Lemon",
+          "measure": "1/2",
+          "count": 1
+        },
+        {
+          "raw": "Lemon",
+          "measure": "To serve",
+          "count": 1
+        },
+        {
+          "raw": "lemons",
+          "measure": "2 Juice",
+          "count": 1
+        },
+        {
+          "raw": "Lemons",
+          "measure": "3",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        3
+      ]
+    },
+    "cooking oil": {
+      "occurrences": 26,
+      "recipeCount": 26,
+      "recipeIds": [
+        "themealdb-52806",
+        "themealdb-52819",
+        "themealdb-52822",
+        "themealdb-52831",
+        "themealdb-52851",
+        "themealdb-52877",
+        "themealdb-52943",
+        "themealdb-52993",
+        "themealdb-52994",
+        "themealdb-53036",
+        "themealdb-53093",
+        "themealdb-53178",
+        "themealdb-53205",
+        "themealdb-53236",
+        "themealdb-53247",
+        "themealdb-53278",
+        "themealdb-53302",
+        "themealdb-53313",
+        "themealdb-53366",
+        "themealdb-53367",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53400",
+        "themealdb-53419",
+        "themealdb-53501",
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Peanut Oil",
+          "measure": "2 tablespoons",
+          "count": 2
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "2 tbs",
+          "count": 2
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "1 tbsp",
+          "count": 2
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "2 tablespoons",
+          "count": 2
+        },
+        {
+          "raw": "Canola Oil",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "High Heat Cooking Oil",
+          "measure": "2 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Oil",
+          "measure": "2 cups",
+          "count": 1
+        },
+        {
+          "raw": "Oil",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Rapeseed Oil",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Sunflower Oil",
+          "measure": "1 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Sunflower Oil",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "vegetable oil",
+          "measure": "For brushing",
+          "count": 1
+        },
+        {
+          "raw": "vegetable oil",
+          "measure": "1 tsp",
+          "count": 1
+        },
+        {
+          "raw": "vegetable oil",
+          "measure": "3 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable oil",
+          "measure": "1/3 cup",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "1/4 cup",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "For frying",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "1 tbls",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "50 ml",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Oil",
+          "measure": "1 tblsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        7.05
+      ]
+    },
+    "olive oil": {
+      "occurrences": 23,
+      "recipeCount": 23,
+      "recipeIds": [
+        "sausage-peppers",
+        "themealdb-52817",
+        "themealdb-52837",
+        "themealdb-52850",
+        "themealdb-52869",
+        "themealdb-52959",
+        "themealdb-52960",
+        "themealdb-52993",
+        "themealdb-53009",
+        "themealdb-53011",
+        "themealdb-53025",
+        "themealdb-53029",
+        "themealdb-53041",
+        "themealdb-53069",
+        "themealdb-53078",
+        "themealdb-53107",
+        "themealdb-53177",
+        "themealdb-53206",
+        "themealdb-53255",
+        "themealdb-53267",
+        "themealdb-53273",
+        "themealdb-53274",
+        "themealdb-53278"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Olive Oil",
+          "measure": "4 tbs",
+          "count": 3
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "4 tablespoons",
+          "count": 2
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "1 tbsp",
+          "count": 2
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "2 tblsp",
+          "count": 2
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "2 tbs",
+          "count": 2
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "2 tablespoons",
+          "count": 2
+        },
+        {
+          "raw": "Extra Virgin Olive Oil",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Extra Virgin Olive Oil",
+          "measure": "Splash",
+          "count": 1
+        },
+        {
+          "raw": "olive oil",
+          "measure": "1 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "1 tbls",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "3 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Olive Oil",
+          "measure": "3  tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        4
+      ]
+    },
+    "salt": {
+      "occurrences": 23,
+      "recipeCount": 23,
+      "recipeIds": [
+        "themealdb-52955",
+        "themealdb-52980",
+        "themealdb-52987",
+        "themealdb-53009",
+        "themealdb-53029",
+        "themealdb-53069",
+        "themealdb-53081",
+        "themealdb-53093",
+        "themealdb-53096",
+        "themealdb-53125",
+        "themealdb-53135",
+        "themealdb-53140",
+        "themealdb-53141",
+        "themealdb-53190",
+        "themealdb-53302",
+        "themealdb-53340",
+        "themealdb-53367",
+        "themealdb-53375",
+        "themealdb-53400",
+        "themealdb-53428",
+        "themealdb-53565",
+        "themealdb-53573",
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Salt",
+          "measure": "To taste",
+          "count": 5
+        },
+        {
+          "raw": "Salt",
+          "measure": "1/4 tsp",
+          "count": 3
+        },
+        {
+          "raw": "Salt",
+          "measure": "Pinch",
+          "count": 2
+        },
+        {
+          "raw": "Salt",
+          "measure": "1 tsp",
+          "count": 2
+        },
+        {
+          "raw": "Kosher Salt",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Kosher Salt",
+          "measure": "1/2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1 pinch",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1/2 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "15g",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1/2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Salt",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Sea Salt",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.04,
+        3
+      ]
+    },
+    "onion": {
+      "occurrences": 21,
+      "recipeCount": 21,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-52823",
+        "themealdb-52837",
+        "themealdb-52850",
+        "themealdb-52871",
+        "themealdb-52877",
+        "themealdb-52884",
+        "themealdb-52943",
+        "themealdb-52987",
+        "themealdb-52997",
+        "themealdb-53029",
+        "themealdb-53069",
+        "themealdb-53081",
+        "themealdb-53096",
+        "themealdb-53125",
+        "themealdb-53141",
+        "themealdb-53205",
+        "themealdb-53206",
+        "themealdb-53255",
+        "themealdb-53367",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Onion",
+          "measure": "1 chopped",
+          "count": 7
+        },
+        {
+          "raw": "Onion",
+          "measure": "1 sliced",
+          "count": 2
+        },
+        {
+          "raw": "Chopped Onion",
+          "measure": "2 tbs",
+          "count": 1
+        },
+        {
+          "raw": "onion",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "onion",
+          "measure": "1 finely chopped",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "1 finely chopped",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "3 parts",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "1 medium chopped",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "2/3 Cup",
+          "count": 1
+        },
+        {
+          "raw": "Onion",
+          "measure": "3 Medium",
+          "count": 1
+        },
+        {
+          "raw": "Onions",
+          "measure": "2 medium",
+          "count": 1
+        },
+        {
+          "raw": "Onions",
+          "measure": "4",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.17,
+        4
+      ]
+    },
+    "green onion": {
+      "occurrences": 19,
+      "recipeCount": 19,
+      "recipeIds": [
+        "buffalo-pasta",
+        "ginger-beef",
+        "teriyaki-tofu",
+        "themealdb-52819",
+        "themealdb-52871",
+        "themealdb-52943",
+        "themealdb-52955",
+        "themealdb-53035",
+        "themealdb-53036",
+        "themealdb-53206",
+        "themealdb-53236",
+        "themealdb-53247",
+        "themealdb-53367",
+        "themealdb-53369",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53419",
+        "themealdb-53428",
+        "themealdb-53573"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Spring Onions",
+          "measure": "1/2 cup",
+          "count": 2
+        },
+        {
+          "raw": "green onions",
+          "measure": "0.5 bunch",
+          "count": 1
+        },
+        {
+          "raw": "of scallions",
+          "measure": "0.5 bunch",
+          "count": 1
+        },
+        {
+          "raw": "scallions",
+          "measure": "0.5 bunch",
+          "count": 1
+        },
+        {
+          "raw": "Scallions",
+          "measure": "2 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Scallions",
+          "measure": "1 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Scallions",
+          "measure": "4 Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Scallions",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "4 shredded",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "1/4 cup",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "8",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "1  bunch",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "4 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "Bunch",
+          "count": 1
+        },
+        {
+          "raw": "Spring Onions",
+          "measure": "3",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        8
+      ]
+    },
+    "butter": {
+      "occurrences": 18,
+      "recipeCount": 17,
+      "recipeIds": [
+        "honey-chicken",
+        "themealdb-52823",
+        "themealdb-52835",
+        "themealdb-52884",
+        "themealdb-52980",
+        "themealdb-52987",
+        "themealdb-52993",
+        "themealdb-52994",
+        "themealdb-53011",
+        "themealdb-53035",
+        "themealdb-53036",
+        "themealdb-53037",
+        "themealdb-53064",
+        "themealdb-53096",
+        "themealdb-53125",
+        "themealdb-53335",
+        "themealdb-53340"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Butter",
+          "measure": "25g",
+          "count": 2
+        },
+        {
+          "raw": "Butter",
+          "measure": "3 tbs",
+          "count": 2
+        },
+        {
+          "raw": "Butter",
+          "measure": "1/2 cup",
+          "count": 2
+        },
+        {
+          "raw": "butter",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "butter",
+          "measure": "50g/2oz",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "2 1/2 Tbs",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "1 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "50g",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "Knob",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "2 tblsp",
+          "count": 1
+        },
+        {
+          "raw": "Butter",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Unsalted Butter",
+          "measure": "3  tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        50
+      ]
+    },
+    "ginger": {
+      "occurrences": 18,
+      "recipeCount": 18,
+      "recipeIds": [
+        "beef-broccoli",
+        "ginger-beef",
+        "themealdb-52772",
+        "themealdb-52806",
+        "themealdb-52831",
+        "themealdb-52850",
+        "themealdb-52851",
+        "themealdb-52943",
+        "themealdb-53205",
+        "themealdb-53206",
+        "themealdb-53228",
+        "themealdb-53236",
+        "themealdb-53247",
+        "themealdb-53255",
+        "themealdb-53367",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53419"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Ginger",
+          "measure": "1 tsp",
+          "count": 2
+        },
+        {
+          "raw": "fresh ginger",
+          "measure": "1 oz",
+          "count": 1
+        },
+        {
+          "raw": "fresh ginger, grated",
+          "measure": "1 oz",
+          "count": 1
+        },
+        {
+          "raw": "ginger",
+          "measure": "large piece",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "pinch",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "0.5",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "1 small",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "large piece",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "4cm finely chopped",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "Knob",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "2cm piece",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Ginger",
+          "measure": "2 cups",
+          "count": 1
+        },
+        {
+          "raw": "ground ginger",
+          "measure": "1/2 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "Ground Ginger",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Ground Ginger",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        12
+      ]
+    },
+    "soy sauce": {
+      "occurrences": 18,
+      "recipeCount": 17,
+      "recipeIds": [
+        "beef-broccoli",
+        "ginger-beef",
+        "themealdb-52772",
+        "themealdb-52831",
+        "themealdb-52871",
+        "themealdb-52943",
+        "themealdb-52997",
+        "themealdb-53069",
+        "themealdb-53232",
+        "themealdb-53236",
+        "themealdb-53247",
+        "themealdb-53366",
+        "themealdb-53367",
+        "themealdb-53369",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "soy sauce",
+          "measure": "4 tbsp",
+          "count": 2
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "2 tbs",
+          "count": 2
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "2 tsp",
+          "count": 2
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "1 tablespoon",
+          "count": 2
+        },
+        {
+          "raw": "soy sauce",
+          "measure": "3/4 cup",
+          "count": 1
+        },
+        {
+          "raw": "Soy sauce",
+          "measure": "2 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "2 oz",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "5 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "1 ½ tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "1 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "2.5 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "1/2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Soy Sauce",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        6
+      ]
+    },
+    "black pepper": {
+      "occurrences": 16,
+      "recipeCount": 16,
+      "recipeIds": [
+        "themealdb-52823",
+        "themealdb-52955",
+        "themealdb-52980",
+        "themealdb-53064",
+        "themealdb-53093",
+        "themealdb-53096",
+        "themealdb-53125",
+        "themealdb-53135",
+        "themealdb-53140",
+        "themealdb-53141",
+        "themealdb-53302",
+        "themealdb-53335",
+        "themealdb-53340",
+        "themealdb-53366",
+        "themealdb-53400",
+        "themealdb-53565"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Pepper",
+          "measure": "To taste",
+          "count": 3
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "1 tablespoon",
+          "count": 2
+        },
+        {
+          "raw": "black pepper",
+          "measure": "ground",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "10g",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "To taste",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "1/4 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Black Pepper",
+          "measure": "1/8 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "Pepper",
+          "measure": "pinch",
+          "count": 1
+        },
+        {
+          "raw": "Pepper",
+          "measure": "Pinch",
+          "count": 1
+        },
+        {
+          "raw": "Pepper",
+          "measure": "Dash",
+          "count": 1
+        },
+        {
+          "raw": "Pepper",
+          "measure": "1/2 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.02,
+        3
+      ]
+    },
+    "carrot": {
+      "occurrences": 15,
+      "recipeCount": 15,
+      "recipeIds": [
+        "ginger-beef",
+        "honey-chicken",
+        "themealdb-52775",
+        "themealdb-52877",
+        "themealdb-52884",
+        "themealdb-52997",
+        "themealdb-53037",
+        "themealdb-53081",
+        "themealdb-53141",
+        "themealdb-53232",
+        "themealdb-53335",
+        "themealdb-53340",
+        "themealdb-53367",
+        "themealdb-53501",
+        "themealdb-53573"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Carrots",
+          "measure": "1",
+          "count": 4
+        },
+        {
+          "raw": "baby carrots",
+          "measure": "8 oz",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "2 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "4 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "3 oz",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "2 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "6",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "1 large",
+          "count": 1
+        },
+        {
+          "raw": "Carrots",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "carrots, thinly sliced",
+          "measure": "6 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.5,
+        16
+      ]
+    },
+    "grape tomato": {
+      "occurrences": 15,
+      "recipeCount": 15,
+      "recipeIds": [
+        "kale-caesar",
+        "med-bowl",
+        "pesto-orzo",
+        "shawarma-bowl",
+        "shrimp-couscous",
+        "themealdb-52817",
+        "themealdb-52822",
+        "themealdb-52959",
+        "themealdb-53036",
+        "themealdb-53267",
+        "themealdb-53273",
+        "themealdb-53278",
+        "themealdb-53313",
+        "themealdb-53573",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "grape tomatoes",
+          "measure": "6 oz",
+          "count": 4
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "200g",
+          "count": 2
+        },
+        {
+          "raw": "grape tomatoes",
+          "measure": "5 oz",
+          "count": 2
+        },
+        {
+          "raw": "cherry tomatoes",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "2 cups halved",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "175g",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "6",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "12",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "130g",
+          "count": 1
+        },
+        {
+          "raw": "Cherry Tomatoes",
+          "measure": "1 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4.59,
+        36
+      ]
+    },
+    "potato": {
+      "occurrences": 15,
+      "recipeCount": 15,
+      "recipeIds": [
+        "themealdb-52877",
+        "themealdb-52884",
+        "themealdb-52980",
+        "themealdb-52993",
+        "themealdb-52994",
+        "themealdb-53006",
+        "themealdb-53035",
+        "themealdb-53036",
+        "themealdb-53037",
+        "themealdb-53078",
+        "themealdb-53081",
+        "themealdb-53096",
+        "themealdb-53141",
+        "themealdb-53190",
+        "themealdb-53335"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Potatoes",
+          "measure": "500g",
+          "count": 2
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "2",
+          "count": 2
+        },
+        {
+          "raw": "Floury Potatoes",
+          "measure": "800g",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "900g",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "1.5kg",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "5",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "350g",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "4 large",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "3 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "2 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Potatoes",
+          "measure": "8",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        2,
+        8.82
+      ]
+    },
+    "chicken broth": {
+      "occurrences": 14,
+      "recipeCount": 14,
+      "recipeIds": [
+        "lemon-caper",
+        "pork-apple",
+        "themealdb-52850",
+        "themealdb-52851",
+        "themealdb-52884",
+        "themealdb-52955",
+        "themealdb-52993",
+        "themealdb-52994",
+        "themealdb-53037",
+        "themealdb-53168",
+        "themealdb-53366",
+        "themealdb-53374",
+        "themealdb-53375",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chicken Stock",
+          "measure": "1/4 cup",
+          "count": 3
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "chicken broth",
+          "measure": "8 oz",
+          "count": 1
+        },
+        {
+          "raw": "chicken broth",
+          "measure": "14.5 oz",
+          "count": 1
+        },
+        {
+          "raw": "chicken broth",
+          "measure": "4 oz",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "200ml",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "150ml",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "500ml",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "3 cups",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Stock",
+          "measure": "100g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        16.91
+      ]
+    },
+    "chicken breast": {
+      "occurrences": 13,
+      "recipeCount": 13,
+      "recipeIds": [
+        "buffalo-pasta",
+        "honey-chicken",
+        "kale-caesar",
+        "lemon-caper",
+        "pesto-orzo",
+        "themealdb-52772",
+        "themealdb-52850",
+        "themealdb-52851",
+        "themealdb-52993",
+        "themealdb-53011",
+        "themealdb-53204",
+        "themealdb-53206",
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "boneless skinless chicken breasts",
+          "measure": "12 oz",
+          "count": 2
+        },
+        {
+          "raw": "Chicken Breasts",
+          "measure": "2",
+          "count": 2
+        },
+        {
+          "raw": "chicken breast",
+          "measure": "12 oz",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Breast",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Breast",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Breast",
+          "measure": "400g",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Breast",
+          "measure": "2 large",
+          "count": 1
+        },
+        {
+          "raw": "chicken breast cutlets",
+          "measure": "10 oz",
+          "count": 1
+        },
+        {
+          "raw": "chicken breasts",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Chicken Breasts",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "diced chicken breast",
+          "measure": "10 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6,
+        14.11
+      ]
+    },
+    "cilantro": {
+      "occurrences": 12,
+      "recipeCount": 12,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-52850",
+        "themealdb-52851",
+        "themealdb-53205",
+        "themealdb-53206",
+        "themealdb-53228",
+        "themealdb-53236",
+        "themealdb-53250",
+        "themealdb-53255",
+        "themealdb-53274",
+        "themealdb-53374",
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Coriander",
+          "measure": "Handful",
+          "count": 4
+        },
+        {
+          "raw": "Cilantro",
+          "measure": "Garnish",
+          "count": 1
+        },
+        {
+          "raw": "Cilantro Leaves",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "coriander",
+          "measure": "sprinking",
+          "count": 1
+        },
+        {
+          "raw": "Coriander",
+          "measure": "Bunch",
+          "count": 1
+        },
+        {
+          "raw": "Coriander",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Coriander",
+          "measure": "4 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Coriander",
+          "measure": "Sprigs of fresh",
+          "count": 1
+        },
+        {
+          "raw": "Coriander Leaves",
+          "measure": "To serve",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        4
+      ]
+    },
+    "cornstarch": {
+      "occurrences": 12,
+      "recipeCount": 11,
+      "recipeIds": [
+        "lemon-caper",
+        "themealdb-52772",
+        "themealdb-52831",
+        "themealdb-52835",
+        "themealdb-52943",
+        "themealdb-52955",
+        "themealdb-53125",
+        "themealdb-53366",
+        "themealdb-53374",
+        "themealdb-53375",
+        "themealdb-53565"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Cornstarch",
+          "measure": "1 tsp",
+          "count": 2
+        },
+        {
+          "raw": "Corn Flour",
+          "measure": "1 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Corn Flour",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "cornstarch",
+          "measure": "1 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "cornstarch",
+          "measure": "4 Tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Cornstarch",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Cornstarch",
+          "measure": "1/2 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Cornstarch",
+          "measure": "1/2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Cornstarch",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Cornstarch",
+          "measure": "4 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Potato starch",
+          "measure": "1/3 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        2.67
+      ]
+    },
+    "egg": {
+      "occurrences": 12,
+      "recipeCount": 11,
+      "recipeIds": [
+        "themealdb-52822",
+        "themealdb-52877",
+        "themealdb-53006",
+        "themealdb-53035",
+        "themealdb-53036",
+        "themealdb-53081",
+        "themealdb-53135",
+        "themealdb-53190",
+        "themealdb-53313",
+        "themealdb-53367",
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Egg",
+          "measure": "1 beaten",
+          "count": 2
+        },
+        {
+          "raw": "Egg",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "Eggs",
+          "measure": "4",
+          "count": 2
+        },
+        {
+          "raw": "Egg",
+          "measure": "6",
+          "count": 1
+        },
+        {
+          "raw": "Egg",
+          "measure": "2 Beaten",
+          "count": 1
+        },
+        {
+          "raw": "Egg",
+          "measure": "3 Large",
+          "count": 1
+        },
+        {
+          "raw": "Egg White",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "eggs",
+          "measure": "2 medium",
+          "count": 1
+        },
+        {
+          "raw": "Eggs",
+          "measure": "To Glaze",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        6
+      ]
+    },
+    "parsley": {
+      "occurrences": 12,
+      "recipeCount": 12,
+      "recipeIds": [
+        "shrimp-couscous",
+        "themealdb-52817",
+        "themealdb-52835",
+        "themealdb-52959",
+        "themealdb-53025",
+        "themealdb-53064",
+        "themealdb-53096",
+        "themealdb-53135",
+        "themealdb-53177",
+        "themealdb-53274",
+        "themealdb-53278",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "of fresh parsley",
+          "measure": "0.25 oz",
+          "count": 2
+        },
+        {
+          "raw": "Parsley",
+          "measure": "2 tbs chopped",
+          "count": 2
+        },
+        {
+          "raw": "Freshly Chopped Parsley",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "½ cup",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "1/3 cup",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "20g",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "Handful",
+          "count": 1
+        },
+        {
+          "raw": "Parsley",
+          "measure": "40g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        4
+      ]
+    },
+    "greek yogurt": {
+      "occurrences": 11,
+      "recipeCount": 11,
+      "recipeIds": [
+        "buffalo-pasta",
+        "med-bowl",
+        "salmon-dill",
+        "shawarma-bowl",
+        "themealdb-52806",
+        "themealdb-52817",
+        "themealdb-52851",
+        "themealdb-53006",
+        "themealdb-53255",
+        "themealdb-53274",
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "plain Greek yogurt",
+          "measure": "5.3 oz",
+          "count": 3
+        },
+        {
+          "raw": "Greek Yogurt",
+          "measure": "200g",
+          "count": 2
+        },
+        {
+          "raw": "Greek yogurt",
+          "measure": "300ml",
+          "count": 1
+        },
+        {
+          "raw": "Greek yogurt",
+          "measure": "1 1/2 cups",
+          "count": 1
+        },
+        {
+          "raw": "Greek Yogurt",
+          "measure": "150g",
+          "count": 1
+        },
+        {
+          "raw": "Greek Yogurt",
+          "measure": "250g",
+          "count": 1
+        },
+        {
+          "raw": "Greek Yogurt",
+          "measure": "4 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "plain Greek yogurt",
+          "measure": "3 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        10.14
+      ]
+    },
+    "water": {
+      "occurrences": 11,
+      "recipeCount": 10,
+      "recipeIds": [
+        "themealdb-52772",
+        "themealdb-52943",
+        "themealdb-52955",
+        "themealdb-53029",
+        "themealdb-53069",
+        "themealdb-53078",
+        "themealdb-53125",
+        "themealdb-53366",
+        "themealdb-53419",
+        "themealdb-53428"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Water",
+          "measure": "2 tbs",
+          "count": 2
+        },
+        {
+          "raw": "water",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "350ml",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "1 Litre",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "1 cup",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "6 cups",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "50 ml",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "Water",
+          "measure": "4 tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        33.81
+      ]
+    },
+    "parmesan": {
+      "occurrences": 10,
+      "recipeCount": 10,
+      "recipeIds": [
+        "buffalo-pasta",
+        "kale-caesar",
+        "pesto-orzo",
+        "themealdb-52823",
+        "themealdb-52835",
+        "themealdb-52837",
+        "themealdb-53006",
+        "themealdb-53064",
+        "themealdb-53177",
+        "tomato-spinach-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "grated Parmesan",
+          "measure": "2 oz",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan",
+          "measure": "2 oz",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan",
+          "measure": "50g shavings",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan",
+          "measure": "Shaved",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan",
+          "measure": "3 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan cheese",
+          "measure": "2 oz",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan Cheese",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Parmesan Cheese",
+          "measure": "50g",
+          "count": 1
+        },
+        {
+          "raw": "shredded Parmesan",
+          "measure": "1.5 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.5,
+        4
+      ]
+    },
+    "red chilli": {
+      "occurrences": 10,
+      "recipeCount": 10,
+      "recipeIds": [
+        "themealdb-52837",
+        "themealdb-52851",
+        "themealdb-53011",
+        "themealdb-53041",
+        "themealdb-53206",
+        "themealdb-53228",
+        "themealdb-53232",
+        "themealdb-53247",
+        "themealdb-53255",
+        "themealdb-53273"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Red Chilli",
+          "measure": "1 chopped",
+          "count": 4
+        },
+        {
+          "raw": "Red Chilli",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "Red Chilli",
+          "measure": "1 large",
+          "count": 1
+        },
+        {
+          "raw": "Red Chilli",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Red Chilli",
+          "measure": "1 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Red Chilli",
+          "measure": "3 Large",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        3
+      ]
+    },
+    "sugar": {
+      "occurrences": 9,
+      "recipeCount": 9,
+      "recipeIds": [
+        "themealdb-52831",
+        "themealdb-52871",
+        "themealdb-52955",
+        "themealdb-52994",
+        "themealdb-53228",
+        "themealdb-53250",
+        "themealdb-53374",
+        "themealdb-53419",
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Caster Sugar",
+          "measure": "1 tblsp",
+          "count": 1
+        },
+        {
+          "raw": "Golden Caster Sugar",
+          "measure": "50g",
+          "count": 1
+        },
+        {
+          "raw": "Golden Caster Sugar",
+          "measure": "1 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Granulated sugar",
+          "measure": "2 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "Sugar",
+          "measure": "1/4 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Sugar",
+          "measure": "1 1/2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Sugar",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Sugar",
+          "measure": "1/2 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Sugar",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.04,
+        1.76
+      ]
+    },
+    "eggplant": {
+      "occurrences": 8,
+      "recipeCount": 8,
+      "recipeIds": [
+        "themealdb-52817",
+        "themealdb-53006",
+        "themealdb-53255",
+        "themealdb-53267",
+        "themealdb-53273",
+        "themealdb-53274",
+        "themealdb-53278",
+        "themealdb-53374"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Aubergine",
+          "measure": "2",
+          "count": 2
+        },
+        {
+          "raw": "Aubergine",
+          "measure": "1 large",
+          "count": 1
+        },
+        {
+          "raw": "Aubergine",
+          "measure": "1 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Aubergine",
+          "measure": "2 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Aubergine",
+          "measure": "2 large",
+          "count": 1
+        },
+        {
+          "raw": "Egg Plants",
+          "measure": "6 small",
+          "count": 1
+        },
+        {
+          "raw": "Egg Plants",
+          "measure": "1.5 pounds sliced",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        24
+      ]
+    },
+    "flour": {
+      "occurrences": 8,
+      "recipeCount": 8,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-52822",
+        "themealdb-52877",
+        "themealdb-52884",
+        "themealdb-53036",
+        "themealdb-53178",
+        "themealdb-53190",
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Plain Flour",
+          "measure": "200g",
+          "count": 2
+        },
+        {
+          "raw": "flour",
+          "measure": "4 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Flour",
+          "measure": "1 tbls",
+          "count": 1
+        },
+        {
+          "raw": "plain flour",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Plain Flour",
+          "measure": "25g",
+          "count": 1
+        },
+        {
+          "raw": "Plain Flour",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Plain Flour",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        7.05
+      ]
+    },
+    "mint": {
+      "occurrences": 8,
+      "recipeCount": 8,
+      "recipeIds": [
+        "themealdb-52960",
+        "themealdb-53011",
+        "themealdb-53232",
+        "themealdb-53250",
+        "themealdb-53267",
+        "themealdb-53273",
+        "themealdb-53274",
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mint",
+          "measure": "Handful",
+          "count": 4
+        },
+        {
+          "raw": "Mint",
+          "measure": "4 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Mint",
+          "measure": "Chopped",
+          "count": 1
+        },
+        {
+          "raw": "Mint",
+          "measure": "Bunch",
+          "count": 1
+        },
+        {
+          "raw": "Mint",
+          "measure": "1/2 bag",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        3
+      ]
+    },
+    "beef": {
+      "occurrences": 7,
+      "recipeCount": 7,
+      "recipeIds": [
+        "themealdb-53006",
+        "themealdb-53029",
+        "themealdb-53069",
+        "themealdb-53135",
+        "themealdb-53140",
+        "themealdb-53141",
+        "themealdb-53335"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Beef",
+          "measure": "500g",
+          "count": 2
+        },
+        {
+          "raw": "Beef",
+          "measure": "300g",
+          "count": 1
+        },
+        {
+          "raw": "Beef",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "Beef",
+          "measure": "2 Lbs",
+          "count": 1
+        },
+        {
+          "raw": "Beef Cutlet",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Beef Flank Steak",
+          "measure": "1 kg",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10.58,
+        35.27
+      ]
+    },
+    "brown rice": {
+      "occurrences": 7,
+      "recipeCount": 7,
+      "recipeIds": [
+        "beef-broccoli",
+        "ginger-beef",
+        "honey-chicken",
+        "med-bowl",
+        "shawarma-bowl",
+        "teriyaki-tofu",
+        "themealdb-52772"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "brown rice",
+          "measure": "6 oz",
+          "count": 4
+        },
+        {
+          "raw": "brown rice",
+          "measure": "5 oz",
+          "count": 1
+        },
+        {
+          "raw": "brown rice",
+          "measure": "3 cups",
+          "count": 1
+        },
+        {
+          "raw": "long-grain brown rice",
+          "measure": "6 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        5,
+        9
+      ]
+    },
+    "cumin": {
+      "occurrences": 7,
+      "recipeCount": 7,
+      "recipeIds": [
+        "themealdb-52806",
+        "themealdb-52817",
+        "themealdb-53025",
+        "themealdb-53107",
+        "themealdb-53255",
+        "themealdb-53313",
+        "themealdb-53428"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Ground Cumin",
+          "measure": "1/2 teaspoon",
+          "count": 2
+        },
+        {
+          "raw": "Cumin",
+          "measure": "Sprinking",
+          "count": 1
+        },
+        {
+          "raw": "Cumin Seeds",
+          "measure": "1 teaspoon",
+          "count": 1
+        },
+        {
+          "raw": "ground cumin",
+          "measure": "¾ tsp",
+          "count": 1
+        },
+        {
+          "raw": "Ground cumin",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Ground Cumin",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        3
+      ]
+    },
+    "dill": {
+      "occurrences": 7,
+      "recipeCount": 7,
+      "recipeIds": [
+        "med-bowl",
+        "salmon-dill",
+        "themealdb-53009",
+        "themealdb-53078",
+        "themealdb-53081",
+        "themealdb-53340",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dill",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Dill",
+          "measure": "Garnish",
+          "count": 1
+        },
+        {
+          "raw": "Dill",
+          "measure": "4 oz",
+          "count": 1
+        },
+        {
+          "raw": "Dill",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Dried Dill",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "fresh dill",
+          "measure": "0.25 oz",
+          "count": 1
+        },
+        {
+          "raw": "fresh dill",
+          "measure": "0.5 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        4
+      ]
+    },
+    "bread": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "themealdb-52987",
+        "themealdb-53168",
+        "themealdb-53250",
+        "themealdb-53278",
+        "themealdb-53501",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Baguette",
+          "measure": "1 large",
+          "count": 1
+        },
+        {
+          "raw": "Baguette",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Bread",
+          "measure": "8 slices",
+          "count": 1
+        },
+        {
+          "raw": "Bread",
+          "measure": "3 sliced thinly",
+          "count": 1
+        },
+        {
+          "raw": "crusty bread",
+          "measure": "4 oz",
+          "count": 1
+        },
+        {
+          "raw": "Crusty Bread",
+          "measure": "To serve",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        12
+      ]
+    },
+    "chickpea": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "med-bowl",
+        "themealdb-52817",
+        "themealdb-52850",
+        "themealdb-53168",
+        "themealdb-53255",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "canned chickpeas, drained",
+          "measure": "15 oz",
+          "count": 1
+        },
+        {
+          "raw": "Chickpeas",
+          "measure": "1 can",
+          "count": 1
+        },
+        {
+          "raw": "Chickpeas",
+          "measure": "220g",
+          "count": 1
+        },
+        {
+          "raw": "Chickpeas",
+          "measure": "400g can",
+          "count": 1
+        },
+        {
+          "raw": "Chickpeas",
+          "measure": "400g",
+          "count": 1
+        },
+        {
+          "raw": "Chickpeas",
+          "measure": "1 Can",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.76,
+        15
+      ]
+    },
+    "cucumber": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "shawarma-bowl",
+        "themealdb-52960",
+        "themealdb-52997",
+        "themealdb-53232",
+        "themealdb-53501",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "cucumber",
+          "measure": "1 ",
+          "count": 2
+        },
+        {
+          "raw": "Cucumber",
+          "measure": "1",
+          "count": 2
+        },
+        {
+          "raw": "Cucumber",
+          "measure": "1/2",
+          "count": 1
+        },
+        {
+          "raw": "Cucumber",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.25,
+        1
+      ]
+    },
+    "lime": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "themealdb-52960",
+        "themealdb-52997",
+        "themealdb-53107",
+        "themealdb-53204",
+        "themealdb-53206",
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Lime",
+          "measure": "Zest and juice of 1",
+          "count": 2
+        },
+        {
+          "raw": "Lime",
+          "measure": "To serve",
+          "count": 2
+        },
+        {
+          "raw": "Lime",
+          "measure": "zest and juice of 1",
+          "count": 1
+        },
+        {
+          "raw": "Lime",
+          "measure": "1",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "red onion": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "black-bean-tacos",
+        "themealdb-52806",
+        "themealdb-52869",
+        "themealdb-53011",
+        "themealdb-53204",
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Red Onions",
+          "measure": "1 chopped",
+          "count": 2
+        },
+        {
+          "raw": "half a red onion",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "red onions",
+          "measure": "2 finely chopped",
+          "count": 1
+        },
+        {
+          "raw": "Red Onions",
+          "measure": "1 cut thin wedges",
+          "count": 1
+        },
+        {
+          "raw": "Red Onions",
+          "measure": "1/2",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        2
+      ]
+    },
+    "sesame oil": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "teriyaki-tofu",
+        "themealdb-52871",
+        "themealdb-52955",
+        "themealdb-53232",
+        "themealdb-53367",
+        "themealdb-53375"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sesame Seed Oil",
+          "measure": "1 tsp",
+          "count": 2
+        },
+        {
+          "raw": "sesame oil",
+          "measure": "1 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Sesame Seed Oil",
+          "measure": "2 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Sesame Seed Oil",
+          "measure": "1 ½ tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Sesame Seed Oil",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        1
+      ]
+    },
+    "white rice": {
+      "occurrences": 6,
+      "recipeCount": 6,
+      "recipeIds": [
+        "themealdb-52823",
+        "themealdb-52997",
+        "themealdb-53228",
+        "themealdb-53236",
+        "themealdb-53367",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Jasmine Rice",
+          "measure": "To serve",
+          "count": 1
+        },
+        {
+          "raw": "Jasmine Rice",
+          "measure": "4 cups",
+          "count": 1
+        },
+        {
+          "raw": "rice",
+          "measure": "150g",
+          "count": 1
+        },
+        {
+          "raw": "Rice",
+          "measure": "White",
+          "count": 1
+        },
+        {
+          "raw": "Rice",
+          "measure": "Steamed",
+          "count": 1
+        },
+        {
+          "raw": "Rice",
+          "measure": "150g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        12
+      ]
+    },
+    "avocado": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "black-bean-tacos",
+        "med-bowl",
+        "themealdb-52819",
+        "themealdb-52960",
+        "themealdb-53107"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "avocado",
+          "measure": "1 ",
+          "count": 2
+        },
+        {
+          "raw": "avocado",
+          "measure": "1 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Avocado",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Avocado",
+          "measure": "3 Large",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        3
+      ]
+    },
+    "baby potato": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "pork-apple",
+        "salmon-dill",
+        "sausage-peppers",
+        "themealdb-53107",
+        "themealdb-53340"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "baby potatoes",
+          "measure": "12 oz",
+          "count": 2
+        },
+        {
+          "raw": "Baby New Potatoes",
+          "measure": "1.25kg",
+          "count": 1
+        },
+        {
+          "raw": "baby potatoes",
+          "measure": "14 oz",
+          "count": 1
+        },
+        {
+          "raw": "New Potatoes",
+          "measure": "1 lb",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        44.09
+      ]
+    },
+    "cabbage": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "themealdb-52871",
+        "themealdb-53035",
+        "themealdb-53037",
+        "themealdb-53168",
+        "themealdb-53335"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Cabbage",
+          "measure": "0.25",
+          "count": 1
+        },
+        {
+          "raw": "Cabbage",
+          "measure": "1 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Cabbage",
+          "measure": "1/2",
+          "count": 1
+        },
+        {
+          "raw": "Cabbage",
+          "measure": "1 head",
+          "count": 1
+        },
+        {
+          "raw": "Savoy Cabbage",
+          "measure": "140g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.25,
+        1
+      ]
+    },
+    "fish": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "themealdb-52819",
+        "themealdb-53228",
+        "themealdb-53247",
+        "themealdb-53419",
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Fish fillet",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "Rainbow Trout",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Sea Bass Fillets",
+          "measure": "6",
+          "count": 1
+        },
+        {
+          "raw": "Smoked Haddock",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "white fish",
+          "measure": "4 fillets",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.53,
+        18
+      ]
+    },
+    "honey": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "honey-chicken",
+        "themealdb-52960",
+        "themealdb-52993",
+        "themealdb-53501",
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "honey",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Honey",
+          "measure": "2 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Honey",
+          "measure": "",
+          "count": 1
+        },
+        {
+          "raw": "Honey",
+          "measure": "2 tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "Honey",
+          "measure": "Drizzle",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        3
+      ]
+    },
+    "kale": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "kale-caesar",
+        "lemon-caper",
+        "themealdb-52869",
+        "themealdb-52980",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "chopped kale",
+          "measure": "8 oz",
+          "count": 2
+        },
+        {
+          "raw": "chopped fresh kale",
+          "measure": "8 oz",
+          "count": 1
+        },
+        {
+          "raw": "Kale",
+          "measure": "100g shredded",
+          "count": 1
+        },
+        {
+          "raw": "Kale",
+          "measure": "750g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.53,
+        26.46
+      ]
+    },
+    "lamb": {
+      "occurrences": 5,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52877",
+        "themealdb-52884",
+        "themealdb-53009",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Lamb",
+          "measure": "900g",
+          "count": 1
+        },
+        {
+          "raw": "Lamb",
+          "measure": "700g",
+          "count": 1
+        },
+        {
+          "raw": "Lamb Kidney",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Lamb Leg",
+          "measure": "750g",
+          "count": 1
+        },
+        {
+          "raw": "Lamb Shoulder",
+          "measure": "500g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        9,
+        31.75
+      ]
+    },
+    "shrimp": {
+      "occurrences": 5,
+      "recipeCount": 5,
+      "recipeIds": [
+        "shrimp-couscous",
+        "themealdb-52823",
+        "themealdb-53205",
+        "themealdb-53375",
+        "themealdb-53428"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "King Prawns",
+          "measure": "240g large",
+          "count": 1
+        },
+        {
+          "raw": "peeled shrimp",
+          "measure": "12 oz",
+          "count": 1
+        },
+        {
+          "raw": "Prawns",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "Raw Frozen Prawns",
+          "measure": "400g",
+          "count": 1
+        },
+        {
+          "raw": "Shrimp",
+          "measure": "1 lb",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8.47,
+        16
+      ]
+    },
+    "bacon": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52987",
+        "themealdb-53036",
+        "themealdb-53037",
+        "themealdb-53190"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Bacon",
+          "measure": "8 slices",
+          "count": 1
+        },
+        {
+          "raw": "Bacon",
+          "measure": "12",
+          "count": 1
+        },
+        {
+          "raw": "Bacon",
+          "measure": "4",
+          "count": 1
+        },
+        {
+          "raw": "Bacon",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4,
+        36
+      ]
+    },
+    "broccoli": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "beef-broccoli",
+        "teriyaki-tofu",
+        "themealdb-52993",
+        "themealdb-53366"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Broccoli",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "Broccoli",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "broccoli florets",
+          "measure": "8 oz",
+          "count": 1
+        },
+        {
+          "raw": "broccoli florets",
+          "measure": "10 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        16
+      ]
+    },
+    "chicken thigh": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "shawarma-bowl",
+        "themealdb-52806",
+        "themealdb-53367",
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chicken Thighs",
+          "measure": "1 lb",
+          "count": 2
+        },
+        {
+          "raw": "boneless skinless chicken thighs",
+          "measure": "12 oz",
+          "count": 1
+        },
+        {
+          "raw": "chicken thighs",
+          "measure": "16 skinnless",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        48
+      ]
+    },
+    "couscous": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "shrimp-couscous",
+        "themealdb-52850",
+        "themealdb-53267",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "couscous",
+          "measure": "6 oz",
+          "count": 2
+        },
+        {
+          "raw": "Couscous",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Couscous",
+          "measure": "140g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4.94,
+        7.05
+      ]
+    },
+    "feta": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "black-bean-tacos",
+        "themealdb-53011",
+        "themealdb-53190",
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "feta cheese",
+          "measure": "3 oz",
+          "count": 2
+        },
+        {
+          "raw": "Bryndza cheese",
+          "measure": "250g",
+          "count": 1
+        },
+        {
+          "raw": "Feta",
+          "measure": "100g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        8.82
+      ]
+    },
+    "green bean": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "salmon-dill",
+        "themealdb-52869",
+        "themealdb-53236",
+        "themealdb-53340"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "green beans",
+          "measure": "6 oz",
+          "count": 1
+        },
+        {
+          "raw": "Green Beans",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Green Beans",
+          "measure": "100g shredded",
+          "count": 1
+        },
+        {
+          "raw": "Green Beans",
+          "measure": "1 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        7.05,
+        16
+      ]
+    },
+    "heavy cream": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-53035",
+        "themealdb-53064",
+        "themealdb-53340",
+        "tomato-spinach-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Heavy Cream",
+          "measure": "1/2 cup",
+          "count": 2
+        },
+        {
+          "raw": "Double Cream",
+          "measure": "100ml",
+          "count": 1
+        },
+        {
+          "raw": "heavy cream",
+          "measure": "4 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.38,
+        4
+      ]
+    },
+    "milk": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52822",
+        "themealdb-52980",
+        "themealdb-53036",
+        "themealdb-53340"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "milk",
+          "measure": "225ml",
+          "count": 1
+        },
+        {
+          "raw": "Milk",
+          "measure": "500ml",
+          "count": 1
+        },
+        {
+          "raw": "Milk",
+          "measure": "150ml",
+          "count": 1
+        },
+        {
+          "raw": "Milk",
+          "measure": "3 Cups",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        5.07,
+        16.91
+      ]
+    },
+    "pea": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52955",
+        "themealdb-53081",
+        "themealdb-53340",
+        "themealdb-53367"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Peas",
+          "measure": "1/3 cup",
+          "count": 1
+        },
+        {
+          "raw": "Peas",
+          "measure": "1 can",
+          "count": 1
+        },
+        {
+          "raw": "Peas",
+          "measure": "1/2 cup",
+          "count": 1
+        },
+        {
+          "raw": "Peas",
+          "measure": "2/3 Cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.67,
+        15
+      ]
+    },
+    "pork": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "pork-apple",
+        "themealdb-52994",
+        "themealdb-53037",
+        "themealdb-53302"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Pork",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Pork Chops",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Pork Shoulder",
+          "measure": "2kg",
+          "count": 1
+        },
+        {
+          "raw": "pork tenderloin",
+          "measure": "14 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6,
+        70.55
+      ]
+    },
+    "salmon": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "salmon-dill",
+        "themealdb-52823",
+        "themealdb-52959",
+        "themealdb-52960"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "salmon",
+          "measure": "150g",
+          "count": 1
+        },
+        {
+          "raw": "Salmon",
+          "measure": "350g",
+          "count": 1
+        },
+        {
+          "raw": "Salmon",
+          "measure": "400g",
+          "count": 1
+        },
+        {
+          "raw": "salmon fillets",
+          "measure": "12 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        5.29,
+        14.11
+      ]
+    },
+    "spinach": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "pesto-orzo",
+        "themealdb-52775",
+        "themealdb-52960",
+        "tomato-spinach-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "baby spinach",
+          "measure": "4 oz",
+          "count": 1
+        },
+        {
+          "raw": "fresh baby spinach",
+          "measure": "4 oz",
+          "count": 1
+        },
+        {
+          "raw": "spinach",
+          "measure": "150g",
+          "count": 1
+        },
+        {
+          "raw": "Spinach",
+          "measure": "400g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4,
+        14.11
+      ]
+    },
+    "vegetable stock": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52823",
+        "themealdb-52877",
+        "themealdb-53236",
+        "themealdb-53267"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "vegetable stock",
+          "measure": "1 litre hot",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Stock",
+          "measure": "350ml/12fl",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Stock",
+          "measure": "200ml",
+          "count": 1
+        },
+        {
+          "raw": "Vegetable Stock",
+          "measure": "225g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6.76,
+        33.81
+      ]
+    },
+    "zucchini": {
+      "occurrences": 4,
+      "recipeCount": 4,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-52869",
+        "themealdb-52994",
+        "themealdb-53204"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Courgettes",
+          "measure": "1 sliced",
+          "count": 1
+        },
+        {
+          "raw": "Courgettes",
+          "measure": "1 chopped",
+          "count": 1
+        },
+        {
+          "raw": "zucchini",
+          "measure": "1 small",
+          "count": 1
+        },
+        {
+          "raw": "Zucchini",
+          "measure": "1",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "balsamic vinegar": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "honey-chicken",
+        "themealdb-52993",
+        "themealdb-53273"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "balsamic vinegar",
+          "measure": "3 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Balsamic Vinegar",
+          "measure": "",
+          "count": 1
+        },
+        {
+          "raw": "Balsamic Vinegar",
+          "measure": "3  tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.5,
+        3
+      ]
+    },
+    "bay leaf": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52884",
+        "themealdb-52980",
+        "themealdb-53037"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Bay Leaf",
+          "measure": "2 leaves",
+          "count": 1
+        },
+        {
+          "raw": "Bay Leaf",
+          "measure": "1",
+          "count": 1
+        },
+        {
+          "raw": "Bay Leaves",
+          "measure": "2",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        2
+      ]
+    },
+    "black olive": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52837",
+        "themealdb-52959",
+        "themealdb-53011"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Black Olives",
+          "measure": "70g",
+          "count": 1
+        },
+        {
+          "raw": "Black Olives",
+          "measure": "to serve",
+          "count": 1
+        },
+        {
+          "raw": "Black Olives",
+          "measure": "Handful",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        4.94
+      ]
+    },
+    "crushed tomato": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-53168",
+        "themealdb-53205",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tinned Tomatos",
+          "measure": "400g",
+          "count": 2
+        },
+        {
+          "raw": "crushed tomatoes",
+          "measure": "8 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8,
+        14.11
+      ]
+    },
+    "ground beef": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "ginger-beef",
+        "themealdb-52997",
+        "themealdb-53125"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Ground Beef",
+          "measure": "1 lb",
+          "count": 2
+        },
+        {
+          "raw": "ground beef",
+          "measure": "10 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10,
+        16
+      ]
+    },
+    "mayonnaise": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-53081",
+        "themealdb-53178",
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mayonnaise",
+          "measure": "1 cup",
+          "count": 1
+        },
+        {
+          "raw": "Mayonnaise",
+          "measure": "5 tblsp",
+          "count": 1
+        },
+        {
+          "raw": "Mayonnaise",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        8
+      ]
+    },
+    "nutmeg": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52835",
+        "themealdb-52980",
+        "themealdb-53125"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Nutmeg",
+          "measure": "Grated",
+          "count": 2
+        },
+        {
+          "raw": "Nutmeg",
+          "measure": "1/2 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        3
+      ]
+    },
+    "paprika": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52806",
+        "themealdb-53041",
+        "themealdb-53565"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "paprika",
+          "measure": "4 tsp",
+          "count": 1
+        },
+        {
+          "raw": "Paprika",
+          "measure": "1 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Paprika",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.67
+      ]
+    },
+    "sausage": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52822",
+        "themealdb-52980",
+        "themealdb-53081"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "sausages",
+          "measure": "8",
+          "count": 1
+        },
+        {
+          "raw": "Sausages",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Sausages",
+          "measure": "7 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6,
+        24
+      ]
+    },
+    "shallot": {
+      "occurrences": 3,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52980",
+        "themealdb-53273"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Shallots",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Shallots",
+          "measure": "1 chopped",
+          "count": 1
+        },
+        {
+          "raw": "Shallots",
+          "measure": "1 sliced",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        2
+      ]
+    },
+    "sherry": {
+      "occurrences": 3,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53366",
+        "themealdb-53375"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dry sherry",
+          "measure": "1 tsp",
+          "count": 2
+        },
+        {
+          "raw": "Dry sherry",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.5
+      ]
+    },
+    "spaghetti": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52837",
+        "themealdb-53093",
+        "themealdb-53177"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Spaghetti",
+          "measure": "300g",
+          "count": 2
+        },
+        {
+          "raw": "Spaghetti",
+          "measure": "16 ounces",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10.58,
+        16
+      ]
+    },
+    "tomato": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52987",
+        "themealdb-53006",
+        "themealdb-53255"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tomato",
+          "measure": "8 slices",
+          "count": 1
+        },
+        {
+          "raw": "Tomato",
+          "measure": "400g",
+          "count": 1
+        },
+        {
+          "raw": "Tomato",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.67,
+        2.35
+      ]
+    },
+    "tomato paste": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-52837",
+        "themealdb-53006",
+        "themealdb-53093"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tomato Puree",
+          "measure": "1 tbls",
+          "count": 1
+        },
+        {
+          "raw": "Tomato Puree",
+          "measure": "4 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Tomato Puree",
+          "measure": "6 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        6
+      ]
+    },
+    "tomato sauce": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "themealdb-53093",
+        "themealdb-53140",
+        "tomato-spinach-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "tomato sauce",
+          "measure": "8 oz",
+          "count": 1
+        },
+        {
+          "raw": "Tomato Sauce",
+          "measure": "8 ounces",
+          "count": 1
+        },
+        {
+          "raw": "Tomato Sauce",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.05,
+        8
+      ]
+    },
+    "yellow onion": {
+      "occurrences": 3,
+      "recipeCount": 3,
+      "recipeIds": [
+        "pork-apple",
+        "sausage-peppers",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "yellow onion",
+          "measure": "1 ",
+          "count": 3
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "apple": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "pork-apple",
+        "themealdb-52994"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "apples",
+          "measure": "2 ",
+          "count": 1
+        },
+        {
+          "raw": "Apples",
+          "measure": "1",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        2
+      ]
+    },
+    "arugula": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53273",
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Rocket",
+          "measure": "Handful",
+          "count": 1
+        },
+        {
+          "raw": "Rocket",
+          "measure": "150g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        5.29
+      ]
+    },
+    "beet": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53078",
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Beetroot",
+          "measure": "3",
+          "count": 1
+        },
+        {
+          "raw": "Beetroot",
+          "measure": "400g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        9,
+        14.11
+      ]
+    },
+    "broad bean": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52943",
+        "themealdb-53025"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Broad Beans",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Broad Beans",
+          "measure": "2 cups",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6,
+        7.05
+      ]
+    },
+    "brown sugar": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52772",
+        "themealdb-53236"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "brown sugar",
+          "measure": "1/4 cup",
+          "count": 1
+        },
+        {
+          "raw": "Brown Sugar",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        2
+      ]
+    },
+    "cannellini bean": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53078",
+        "white-bean-soup"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Cannellini Beans",
+          "measure": "1 can",
+          "count": 1
+        },
+        {
+          "raw": "cannellini beans, drained",
+          "measure": "15 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        15,
+        15
+      ]
+    },
+    "caper": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "lemon-caper",
+        "themealdb-53178"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "capers",
+          "measure": "2 tbsp",
+          "count": 1
+        },
+        {
+          "raw": "Capers",
+          "measure": "2 tblsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "chili powder": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52806",
+        "themealdb-53107"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "chilli powder",
+          "measure": "½ tsp",
+          "count": 1
+        },
+        {
+          "raw": "Hot Chilli Powder",
+          "measure": "1 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        0.17
+      ]
+    },
+    "chive": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53190",
+        "themealdb-53340"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chives",
+          "measure": "Garnish",
+          "count": 1
+        },
+        {
+          "raw": "Chives",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        3
+      ]
+    },
+    "chorizo": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53168",
+        "themealdb-53177"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chorizo",
+          "measure": "110g",
+          "count": 1
+        },
+        {
+          "raw": "Chorizo",
+          "measure": "80g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.82,
+        3.88
+      ]
+    },
+    "dried apricot": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52850",
+        "themealdb-53141"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dried Apricots",
+          "measure": "10",
+          "count": 1
+        },
+        {
+          "raw": "Dried Apricots",
+          "measure": "100g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.53,
+        30
+      ]
+    },
+    "fettuccine": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52835",
+        "themealdb-53064"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Fettuccine",
+          "measure": "250g",
+          "count": 1
+        },
+        {
+          "raw": "Fettuccine",
+          "measure": "1 lb",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8.82,
+        16
+      ]
+    },
+    "fish sauce": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53228",
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Fish Sauce",
+          "measure": "1 tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Fish Sauce",
+          "measure": "1 ½ tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.75
+      ]
+    },
+    "goat cheese": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53267",
+        "themealdb-53273"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Goats Cheese",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Goats Cheese",
+          "measure": "50g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.76,
+        3.53
+      ]
+    },
+    "harissa": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52817",
+        "themealdb-52850"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Harissa Spice",
+          "measure": "½ tablespoon",
+          "count": 1
+        },
+        {
+          "raw": "Harissa Spice",
+          "measure": "2 tblsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        1
+      ]
+    },
+    "hummus": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53250",
+        "themealdb-53278"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Hummus",
+          "measure": "100g",
+          "count": 1
+        },
+        {
+          "raw": "Hummus",
+          "measure": "300g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.53,
+        10.58
+      ]
+    },
+    "lentil": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-52869"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "green red lentils",
+          "measure": "1 cups",
+          "count": 1
+        },
+        {
+          "raw": "Lentils",
+          "measure": "250g pack",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        8.82
+      ]
+    },
+    "mozzarella": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52987",
+        "themealdb-53140"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mozzarella",
+          "measure": "4 slices",
+          "count": 1
+        },
+        {
+          "raw": "Mozzarella",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.8,
+        7.05
+      ]
+    },
+    "mustard": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52775",
+        "themealdb-53035"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "mustard",
+          "measure": "1.5 teaspoons",
+          "count": 1
+        },
+        {
+          "raw": "Mustard",
+          "measure": "2 tbs",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        1
+      ]
+    },
+    "oregano": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52987",
+        "themealdb-53140"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dried Oregano",
+          "measure": "1/2 tbs",
+          "count": 1
+        },
+        {
+          "raw": "Oregano",
+          "measure": "1 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        0.5
+      ]
+    },
+    "peanut": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53232",
+        "themealdb-53573"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Peanuts",
+          "measure": "25g",
+          "count": 1
+        },
+        {
+          "raw": "Roasted Peanut",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.88,
+        2
+      ]
+    },
+    "pita bread": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53009",
+        "themealdb-53273"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Pita Bread",
+          "measure": "To serve",
+          "count": 1
+        },
+        {
+          "raw": "Pita Bread",
+          "measure": "1",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "red curry paste": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53204",
+        "themealdb-53205"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Thai Red Curry Paste",
+          "measure": "2 tblsp",
+          "count": 1
+        },
+        {
+          "raw": "Thai Red Curry Paste",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        1
+      ]
+    },
+    "red pepper": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53177",
+        "themealdb-53204"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Red Pepper",
+          "measure": "2",
+          "count": 1
+        },
+        {
+          "raw": "Red Pepper",
+          "measure": "1 chopped",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        2
+      ]
+    },
+    "sirloin steak": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "beef-broccoli",
+        "themealdb-53366"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sirloin steak",
+          "measure": "1 lb",
+          "count": 1
+        },
+        {
+          "raw": "sirloin steak strips",
+          "measure": "12 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        16
+      ]
+    },
+    "sour cream": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52819",
+        "themealdb-52987"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "sour cream",
+          "measure": "1 pot",
+          "count": 1
+        },
+        {
+          "raw": "Sour Cream",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        3
+      ]
+    },
+    "tahini": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52869",
+        "themealdb-53274"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tahini",
+          "measure": "50g",
+          "count": 1
+        },
+        {
+          "raw": "Tahini Paste",
+          "measure": "3  tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.5,
+        1.76
+      ]
+    },
+    "turmeric": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52806",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "turmeric",
+          "measure": "¼ tsp",
+          "count": 1
+        },
+        {
+          "raw": "Turmeric",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.04,
+        0.17
+      ]
+    },
+    "vegetable": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52772",
+        "themealdb-53250"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Raw Vegetables",
+          "measure": "150g",
+          "count": 1
+        },
+        {
+          "raw": "stir-fry vegetables",
+          "measure": "1 (12 oz.)",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        5.29
+      ]
+    },
+    "walnut": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53255",
+        "themealdb-53278"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Walnuts",
+          "measure": "25g",
+          "count": 1
+        },
+        {
+          "raw": "Walnuts",
+          "measure": "100g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.88,
+        3.53
+      ]
+    },
+    "white wine": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52823",
+        "themealdb-53302"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dry White Wine",
+          "measure": "500ml",
+          "count": 1
+        },
+        {
+          "raw": "white wine",
+          "measure": "125ml",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4.23,
+        16.91
+      ]
+    },
+    "white wine vinegar": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53081",
+        "themealdb-53250"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Vegan White Wine Vinegar",
+          "measure": "3  tablespoons",
+          "count": 1
+        },
+        {
+          "raw": "White Wine Vinegar",
+          "measure": "1/2 tbs",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.25,
+        1.5
+      ]
+    },
+    "worcestershire sauce": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-52871",
+        "themealdb-52884"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Worcestershire Sauce",
+          "measure": "1 tblsp",
+          "count": 1
+        },
+        {
+          "raw": "Worcestershire Sauce",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        0.5
+      ]
+    },
+    "yogurt": {
+      "occurrences": 2,
+      "recipeCount": 2,
+      "recipeIds": [
+        "themealdb-53107",
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Natural Yoghurt",
+          "measure": "200g",
+          "count": 1
+        },
+        {
+          "raw": "Natural Yoghurt",
+          "measure": "500g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.05,
+        17.64
+      ]
+    },
+    "apple cider vinegar": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53374"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Apple Cider Vinegar",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        0.33
+      ]
+    },
+    "asparagus": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52823"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "asparagus",
+          "measure": "100g tips blanched briefly in boiling water",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        7.05,
+        7.05
+      ]
+    },
+    "baking soda": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53036"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Bicarbonate Of Soda",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "beef broth": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53141"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Beef Stock",
+          "measure": "2 Litres",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        67.63,
+        67.63
+      ]
+    },
+    "bell pepper": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "sausage-peppers"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "bell peppers",
+          "measure": "2 ",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "black bean": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "black-bean-tacos"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "can black beans, rinsed",
+          "measure": "15 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        15,
+        15
+      ]
+    },
+    "bok choy": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53228"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Bok Choi",
+          "measure": "2 heads",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "breadcrumb": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53135"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Breadcrumbs",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.05,
+        7.05
+      ]
+    },
+    "buffalo sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "buffalo-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "buffalo wing sauce",
+          "measure": "6 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "butternut squash": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53236"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Butternut Squash",
+          "measure": "1/2",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "caesar dressing": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "kale-caesar"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Caesar dressing",
+          "measure": "6 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "cajun seasoning": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52819"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "cajun",
+          "measure": "2 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "caraway": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53313"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Caraway Seed",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "cavatappi": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "buffalo-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "cavatappi pasta",
+          "measure": "8 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8,
+        8
+      ]
+    },
+    "cayenne": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52819"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "cayenne pepper",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "chicken": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52831"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chicken",
+          "measure": "450 grams Boneless skin",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        15.87,
+        15.87
+      ]
+    },
+    "chicken sausage": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "sausage-peppers"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Italian chicken sausage",
+          "measure": "12 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        12
+      ]
+    },
+    "chicken wing": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53565"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chicken Wings",
+          "measure": "2 Lbs",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        32,
+        32
+      ]
+    },
+    "chili bean paste": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53374"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chilli Bean Paste",
+          "measure": "1 ½ tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.75,
+        0.75
+      ]
+    },
+    "cider": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53037"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Cider",
+          "measure": "100ml",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.38,
+        3.38
+      ]
+    },
+    "cinnamon": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53093"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Cinnamon",
+          "measure": "1 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "clotted cream": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52835"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Clotted Cream",
+          "measure": "227g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8.01,
+        8.01
+      ]
+    },
+    "coconut cream": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53205"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Coconut Cream",
+          "measure": "50g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.76,
+        1.76
+      ]
+    },
+    "coconut milk": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53204"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Coconut Milk",
+          "measure": "2 tblsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "corn tortilla": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "black-bean-tacos"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "small corn tortillas",
+          "measure": "6 ",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        6,
+        6
+      ]
+    },
+    "corned beef": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53096"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Corned Beef",
+          "measure": "3 Cups",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        9,
+        9
+      ]
+    },
+    "daikon": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Daikon Radish",
+          "measure": "1/2 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4,
+        4
+      ]
+    },
+    "dijon mustard": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "pork-apple"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Dijon mustard",
+          "measure": "2 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "fennel": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52959"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Fennel",
+          "measure": "2 medium",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "five spice": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53367"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chinese five spice powder",
+          "measure": "1/2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.08,
+        0.08
+      ]
+    },
+    "flour tortilla": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52819"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "flour tortilla",
+          "measure": "8",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        8,
+        8
+      ]
+    },
+    "garam masala": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52806"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "garam masala",
+          "measure": "¾ tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.13,
+        0.13
+      ]
+    },
+    "green chilli": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53206"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Green Chilli",
+          "measure": "1 chopped",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "green olive": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53140"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Green Olives",
+          "measure": "100g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3.53,
+        3.53
+      ]
+    },
+    "ham": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53035"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Ham",
+          "measure": "180g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6.35,
+        6.35
+      ]
+    },
+    "horseradish": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52822"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "horseradish",
+          "measure": "1 tbsp grated",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "hot sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53250"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Hotsauce",
+          "measure": "To serve",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "lasagna": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52775"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "lasagne sheets",
+          "measure": "10",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        30,
+        30
+      ]
+    },
+    "lemon juice": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53573"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Lemon Juice",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "lettuce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52819"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "little gem lettuce",
+          "measure": "2 shredded",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "mirin": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52871"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mirin",
+          "measure": "4 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "mulukhiyah": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53029"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mulukhiyah",
+          "measure": "800g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        28.22,
+        28.22
+      ]
+    },
+    "mushroom": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52955"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Mushrooms",
+          "measure": "1/3 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.67,
+        2.67
+      ]
+    },
+    "orange": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53400"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Orange",
+          "measure": "1 large",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "orzo": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "pesto-orzo"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "orzo pasta",
+          "measure": "8 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8,
+        8
+      ]
+    },
+    "oxtail": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52943"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Oxtail",
+          "measure": "450g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        15.87,
+        15.87
+      ]
+    },
+    "oyster sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53366"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Oyster Sauce",
+          "measure": "2 tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "papaya": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53573"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Green Papaya",
+          "measure": "1/2",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "parsley flake": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "lemon-caper"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "dried parsley flakes",
+          "measure": "1 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "pastry": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52877"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Shortcrust Pastry",
+          "measure": "450g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        15.87,
+        15.87
+      ]
+    },
+    "peanut butter": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52851"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Peanut Butter",
+          "measure": "5 tblsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2.5,
+        2.5
+      ]
+    },
+    "penne": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "tomato-spinach-pasta"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "penne pasta",
+          "measure": "8 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8,
+        8
+      ]
+    },
+    "pesto": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "pesto-orzo"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "basil pesto",
+          "measure": "4 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4,
+        4
+      ]
+    },
+    "pilchard": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52837"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Pilchards",
+          "measure": "425g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        14.99,
+        14.99
+      ]
+    },
+    "pumpkin": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53141"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Pumpkin",
+          "measure": "1 small",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "quinoa": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53011"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Quinoa",
+          "measure": "225g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.94,
+        7.94
+      ]
+    },
+    "radish": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Radish",
+          "measure": "50g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.76,
+        1.76
+      ]
+    },
+    "red pepper flake": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53168"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chilli Flakes",
+          "measure": "Sprinkling",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "rice noodle": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53232"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Rice Noodles",
+          "measure": "140g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        4.94,
+        4.94
+      ]
+    },
+    "rice vinegar": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Rice Vinegar",
+          "measure": "1/4 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "rosemary": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53041"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Rosemary",
+          "measure": "4 sprigs",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        12
+      ]
+    },
+    "rutabaga": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53037"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Swede",
+          "measure": "1/2",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "rye bread": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Rye Bread",
+          "measure": "2 sliced",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6,
+        6
+      ]
+    },
+    "sake": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52831"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sake",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "salsa": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52819"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "salsa",
+          "measure": "1 x 300ml",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10.14,
+        10.14
+      ]
+    },
+    "sardine": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53041"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sardines",
+          "measure": "8",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        24,
+        24
+      ]
+    },
+    "sauerkraut": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53577"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sauerkraut",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.05,
+        7.05
+      ]
+    },
+    "scotch bonnet": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52943"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Scotch Bonnet",
+          "measure": "1 chopped",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "sesame sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53369"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chinese Sesame Sauce",
+          "measure": "2 tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "sesame seed": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53369"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sesame Seed",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        0.33
+      ]
+    },
+    "shiitake mushroom": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52871"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Shiitake Mushrooms",
+          "measure": "10",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        30,
+        30
+      ]
+    },
+    "sichuan pepper": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53374"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sichuan Pepper",
+          "measure": "2 tsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.33,
+        0.33
+      ]
+    },
+    "silken tofu": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53369"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Silken Tofu",
+          "measure": "16 ounces",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        16,
+        16
+      ]
+    },
+    "snow pea": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53375"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Snow Peas",
+          "measure": "1/2 lb",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        16,
+        16
+      ]
+    },
+    "soy milk": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52775"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "soya milk",
+          "measure": "300ml",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10.14,
+        10.14
+      ]
+    },
+    "soybean": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53419"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Soya Bean",
+          "measure": "800g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        28.22,
+        28.22
+      ]
+    },
+    "squid": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53178"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Squid",
+          "measure": "300g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        10.58,
+        10.58
+      ]
+    },
+    "sriracha": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53501"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Sriracha",
+          "measure": "1 tablespoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.5,
+        0.5
+      ]
+    },
+    "stock cube": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53078"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Chicken Stock Cube",
+          "measure": "1",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "sweet chili sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53206"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "sweet chilli sauce",
+          "measure": "To serve",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "sweet potato": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "black-bean-tacos"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "sweet potato",
+          "measure": "12 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1.5,
+        1.5
+      ]
+    },
+    "tempeh": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53250"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tempeh",
+          "measure": "175g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        6.17,
+        6.17
+      ]
+    },
+    "tempura flour": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53419"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tempura Flour",
+          "measure": "2 tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "teriyaki sauce": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "teriyaki-tofu"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "teriyaki sauce",
+          "measure": "4 tbsp",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "thyme": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52943"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Fresh Thyme",
+          "measure": "1 chopped",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        3,
+        3
+      ]
+    },
+    "tofu": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "teriyaki-tofu"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "extra-firm tofu",
+          "measure": "14 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        14,
+        14
+      ]
+    },
+    "tortilla": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53107"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Tortillas",
+          "measure": "200g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        7.05,
+        7.05
+      ]
+    },
+    "turkey": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "turkey-meatballs"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "ground turkey",
+          "measure": "12 oz",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        12,
+        12
+      ]
+    },
+    "turnip": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53335"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Turnips",
+          "measure": "1 large",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "udon noodle": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52871"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Udon Noodles",
+          "measure": "250g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8.82,
+        8.82
+      ]
+    },
+    "vegan butter": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52775"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "vegan butter",
+          "measure": "35g",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        1.23,
+        1.23
+      ]
+    },
+    "vinegar": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52775"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "vinegar",
+          "measure": "1 teaspoon",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        0.17,
+        0.17
+      ]
+    },
+    "white vinegar": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53428"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "White Vinegar",
+          "measure": "4 tablespoons",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        2,
+        2
+      ]
+    },
+    "yellow pepper": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-52869"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Yellow Pepper",
+          "measure": "1 thinly sliced",
+          "count": 1
+        }
+      ],
+      "units": [
+        "count"
+      ],
+      "amountRange": [
+        1,
+        1
+      ]
+    },
+    "yellow split pea": {
+      "occurrences": 1,
+      "recipeCount": 1,
+      "recipeIds": [
+        "themealdb-53335"
+      ],
+      "surfaceForms": [
+        {
+          "raw": "Yellow Split Peas",
+          "measure": "1 cup",
+          "count": 1
+        }
+      ],
+      "units": [
+        "oz"
+      ],
+      "amountRange": [
+        8,
+        8
+      ]
+    }
+  },
+  "dropped": []
+}

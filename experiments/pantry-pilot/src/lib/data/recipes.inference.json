@@ -1,0 +1,786 @@
+{
+  "52772": {
+    "id": "52772",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 20,
+    "tag": "casserole dish",
+    "confidence": "high"
+  },
+  "52775": {
+    "id": "52775",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Vegan lasagna",
+    "confidence": "high"
+  },
+  "52794": {
+    "id": "52794",
+    "completeMeal": false,
+    "baseServings": 8,
+    "activeMinutes": 10,
+    "tag": "Vegan dessert",
+    "confidence": "medium"
+  },
+  "52806": {
+    "id": "52806",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Grilled Chicken",
+    "confidence": "high"
+  },
+  "52817": {
+    "id": "52817",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Eggplant dish",
+    "confidence": "high"
+  },
+  "52819": {
+    "id": "52819",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Fish tacos",
+    "confidence": "high"
+  },
+  "52822": {
+    "id": "52822",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Toad In The Hole",
+    "confidence": "high"
+  },
+  "52823": {
+    "id": "52823",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "salmon risotto",
+    "confidence": "high"
+  },
+  "52830": {
+    "id": "52830",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 30,
+    "tag": "taco night",
+    "confidence": "medium"
+  },
+  "52831": {
+    "id": "52831",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "crispy chicken",
+    "confidence": "high"
+  },
+  "52835": {
+    "id": "52835",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "Creamy Pasta",
+    "confidence": "high"
+  },
+  "52837": {
+    "id": "52837",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Pasta Dish",
+    "confidence": "medium"
+  },
+  "52850": {
+    "id": "52850",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Chicken couscous",
+    "confidence": "high"
+  },
+  "52851": {
+    "id": "52851",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Chicken curry",
+    "confidence": "high"
+  },
+  "52869": {
+    "id": "52869",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 12,
+    "tag": "Lentils with Tahini",
+    "confidence": "high"
+  },
+  "52871": {
+    "id": "52871",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "Yaki Udon",
+    "confidence": "high"
+  },
+  "52877": {
+    "id": "52877",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Lamb pie",
+    "confidence": "medium"
+  },
+  "52884": {
+    "id": "52884",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 30,
+    "tag": "Lamb casserole",
+    "confidence": "medium"
+  },
+  "52940": {
+    "id": "52940",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Stew Chicken",
+    "confidence": "high"
+  },
+  "52943": {
+    "id": "52943",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "comfort food",
+    "confidence": "high"
+  },
+  "52955": {
+    "id": "52955",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Soup",
+    "confidence": "high"
+  },
+  "52959": {
+    "id": "52959",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "baked salmon",
+    "confidence": "high"
+  },
+  "52960": {
+    "id": "52960",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "salmon salad",
+    "confidence": "high"
+  },
+  "52980": {
+    "id": "52980",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Stamppot",
+    "confidence": "medium"
+  },
+  "52987": {
+    "id": "52987",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Sandwiches",
+    "confidence": "high"
+  },
+  "52993": {
+    "id": "52993",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 25,
+    "tag": "Chicken dinner",
+    "confidence": "high"
+  },
+  "52994": {
+    "id": "52994",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 25,
+    "tag": "Skillet Pork Chops",
+    "confidence": "high"
+  },
+  "52997": {
+    "id": "52997",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "beef bowls",
+    "confidence": "medium"
+  },
+  "52999": {
+    "id": "52999",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Crispy Sausages",
+    "confidence": "medium"
+  },
+  "53006": {
+    "id": "53006",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "hearty casserole",
+    "confidence": "high"
+  },
+  "53009": {
+    "id": "53009",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Grilled lamb",
+    "confidence": "high"
+  },
+  "53011": {
+    "id": "53011",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "healthy salad",
+    "confidence": "high"
+  },
+  "53021": {
+    "id": "53021",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 30,
+    "tag": "cabbage rolls",
+    "confidence": "medium"
+  },
+  "53025": {
+    "id": "53025",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Bean Dish",
+    "confidence": "medium"
+  },
+  "53029": {
+    "id": "53029",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "stewed greens",
+    "confidence": "medium"
+  },
+  "53035": {
+    "id": "53035",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Ham colcannon",
+    "confidence": "medium"
+  },
+  "53036": {
+    "id": "53036",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Breakfast boxty",
+    "confidence": "medium"
+  },
+  "53037": {
+    "id": "53037",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 25,
+    "tag": "Pork casserole",
+    "confidence": "medium"
+  },
+  "53041": {
+    "id": "53041",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Grilled sardines",
+    "confidence": "medium"
+  },
+  "53044": {
+    "id": "53044",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Grilled Pork",
+    "confidence": "medium"
+  },
+  "53064": {
+    "id": "53064",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Pasta Dish",
+    "confidence": "high"
+  },
+  "53065": {
+    "id": "53065",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Sushi rolls",
+    "confidence": "medium"
+  },
+  "53068": {
+    "id": "53068",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "grilled kebabs",
+    "confidence": "medium"
+  },
+  "53069": {
+    "id": "53069",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "beef stir-fry",
+    "confidence": "medium"
+  },
+  "53078": {
+    "id": "53078",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Beetroot soup",
+    "confidence": "high"
+  },
+  "53081": {
+    "id": "53081",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Potato salad",
+    "confidence": "medium"
+  },
+  "53092": {
+    "id": "53092",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 10,
+    "tag": "Green Beans",
+    "confidence": "medium"
+  },
+  "53093": {
+    "id": "53093",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Pasta dish",
+    "confidence": "high"
+  },
+  "53096": {
+    "id": "53096",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "hearty beef",
+    "confidence": "high"
+  },
+  "53105": {
+    "id": "53105",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 20,
+    "tag": "barbecue chicken",
+    "confidence": "medium"
+  },
+  "53107": {
+    "id": "53107",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Avocado dip",
+    "confidence": "medium"
+  },
+  "53115": {
+    "id": "53115",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Onion Pickle",
+    "confidence": "medium"
+  },
+  "53125": {
+    "id": "53125",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "beef patties",
+    "confidence": "medium"
+  },
+  "53135": {
+    "id": "53135",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "breaded cutlets",
+    "confidence": "high"
+  },
+  "53140": {
+    "id": "53140",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "grilled steak",
+    "confidence": "medium"
+  },
+  "53141": {
+    "id": "53141",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 30,
+    "tag": "hearty stew",
+    "confidence": "medium"
+  },
+  "53168": {
+    "id": "53168",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Chorizo soup",
+    "confidence": "high"
+  },
+  "53177": {
+    "id": "53177",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Spaghetti Dish",
+    "confidence": "high"
+  },
+  "53178": {
+    "id": "53178",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "fried calamari",
+    "confidence": "medium"
+  },
+  "53190": {
+    "id": "53190",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "Dumpling Dish",
+    "confidence": "medium"
+  },
+  "53202": {
+    "id": "53202",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 50,
+    "tag": "steamed fish",
+    "confidence": "medium"
+  },
+  "53204": {
+    "id": "53204",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "grilled kebabs",
+    "confidence": "medium"
+  },
+  "53205": {
+    "id": "53205",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Prawn curry",
+    "confidence": "high"
+  },
+  "53206": {
+    "id": "53206",
+    "completeMeal": true,
+    "baseServings": 3,
+    "activeMinutes": 15,
+    "tag": "spicy cakes",
+    "confidence": "medium"
+  },
+  "53218": {
+    "id": "53218",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Shawarma",
+    "confidence": "medium"
+  },
+  "53228": {
+    "id": "53228",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "Caramel trout",
+    "confidence": "high"
+  },
+  "53232": {
+    "id": "53232",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Salad",
+    "confidence": "high"
+  },
+  "53236": {
+    "id": "53236",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 18,
+    "tag": "veggie hotpot",
+    "confidence": "high"
+  },
+  "53247": {
+    "id": "53247",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 15,
+    "tag": "sizzled fish",
+    "confidence": "high"
+  },
+  "53250": {
+    "id": "53250",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Vegan sandwich",
+    "confidence": "high"
+  },
+  "53255": {
+    "id": "53255",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "spicy aubergine",
+    "confidence": "high"
+  },
+  "53267": {
+    "id": "53267",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "couscous salad",
+    "confidence": "high"
+  },
+  "53273": {
+    "id": "53273",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 20,
+    "tag": "Roasted Aubergine",
+    "confidence": "high"
+  },
+  "53274": {
+    "id": "53274",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Griddled aubergines",
+    "confidence": "medium"
+  },
+  "53275": {
+    "id": "53275",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "Sweet potato",
+    "confidence": "medium"
+  },
+  "53278": {
+    "id": "53278",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "grilled aubergine",
+    "confidence": "high"
+  },
+  "53297": {
+    "id": "53297",
+    "completeMeal": false,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "fresh salad",
+    "confidence": "high"
+  },
+  "53302": {
+    "id": "53302",
+    "completeMeal": true,
+    "baseServings": 8,
+    "activeMinutes": 30,
+    "tag": "slow-roasted ham",
+    "confidence": "medium"
+  },
+  "53309": {
+    "id": "53309",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 10,
+    "tag": "Cucumber salad",
+    "confidence": "medium"
+  },
+  "53312": {
+    "id": "53312",
+    "completeMeal": false,
+    "baseServings": 6,
+    "activeMinutes": 10,
+    "tag": "Cabbage Slaw",
+    "confidence": "medium"
+  },
+  "53313": {
+    "id": "53313",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "Beetroot latkes",
+    "confidence": "medium"
+  },
+  "53335": {
+    "id": "53335",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 30,
+    "tag": "hearty stew",
+    "confidence": "medium"
+  },
+  "53340": {
+    "id": "53340",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 20,
+    "tag": "vegetable soup",
+    "confidence": "high"
+  },
+  "53366": {
+    "id": "53366",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 15,
+    "tag": "quick stir-fry",
+    "confidence": "high"
+  },
+  "53367": {
+    "id": "53367",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "fried rice",
+    "confidence": "high"
+  },
+  "53369": {
+    "id": "53369",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 10,
+    "tag": "Silken tofu",
+    "confidence": "high"
+  },
+  "53374": {
+    "id": "53374",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "Spicy eggplant",
+    "confidence": "high"
+  },
+  "53375": {
+    "id": "53375",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 10,
+    "tag": "quick shrimp",
+    "confidence": "high"
+  },
+  "53400": {
+    "id": "53400",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Lamb and rice",
+    "confidence": "medium"
+  },
+  "53419": {
+    "id": "53419",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 30,
+    "tag": "Crispy fish",
+    "confidence": "medium"
+  },
+  "53428": {
+    "id": "53428",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 10,
+    "tag": "Grilled prawns",
+    "confidence": "high"
+  },
+  "53437": {
+    "id": "53437",
+    "completeMeal": true,
+    "baseServings": 6,
+    "activeMinutes": 15,
+    "tag": "Roasted lamb",
+    "confidence": "low"
+  },
+  "53443": {
+    "id": "53443",
+    "completeMeal": false,
+    "baseServings": 8,
+    "activeMinutes": 20,
+    "tag": "grilled skewers",
+    "confidence": "medium"
+  },
+  "53480": {
+    "id": "53480",
+    "completeMeal": false,
+    "baseServings": 4,
+    "activeMinutes": 10,
+    "tag": "Green Sauce",
+    "confidence": "high"
+  },
+  "53501": {
+    "id": "53501",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "Sandwich",
+    "confidence": "high"
+  },
+  "53565": {
+    "id": "53565",
+    "completeMeal": true,
+    "baseServings": 4,
+    "activeMinutes": 25,
+    "tag": "Fried Chicken",
+    "confidence": "medium"
+  },
+  "53573": {
+    "id": "53573",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "Fresh salad",
+    "confidence": "high"
+  },
+  "53577": {
+    "id": "53577",
+    "completeMeal": true,
+    "baseServings": 2,
+    "activeMinutes": 15,
+    "tag": "Fish salad",
+    "confidence": "medium"
+  }
+}

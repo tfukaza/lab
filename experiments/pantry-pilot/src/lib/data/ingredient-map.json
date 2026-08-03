@@ -1,0 +1,648 @@
+{
+  "note": "PROPOSED raw ingredient string -> canonical. The importer resolves by exact lowercased lookup here. No regex, no inference at import time.",
+  "generatedAt": "2026-08-02T01:13:45.351Z",
+  "model": "openai/gpt-4o-mini",
+  "count": 308,
+  "lowConfidence": [
+    {
+      "raw": "Pepper",
+      "canonical": "black pepper",
+      "note": "Ambiguous; could refer to black pepper or bell pepper."
+    },
+    {
+      "raw": "Greek Yogurt",
+      "canonical": "yogurt",
+      "note": "Greek yogurt is a specific type of yogurt."
+    },
+    {
+      "raw": "plain Greek yogurt",
+      "canonical": "yogurt",
+      "note": "Plain Greek yogurt is a specific type of yogurt."
+    },
+    {
+      "raw": "Red Chilli",
+      "canonical": "jalapeno",
+      "note": "Red chilli is ambiguous; could refer to a specific type of chili."
+    },
+    {
+      "raw": "Flour",
+      "canonical": "flour",
+      "note": "Flour is ambiguous; could refer to all-purpose flour."
+    },
+    {
+      "raw": "Plain Flour",
+      "canonical": "flour",
+      "note": "Plain flour is ambiguous; could refer to all-purpose flour."
+    },
+    {
+      "raw": "Caster Sugar",
+      "canonical": "sugar",
+      "note": "Caster sugar is a specific type of sugar."
+    },
+    {
+      "raw": "Granulated sugar",
+      "canonical": "sugar",
+      "note": "Granulated sugar is a specific type of sugar."
+    },
+    {
+      "raw": "Sugar",
+      "canonical": "sugar",
+      "note": "Sugar is ambiguous; could refer to any type of sugar."
+    },
+    {
+      "raw": "Rice",
+      "canonical": "brown rice",
+      "note": "ambiguous, could be brown or white rice."
+    },
+    {
+      "raw": "Baguette",
+      "canonical": "bread",
+      "note": "Is this a specific type of bread or a general term?"
+    },
+    {
+      "raw": "Broad Beans",
+      "canonical": "pea",
+      "note": "Broad beans are different from peas; should they be distinct?"
+    },
+    {
+      "raw": "Brown Sugar",
+      "canonical": "sugar",
+      "note": "Is this a specific type of sugar or a general term?"
+    },
+    {
+      "raw": "Crusty Bread",
+      "canonical": "bread",
+      "note": "Is this a specific type of bread or a general term?"
+    },
+    {
+      "raw": "Dried Apricots",
+      "canonical": "apricot",
+      "note": "Should dried apricots be distinct from fresh apricots?"
+    },
+    {
+      "raw": "Dry sherry",
+      "canonical": "sherry",
+      "note": "Is this a specific type of sherry or a general term?"
+    },
+    {
+      "raw": "Golden Caster Sugar",
+      "canonical": "sugar",
+      "note": "Is this a specific type of sugar or a general term?"
+    },
+    {
+      "raw": "Jasmine Rice",
+      "canonical": "rice",
+      "note": "Should jasmine rice be distinct from other types of rice?"
+    },
+    {
+      "raw": "Oil",
+      "canonical": "cooking oil",
+      "note": "Is this a specific type of oil or a general term?"
+    },
+    {
+      "raw": "Breadcrumbs",
+      "canonical": "bread",
+      "note": "Ambiguous: could refer to bread crumbs or bread."
+    },
+    {
+      "raw": "Bryndza cheese",
+      "canonical": "cheese",
+      "note": "Specific cheese not in vocabulary."
+    },
+    {
+      "raw": "Cannellini Beans",
+      "canonical": "cannellini bean",
+      "note": "Specific bean not in vocabulary."
+    },
+    {
+      "raw": "cannellini beans, drained",
+      "canonical": "cannellini bean",
+      "note": "Specific bean not in vocabulary."
+    },
+    {
+      "raw": "Caraway Seed",
+      "canonical": "caraway",
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "cavatappi pasta",
+      "canonical": "cavatappi",
+      "note": "specific pasta type not in existing vocabulary"
+    },
+    {
+      "raw": "Chicken",
+      "canonical": "chicken breast",
+      "note": "ambiguous; could refer to various chicken cuts"
+    },
+    {
+      "raw": "Chicken Stock Cube",
+      "canonical": "chicken broth",
+      "note": "ambiguous; could refer to broth or stock"
+    },
+    {
+      "raw": "Chicken Wings",
+      "canonical": "chicken",
+      "note": "ambiguous; refers to a specific cut of chicken"
+    },
+    {
+      "raw": "Chilli Bean Paste",
+      "canonical": "chili bean paste",
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Chilli Flakes",
+      "canonical": "red pepper flake",
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "chilli powder",
+      "canonical": "chili powder",
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "Chinese five spice powder",
+      "canonical": "five spice",
+      "note": "specific spice blend not in existing vocabulary"
+    },
+    {
+      "raw": "Chinese Sesame Sauce",
+      "canonical": "sesame sauce",
+      "note": "specific sauce not in existing vocabulary"
+    },
+    {
+      "raw": "Cider",
+      "canonical": "cider",
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Clotted Cream",
+      "canonical": "heavy cream",
+      "note": "ambiguous; could refer to a specific cream type"
+    },
+    {
+      "raw": "Corned Beef",
+      "canonical": "beef",
+      "note": "ambiguous; refers to a specific preparation of beef"
+    },
+    {
+      "raw": "Daikon Radish",
+      "canonical": "daikon",
+      "note": "specific type of radish not in existing vocabulary"
+    },
+    {
+      "raw": "Dijon mustard",
+      "canonical": "mustard",
+      "note": "specific mustard type not in existing vocabulary"
+    },
+    {
+      "raw": "Double Cream",
+      "canonical": "heavy cream",
+      "note": "ambiguous; could refer to a specific cream type"
+    },
+    {
+      "raw": "dried parsley flakes",
+      "canonical": "parsley",
+      "note": "ambiguous; refers to a specific preparation of parsley"
+    },
+    {
+      "raw": "Dry White Wine",
+      "canonical": "white wine",
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Egg White",
+      "canonical": "egg",
+      "note": "ambiguous; refers to a specific part of the egg"
+    },
+    {
+      "raw": "extra-firm tofu",
+      "canonical": "tofu",
+      "note": "specific type of tofu not in existing vocabulary"
+    },
+    {
+      "raw": "Fish fillet",
+      "canonical": "fish",
+      "note": "ambiguous; could refer to various types of fish"
+    },
+    {
+      "raw": "Floury Potatoes",
+      "canonical": "potato",
+      "note": "ambiguous; refers to a specific type of potato"
+    },
+    {
+      "raw": "Green Chilli",
+      "canonical": "jalapeno",
+      "note": "Ambiguous: could refer to a green chili pepper or a specific variety."
+    },
+    {
+      "raw": "Green Olives",
+      "canonical": "black olive",
+      "note": "Ambiguous: green olives are a different product from black olives."
+    },
+    {
+      "raw": "ground turkey",
+      "canonical": "turkey",
+      "note": "Ambiguous: ground turkey is a specific form of turkey."
+    },
+    {
+      "raw": "Italian chicken sausage",
+      "canonical": "chicken sausage",
+      "note": "Ambiguous: specific type of chicken sausage."
+    },
+    {
+      "raw": "Lamb Kidney",
+      "canonical": "lamb",
+      "note": "Ambiguous: specific organ meat."
+    },
+    {
+      "raw": "Lamb Leg",
+      "canonical": "lamb",
+      "note": "Ambiguous: specific cut of lamb."
+    },
+    {
+      "raw": "Lamb Shoulder",
+      "canonical": "lamb",
+      "note": "Ambiguous: specific cut of lamb."
+    },
+    {
+      "raw": "little gem lettuce",
+      "canonical": "lettuce",
+      "note": "Ambiguous: specific type of lettuce."
+    },
+    {
+      "raw": "Mushrooms",
+      "canonical": "mushroom",
+      "note": "Ambiguous: could refer to a specific type of mushroom."
+    },
+    {
+      "raw": "New Potatoes",
+      "canonical": "potato",
+      "note": "Ambiguous: specific type of potato."
+    },
+    {
+      "raw": "Oxtail",
+      "canonical": "beef",
+      "note": "Ambiguous: specific cut of beef."
+    },
+    {
+      "raw": "Peanuts",
+      "canonical": "peanut",
+      "note": "Ambiguous: could refer to a specific type of peanut."
+    },
+    {
+      "raw": "Pilchards",
+      "canonical": "fish",
+      "note": "Ambiguous: specific type of fish."
+    },
+    {
+      "raw": "Raw Vegetables",
+      "canonical": "vegetable",
+      "note": "Ambiguous raw vegetables; specify type."
+    },
+    {
+      "raw": "Shiitake Mushrooms",
+      "canonical": "mushroom",
+      "note": "Ambiguous; specify type of mushroom."
+    },
+    {
+      "raw": "Shortcrust Pastry",
+      "canonical": "pastry",
+      "note": "Ambiguous; specify type of pastry."
+    },
+    {
+      "raw": "Sirloin steak",
+      "canonical": "beef",
+      "note": "Ambiguous; specify if it's a cut of beef."
+    },
+    {
+      "raw": "sirloin steak strips",
+      "canonical": "beef",
+      "note": "Ambiguous; specify if it's a cut of beef."
+    },
+    {
+      "raw": "stir-fry vegetables",
+      "canonical": "vegetable",
+      "note": "ambiguous, could refer to a mix of vegetables."
+    },
+    {
+      "raw": "vinegar",
+      "canonical": "vinegar",
+      "note": "ambiguous, could refer to any type of vinegar."
+    },
+    {
+      "raw": "white fish",
+      "canonical": "fish",
+      "note": "ambiguous, could refer to various types of white fish."
+    }
+  ],
+  "map": {
+    "garlic": "garlic",
+    "garlic clove": "garlic",
+    "minced garlic": "garlic",
+    "lemon": "lemon",
+    "lemons": "lemon",
+    "chopped onion": "onion",
+    "onion": "onion",
+    "onions": "onion",
+    "yellow onion": "yellow onion",
+    "extra virgin olive oil": "olive oil",
+    "olive oil": "olive oil",
+    "rapeseed oil": "cooking oil",
+    "salt": "salt",
+    "sunflower oil": "cooking oil",
+    "vegetable oil": "cooking oil",
+    "green onions": "green onion",
+    "scallions": "green onion",
+    "spring onions": "green onion",
+    "fresh ginger": "ginger",
+    "ginger": "ginger",
+    "ground ginger": "ginger",
+    "soy sauce": "soy sauce",
+    "black pepper": "black pepper",
+    "butter": "butter",
+    "pepper": "black pepper",
+    "cherry tomatoes": "grape tomato",
+    "grape tomatoes": "grape tomato",
+    "baby carrots": "carrot",
+    "carrots": "carrot",
+    "chicken broth": "chicken broth",
+    "chicken stock": "chicken broth",
+    "potatoes": "potato",
+    "boneless skinless chicken breasts": "chicken breast",
+    "chicken breast": "chicken breast",
+    "chicken breast cutlets": "chicken breast",
+    "chicken breasts": "chicken breast",
+    "diced chicken breast": "chicken breast",
+    "cilantro": "cilantro",
+    "coriander": "cilantro",
+    "coriander leaves": "cilantro",
+    "egg": "egg",
+    "eggs": "egg",
+    "greek yogurt": "greek yogurt",
+    "plain greek yogurt": "greek yogurt",
+    "red chilli": "red chilli",
+    "water": "water",
+    "grated parmesan": "parmesan",
+    "parmesan": "parmesan",
+    "parmesan cheese": "parmesan",
+    "parsley": "parsley",
+    "beef": "beef",
+    "cornstarch": "cornstarch",
+    "flour": "flour",
+    "ground beef": "ground beef",
+    "mint": "mint",
+    "plain flour": "flour",
+    "caster sugar": "sugar",
+    "dill": "dill",
+    "dried dill": "dill",
+    "fresh dill": "dill",
+    "granulated sugar": "sugar",
+    "sugar": "sugar",
+    "aubergine": "eggplant",
+    "brown rice": "brown rice",
+    "cucumber": "cucumber",
+    "cumin": "cumin",
+    "ground cumin": "cumin",
+    "lime": "lime",
+    "avocado": "avocado",
+    "chickpeas": "chickpea",
+    "chopped fresh kale": "kale",
+    "chopped kale": "kale",
+    "honey": "honey",
+    "kale": "kale",
+    "red onions": "red onion",
+    "sesame seed oil": "sesame oil",
+    "bacon": "bacon",
+    "boneless skinless chicken thighs": "chicken thigh",
+    "cabbage": "cabbage",
+    "chicken thighs": "chicken thigh",
+    "couscous": "couscous",
+    "crushed tomatoes": "crushed tomato",
+    "green beans": "green bean",
+    "king prawns": "shrimp",
+    "milk": "milk",
+    "peas": "pea",
+    "peeled shrimp": "shrimp",
+    "prawns": "shrimp",
+    "rice": "white rice",
+    "shrimp": "shrimp",
+    "tomato": "tomato",
+    "vegetable stock": "vegetable stock",
+    "baby potatoes": "baby potato",
+    "balsamic vinegar": "balsamic vinegar",
+    "black olives": "black olive",
+    "heavy cream": "heavy cream",
+    "mayonnaise": "mayonnaise",
+    "nutmeg": "nutmeg",
+    "paprika": "paprika",
+    "salmon": "salmon",
+    "sausages": "sausage",
+    "spaghetti": "spaghetti",
+    "tomato puree": "tomato paste",
+    "tomato sauce": "tomato sauce",
+    "apples": "apple",
+    "baby spinach": "spinach",
+    "baguette": "bread",
+    "bay leaf": "bay leaf",
+    "beetroot": "beet",
+    "bread": "bread",
+    "broad beans": "broad bean",
+    "broccoli": "broccoli",
+    "broccoli florets": "broccoli",
+    "brown sugar": "brown sugar",
+    "capers": "caper",
+    "chives": "chive",
+    "chorizo": "chorizo",
+    "corn flour": "cornstarch",
+    "courgettes": "zucchini",
+    "crusty bread": "bread",
+    "dried apricots": "dried apricot",
+    "dried oregano": "oregano",
+    "dry sherry": "sherry",
+    "egg plants": "eggplant",
+    "feta cheese": "feta",
+    "fettuccine": "fettuccine",
+    "fish sauce": "fish sauce",
+    "fresh baby spinach": "spinach",
+    "goats cheese": "goat cheese",
+    "golden caster sugar": "sugar",
+    "harissa spice": "harissa",
+    "hummus": "hummus",
+    "jasmine rice": "white rice",
+    "kosher salt": "salt",
+    "lamb": "lamb",
+    "mozzarella": "mozzarella",
+    "mustard": "mustard",
+    "natural yoghurt": "yogurt",
+    "of fresh parsley": "parsley",
+    "oil": "cooking oil",
+    "oregano": "oregano",
+    "peanut oil": "cooking oil",
+    "pita bread": "pita bread",
+    "red pepper": "red pepper",
+    "rocket": "arugula",
+    "shallots": "shallot",
+    "sour cream": "sour cream",
+    "spinach": "spinach",
+    "thai red curry paste": "red curry paste",
+    "tinned tomatos": "crushed tomato",
+    "turmeric": "turmeric",
+    "walnuts": "walnut",
+    "worcestershire sauce": "worcestershire sauce",
+    "zucchini": "zucchini",
+    "apple cider vinegar": "apple cider vinegar",
+    "asparagus": "asparagus",
+    "baby new potatoes": "baby potato",
+    "basil pesto": "pesto",
+    "bay leaves": "bay leaf",
+    "beef cutlet": "beef",
+    "beef flank steak": "beef",
+    "beef stock": "beef broth",
+    "bell peppers": "bell pepper",
+    "bicarbonate of soda": "baking soda",
+    "bok choi": "bok choy",
+    "breadcrumbs": "breadcrumb",
+    "bryndza cheese": "feta",
+    "buffalo wing sauce": "buffalo sauce",
+    "butternut squash": "butternut squash",
+    "caesar dressing": "caesar dressing",
+    "cajun": "cajun seasoning",
+    "can black beans, rinsed": "black bean",
+    "canned chickpeas, drained": "chickpea",
+    "cannellini beans": "cannellini bean",
+    "cannellini beans, drained": "cannellini bean",
+    "canola oil": "cooking oil",
+    "caraway seed": "caraway",
+    "carrots, thinly sliced": "carrot",
+    "cavatappi pasta": "cavatappi",
+    "cayenne pepper": "cayenne",
+    "chicken": "chicken",
+    "chicken stock cube": "stock cube",
+    "chicken wings": "chicken wing",
+    "chilli bean paste": "chili bean paste",
+    "chilli flakes": "red pepper flake",
+    "chilli powder": "chili powder",
+    "chinese five spice powder": "five spice",
+    "chinese sesame sauce": "sesame sauce",
+    "cider": "cider",
+    "cilantro leaves": "cilantro",
+    "cinnamon": "cinnamon",
+    "clotted cream": "clotted cream",
+    "coconut cream": "coconut cream",
+    "coconut milk": "coconut milk",
+    "corned beef": "corned beef",
+    "cumin seeds": "cumin",
+    "daikon radish": "daikon",
+    "dijon mustard": "dijon mustard",
+    "double cream": "heavy cream",
+    "dried parsley flakes": "parsley flake",
+    "dry white wine": "white wine",
+    "egg white": "egg",
+    "extra-firm tofu": "tofu",
+    "fennel": "fennel",
+    "feta": "feta",
+    "fish fillet": "fish",
+    "flour tortilla": "flour tortilla",
+    "floury potatoes": "potato",
+    "fresh ginger, grated": "ginger",
+    "fresh thyme": "thyme",
+    "freshly chopped parsley": "parsley",
+    "garam masala": "garam masala",
+    "green chilli": "green chilli",
+    "green olives": "green olive",
+    "green papaya": "papaya",
+    "green red lentils": "lentil",
+    "ground turkey": "turkey",
+    "half a red onion": "red onion",
+    "ham": "ham",
+    "high heat cooking oil": "cooking oil",
+    "horseradish": "horseradish",
+    "hot chilli powder": "chili powder",
+    "hotsauce": "hot sauce",
+    "italian chicken sausage": "chicken sausage",
+    "lamb kidney": "lamb",
+    "lamb leg": "lamb",
+    "lamb shoulder": "lamb",
+    "lasagne sheets": "lasagna",
+    "lemon juice": "lemon juice",
+    "lentils": "lentil",
+    "little gem lettuce": "lettuce",
+    "long-grain brown rice": "brown rice",
+    "mirin": "mirin",
+    "mulukhiyah": "mulukhiyah",
+    "mushrooms": "mushroom",
+    "new potatoes": "baby potato",
+    "of scallions": "green onion",
+    "orange": "orange",
+    "orzo pasta": "orzo",
+    "oxtail": "oxtail",
+    "oyster sauce": "oyster sauce",
+    "peanut butter": "peanut butter",
+    "peanuts": "peanut",
+    "penne pasta": "penne",
+    "pilchards": "pilchard",
+    "pork": "pork",
+    "pork chops": "pork",
+    "pork shoulder": "pork",
+    "pork tenderloin": "pork",
+    "potato starch": "cornstarch",
+    "pumpkin": "pumpkin",
+    "quinoa": "quinoa",
+    "radish": "radish",
+    "rainbow trout": "fish",
+    "raw frozen prawns": "shrimp",
+    "raw vegetables": "vegetable",
+    "rice noodles": "rice noodle",
+    "rice vinegar": "rice vinegar",
+    "roasted peanut": "peanut",
+    "rosemary": "rosemary",
+    "rye bread": "rye bread",
+    "sake": "sake",
+    "salmon fillets": "salmon",
+    "salsa": "salsa",
+    "sardines": "sardine",
+    "sauerkraut": "sauerkraut",
+    "savoy cabbage": "cabbage",
+    "scotch bonnet": "scotch bonnet",
+    "sea bass fillets": "fish",
+    "sea salt": "salt",
+    "sesame oil": "sesame oil",
+    "sesame seed": "sesame seed",
+    "shiitake mushrooms": "shiitake mushroom",
+    "shortcrust pastry": "pastry",
+    "shredded parmesan": "parmesan",
+    "sichuan pepper": "sichuan pepper",
+    "silken tofu": "silken tofu",
+    "sirloin steak": "sirloin steak",
+    "sirloin steak strips": "sirloin steak",
+    "small corn tortillas": "corn tortilla",
+    "smoked haddock": "fish",
+    "snow peas": "snow pea",
+    "soya bean": "soybean",
+    "soya milk": "soy milk",
+    "squid": "squid",
+    "sriracha": "sriracha",
+    "stir-fry vegetables": "vegetable",
+    "swede": "rutabaga",
+    "sweet chilli sauce": "sweet chili sauce",
+    "sweet potato": "sweet potato",
+    "tahini": "tahini",
+    "tahini paste": "tahini",
+    "tempeh": "tempeh",
+    "tempura flour": "tempura flour",
+    "teriyaki sauce": "teriyaki sauce",
+    "tortillas": "tortilla",
+    "turnips": "turnip",
+    "udon noodles": "udon noodle",
+    "unsalted butter": "butter",
+    "vegan butter": "vegan butter",
+    "vegan white wine vinegar": "white wine vinegar",
+    "vinegar": "vinegar",
+    "white fish": "fish",
+    "white vinegar": "white vinegar",
+    "white wine": "white wine",
+    "white wine vinegar": "white wine vinegar",
+    "yellow pepper": "yellow pepper",
+    "yellow split peas": "yellow split pea"
+  }
+}

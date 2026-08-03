@@ -1,0 +1,4228 @@
+{
+  "note": "PROPOSED DoorDash item ids. Adjudicate every _review block and DELETE it, then rename to ingredient-skus.json. Nothing here reaches a cart until it is reviewed and committed.",
+  "generatedAt": "2026-08-02T03:45:59.466Z",
+  "mode": "mock",
+  "storeId": 1741309,
+  "counts": {
+    "total": 204,
+    "resolved": 0,
+    "flagged": 204,
+    "unresolved": 198
+  },
+  "skus": [
+    {
+      "canonical": "apple",
+      "label": "apple",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"apple\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "apple cider vinegar",
+      "label": "apple cider vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"apple cider vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "arugula",
+      "label": "rocket",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"arugula\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "asparagus",
+      "label": "asparagus",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"asparagus\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "avocado",
+      "label": "avocado",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"avocado\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "baby potato",
+      "label": "Baby potatoes",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"baby potato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "bacon",
+      "label": "bacon",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"bacon\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "baking soda",
+      "label": "bicarbonate of soda",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"baking soda\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "balsamic vinegar",
+      "label": "balsamic vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"balsamic vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "bay leaf",
+      "label": "Bay Leaf",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"bay leaf\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "beef",
+      "label": "beef",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"beef\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "beef broth",
+      "label": "beef broth",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"beef broth\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "beet",
+      "label": "Beetroot",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"beet\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "bell pepper",
+      "label": "bell pepper",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"bell pepper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "black bean",
+      "label": "can black beans, rinsed",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"black bean\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "black olive",
+      "label": "black olive",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"black olive\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "bok choy",
+      "label": "bok choi",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"bok choy\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "bread",
+      "label": "Baguette",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"bread\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "breadcrumb",
+      "label": "Breadcrumbs",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"breadcrumb\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "broad bean",
+      "label": "Broad beans",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"broad bean\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "broccoli",
+      "label": "Broccoli",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"broccoli\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "brown rice",
+      "label": "brown rice",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": "11849703150",
+      "itemName": "Dynasty Jasmine Brown Rice (32 oz)",
+      "price": 6.99,
+      "quantityDisplay": "32 oz",
+      "parsedSize": 32,
+      "parsedUnit": "oz",
+      "confidence": 81,
+      "alternatives": [
+        {
+          "itemId": "21137758431",
+          "itemName": "O Organics Brown Basmati Rice (32 oz)",
+          "price": 7.99,
+          "quantityDisplay": "32 oz",
+          "score": 75
+        },
+        {
+          "itemId": "14066884803",
+          "itemName": "Signature Select Whole Grain Long Grain Brown Rice (32 oz)",
+          "price": 3.49,
+          "quantityDisplay": "32 oz",
+          "score": 69
+        },
+        {
+          "itemId": "11562404459",
+          "itemName": "Signature Select Whole Grain Long Grain Brown Rice (16 oz)",
+          "price": 2.39,
+          "quantityDisplay": "16 oz",
+          "score": 69
+        }
+      ],
+      "_review": [
+        {
+          "reason": "AMBIGUOUS",
+          "question": "\"Dynasty Jasmine Brown Rice (32 oz)\" vs \"O Organics Brown Basmati Rice (32 oz)\" — scores within 10."
+        },
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"Dynasty Jasmine Brown Rice (32 oz)\" adds 4 words (dynasty, jasmine, 32, oz) — is it really brown rice?"
+        }
+      ]
+    },
+    {
+      "canonical": "brown sugar",
+      "label": "Brown sugar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"brown sugar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "buffalo sauce",
+      "label": "buffalo sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"buffalo sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "butter",
+      "label": "butter",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"butter\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "butternut squash",
+      "label": "butternut squash",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"butternut squash\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cabbage",
+      "label": "cabbage",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cabbage\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "caesar dressing",
+      "label": "caesar dressing",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"caesar dressing\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cajun seasoning",
+      "label": "cajun",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cajun seasoning\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cannellini bean",
+      "label": "cannellini beans",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cannellini bean\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "caper",
+      "label": "caper",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"caper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "caraway",
+      "label": "caraway seed",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"caraway\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "carrot",
+      "label": "carrot",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"carrot\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cavatappi",
+      "label": "cavatappi pasta",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cavatappi\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cayenne",
+      "label": "cayenne pepper",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cayenne\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chicken",
+      "label": "chicken",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chicken\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chicken breast",
+      "label": "chicken breast",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": "17716918931",
+      "itemName": "Boneless Skinless Chicken Breast Pack",
+      "price": 8.82,
+      "quantityDisplay": "Est 2.95lb",
+      "parsedSize": 47.2,
+      "parsedUnit": "oz",
+      "confidence": 87,
+      "alternatives": [
+        {
+          "itemId": "25124212970",
+          "itemName": "Boneless Skinless Chicken Breast (each)",
+          "price": 2.96,
+          "quantityDisplay": "Est 0.99lb",
+          "score": 87
+        },
+        {
+          "itemId": "18808977164",
+          "itemName": "Chicken Breast Boneless Skinless (pack)",
+          "price": 12.08,
+          "quantityDisplay": "Est 2.42lb",
+          "score": 87
+        },
+        {
+          "itemId": "23187601521",
+          "itemName": "Halal Boneless Skinless Chicken Breast Pack",
+          "price": 12.86,
+          "quantityDisplay": "Est 1.43lb",
+          "score": 81
+        }
+      ],
+      "_review": [
+        {
+          "reason": "AMBIGUOUS",
+          "question": "\"Boneless Skinless Chicken Breast Pack\" vs \"Boneless Skinless Chicken Breast (each)\" — scores within 10."
+        },
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"Boneless Skinless Chicken Breast Pack\" adds 3 words (boneless, skinless, pack) — is it really chicken breast?"
+        }
+      ]
+    },
+    {
+      "canonical": "chicken broth",
+      "label": "chicken broth",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chicken broth\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chicken sausage",
+      "label": "chicken sausage",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chicken sausage\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chicken thigh",
+      "label": "chicken thigh",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chicken thigh\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chicken wing",
+      "label": "Chicken wings",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chicken wing\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chickpea",
+      "label": "chickpea",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chickpea\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chili bean paste",
+      "label": "chilli bean paste",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chili bean paste\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chili powder",
+      "label": "chilli powder",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chili powder\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chive",
+      "label": "chive",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chive\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "chorizo",
+      "label": "Chorizo",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"chorizo\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cider",
+      "label": "cider",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cider\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cilantro",
+      "label": "cilantro",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cilantro\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cinnamon",
+      "label": "cinnamon",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cinnamon\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "clotted cream",
+      "label": "Clotted cream",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"clotted cream\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "coconut cream",
+      "label": "coconut cream",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"coconut cream\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "coconut milk",
+      "label": "coconut milk",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"coconut milk\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cooking oil",
+      "label": "cooking oil",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cooking oil\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "corn tortilla",
+      "label": "small corn tortillas",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"corn tortilla\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "corned beef",
+      "label": "Corned beef",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"corned beef\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cornstarch",
+      "label": "cornstarch",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cornstarch\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "couscous",
+      "label": "couscous",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"couscous\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "crushed tomato",
+      "label": "crushed tomato",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"crushed tomato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cucumber",
+      "label": "cucumber",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cucumber\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "cumin",
+      "label": "cumin",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"cumin\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "daikon",
+      "label": "Daikon Radish",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"daikon\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "dijon mustard",
+      "label": "Dijon mustard",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"dijon mustard\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "dill",
+      "label": "dill",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"dill\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "dried apricot",
+      "label": "Dried apricots",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"dried apricot\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "egg",
+      "label": "egg",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"egg\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "eggplant",
+      "label": "eggplant",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"eggplant\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "fennel",
+      "label": "fennel",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"fennel\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "feta",
+      "label": "feta cheese",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"feta\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "fettuccine",
+      "label": "Fettuccine",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"fettuccine\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "fish",
+      "label": "Fish fillet",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"fish\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "fish sauce",
+      "label": "Fish Sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"fish sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "five spice",
+      "label": "Chinese five spice powder",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"five spice\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "flour",
+      "label": "Flour",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"flour\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "flour tortilla",
+      "label": "flour tortilla",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"flour tortilla\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "garam masala",
+      "label": "garam masala",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"garam masala\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "ginger",
+      "label": "ginger",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"ginger\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "goat cheese",
+      "label": "Goats Cheese",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"goat cheese\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "grape tomato",
+      "label": "grape tomato",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"grape tomato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "greek yogurt",
+      "label": "Greek yogurt",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": "11548760365",
+      "itemName": "Zoi Greek Yogurt Plain (32 oz)",
+      "price": 5.99,
+      "quantityDisplay": "32 oz",
+      "parsedSize": 32,
+      "parsedUnit": "oz",
+      "confidence": 81,
+      "alternatives": [
+        {
+          "itemId": "11548760354",
+          "itemName": "The Greek Gods Honey Greek Yogurt (24 oz)",
+          "price": 3.99,
+          "quantityDisplay": "24 oz",
+          "score": 81
+        },
+        {
+          "itemId": "11548760353",
+          "itemName": "The Greek Gods Traditional Plain Greek Yogurt (24 oz)",
+          "price": 4.99,
+          "quantityDisplay": "24 oz",
+          "score": 75
+        },
+        {
+          "itemId": "11548760343",
+          "itemName": "Fage BestSelf Plain Greek Yogurt (32 oz)",
+          "price": 7.79,
+          "quantityDisplay": "32 oz",
+          "score": 75
+        }
+      ],
+      "_review": [
+        {
+          "reason": "AMBIGUOUS",
+          "question": "\"Zoi Greek Yogurt Plain (32 oz)\" vs \"The Greek Gods Honey Greek Yogurt (24 oz)\" — scores within 10."
+        },
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"Zoi Greek Yogurt Plain (32 oz)\" adds 4 words (zoi, plain, 32, oz) — is it really greek yogurt?"
+        }
+      ]
+    },
+    {
+      "canonical": "green bean",
+      "label": "green bean",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"green bean\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "green chilli",
+      "label": "Green chilli",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"green chilli\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "green olive",
+      "label": "Green olives",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"green olive\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "green onion",
+      "label": "green onion",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"green onion\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "green pepper",
+      "label": "Green pepper",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"green pepper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "ground beef",
+      "label": "Ground beef",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"ground beef\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "ham",
+      "label": "ham",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"ham\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "harissa",
+      "label": "Harissa Spice",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"harissa\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "heavy cream",
+      "label": "heavy cream",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"heavy cream\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "honey",
+      "label": "honey",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"honey\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "horseradish",
+      "label": "horseradish",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"horseradish\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "hot sauce",
+      "label": "hot sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"hot sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "hummus",
+      "label": "Hummus",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"hummus\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "jalapeno",
+      "label": "Jalapeño",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"jalapeno\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "kale",
+      "label": "kale",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": "1000013172130002",
+      "itemName": "O Organics Kale (10 oz)",
+      "price": 3.29,
+      "quantityDisplay": "10 oz",
+      "parsedSize": 10,
+      "parsedUnit": "oz",
+      "confidence": 81,
+      "alternatives": [
+        {
+          "itemId": "11562391176",
+          "itemName": "Chopped Green Kale (10 oz)",
+          "price": 3,
+          "quantityDisplay": "10 oz",
+          "score": 81
+        },
+        {
+          "itemId": "11904046458",
+          "itemName": "Organic Kale (Bunch)",
+          "price": 3.49,
+          "quantityDisplay": "1 ct",
+          "score": 79
+        },
+        {
+          "itemId": "9578702177",
+          "itemName": "Kale (bunch)",
+          "price": 2.99,
+          "quantityDisplay": "1 ct",
+          "score": 79
+        }
+      ],
+      "_review": [
+        {
+          "reason": "AMBIGUOUS",
+          "question": "\"O Organics Kale (10 oz)\" vs \"Chopped Green Kale (10 oz)\" — scores within 10."
+        },
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"O Organics Kale (10 oz)\" adds 4 words (o, organics, 10, oz) — is it really kale?"
+        }
+      ]
+    },
+    {
+      "canonical": "lamb",
+      "label": "Lamb",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lamb\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "lasagna",
+      "label": "Lasagna sheets",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lasagna\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "lemon",
+      "label": "lemon",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": "13088265574",
+      "itemName": "Talenti Dairy-Free Zesty Lemon Sorbetto (1 pt)",
+      "price": 7.99,
+      "quantityDisplay": "1 pt",
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": 38,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"Talenti Dairy-Free Zesty Lemon Sorbetto (1 pt)\" adds 7 words (talenti, dairy, free, zesty, sorbetto) — is it really lemon?"
+        },
+        {
+          "reason": "UNPARSED_SIZE",
+          "question": "Could not read a size from \"1 pt\"."
+        }
+      ]
+    },
+    {
+      "canonical": "lemon juice",
+      "label": "lemon juice",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lemon juice\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "lentil",
+      "label": "lentil",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lentil\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "lettuce",
+      "label": "lettuce",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lettuce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "lime",
+      "label": "lime",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"lime\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mayonnaise",
+      "label": "mayonnaise",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mayonnaise\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "milk",
+      "label": "milk",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"milk\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mint",
+      "label": "mint",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mint\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mirin",
+      "label": "mirin",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mirin\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mozzarella",
+      "label": "Mozzarella",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mozzarella\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mulukhiyah",
+      "label": "mulukhiyah",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mulukhiyah\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mushroom",
+      "label": "mushroom",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mushroom\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "mustard",
+      "label": "Mustard",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"mustard\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "nutmeg",
+      "label": "nutmeg",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"nutmeg\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "olive oil",
+      "label": "olive oil",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": "11562402610",
+      "itemName": "Signature Select Pure Olive Oil (16.9 oz)",
+      "price": 9.89,
+      "quantityDisplay": "16.9 oz",
+      "parsedSize": 16.9,
+      "parsedUnit": "oz",
+      "confidence": 81,
+      "alternatives": [
+        {
+          "itemId": "17192351009",
+          "itemName": "Carapelli Organic Extra Virgin Olive Oil (500 ml)",
+          "price": 12.79,
+          "quantityDisplay": "500 ml",
+          "score": 75
+        },
+        {
+          "itemId": "30904793917",
+          "itemName": "Graza Sizzle Extra Virgin Olive Oil (5 oz)",
+          "price": 11.59,
+          "quantityDisplay": "5 oz",
+          "score": 69
+        },
+        {
+          "itemId": "30904793909",
+          "itemName": "Pompeian Robust Extra Virgin Olive Oil (16 oz)",
+          "price": 10.39,
+          "quantityDisplay": "16 oz",
+          "score": 69
+        }
+      ],
+      "_review": [
+        {
+          "reason": "AMBIGUOUS",
+          "question": "\"Signature Select Pure Olive Oil (16.9 oz)\" vs \"Carapelli Organic Extra Virgin Olive Oil (500 ml)\" — scores within 10."
+        },
+        {
+          "reason": "MANY_EXTRAS",
+          "question": "\"Signature Select Pure Olive Oil (16.9 oz)\" adds 4 words (pure, 16, 9, oz) — is it really olive oil?"
+        }
+      ]
+    },
+    {
+      "canonical": "onion",
+      "label": "onion",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"onion\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "orange",
+      "label": "orange",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"orange\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "oregano",
+      "label": "Dried Oregano",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"oregano\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "orzo",
+      "label": "orzo",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"orzo\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "oxtail",
+      "label": "Oxtail",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"oxtail\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "oyster sauce",
+      "label": "oyster sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"oyster sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "papaya",
+      "label": "papaya",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"papaya\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "paprika",
+      "label": "paprika",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"paprika\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "parmesan",
+      "label": "parmesan",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"parmesan\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "parsley",
+      "label": "parsley",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"parsley\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "parsley flake",
+      "label": "Dried parsley flakes",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"parsley flake\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pastry",
+      "label": "pastry",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pastry\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pea",
+      "label": "pea",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pea\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "peanut",
+      "label": "peanut",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"peanut\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "peanut butter",
+      "label": "peanut butter",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"peanut butter\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "penne",
+      "label": "penne",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"penne\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pesto",
+      "label": "basil pesto",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pesto\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pilchard",
+      "label": "Pilchards",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pilchard\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pita bread",
+      "label": "Pita bread",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pita bread\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pork",
+      "label": "Pork",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pork\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "potato",
+      "label": "potato",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"potato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "pumpkin",
+      "label": "Pumpkin",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"pumpkin\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "quinoa",
+      "label": "Quinoa",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"quinoa\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "radish",
+      "label": "Radish",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"radish\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "red chilli",
+      "label": "Red chilli",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"red chilli\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "red curry paste",
+      "label": "red curry paste",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"red curry paste\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "red onion",
+      "label": "red onion",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"red onion\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "red pepper",
+      "label": "Red pepper",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"red pepper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "red pepper flake",
+      "label": "chilli flakes",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"red pepper flake\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "rice noodle",
+      "label": "Rice Noodles",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"rice noodle\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "rice vinegar",
+      "label": "Rice Vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"rice vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "rosemary",
+      "label": "rosemary",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"rosemary\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "rutabaga",
+      "label": "Swede",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"rutabaga\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "rye bread",
+      "label": "Rye bread",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"rye bread\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sake",
+      "label": "sake",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sake\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "salmon",
+      "label": "salmon",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"salmon\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "salsa",
+      "label": "Salsa",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"salsa\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sardine",
+      "label": "Sardines",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sardine\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sauerkraut",
+      "label": "Sauerkraut",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sauerkraut\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sausage",
+      "label": "sausage",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sausage\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "scotch bonnet",
+      "label": "Scotch bonnet chilli",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"scotch bonnet\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sesame oil",
+      "label": "sesame oil",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sesame oil\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sesame sauce",
+      "label": "Chinese Sesame Sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sesame sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sesame seed",
+      "label": "sesame seed",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sesame seed\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "shallot",
+      "label": "shallot",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"shallot\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sherry",
+      "label": "Dry sherry",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sherry\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "shiitake mushroom",
+      "label": "Shiitake mushrooms",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"shiitake mushroom\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "shrimp",
+      "label": "shrimp",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"shrimp\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sichuan pepper",
+      "label": "Sichuan Pepper",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sichuan pepper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "silken tofu",
+      "label": "Silken Tofu",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"silken tofu\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sirloin steak",
+      "label": "Sirloin steak",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sirloin steak\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "snow pea",
+      "label": "Snow Peas",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"snow pea\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sour cream",
+      "label": "sour cream",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sour cream\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "soy milk",
+      "label": "soy milk",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"soy milk\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "soy sauce",
+      "label": "soy sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"soy sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "soybean",
+      "label": "Soya Bean",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"soybean\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "spaghetti",
+      "label": "spaghetti",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"spaghetti\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "spinach",
+      "label": "baby spinach",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"spinach\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "squid",
+      "label": "Squid",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"squid\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sriracha",
+      "label": "Sriracha",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sriracha\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "stock cube",
+      "label": "Stock cubes",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"stock cube\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sugar",
+      "label": "Caster Sugar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sugar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sweet chili sauce",
+      "label": "sweet chilli sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sweet chili sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "sweet potato",
+      "label": "sweet potato",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"sweet potato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tahini",
+      "label": "Tahini",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tahini\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tempeh",
+      "label": "tempeh",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tempeh\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tempura flour",
+      "label": "Tempura Flour",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tempura flour\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "teriyaki sauce",
+      "label": "teriyaki sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"teriyaki sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "thyme",
+      "label": "thyme",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"thyme\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tofu",
+      "label": "extra-firm tofu",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tofu\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tomato",
+      "label": "tomato",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tomato\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tomato paste",
+      "label": "tomato paste",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tomato paste\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tomato sauce",
+      "label": "tomato sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tomato sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "tortilla",
+      "label": "Tortillas",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"tortilla\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "turkey",
+      "label": "turkey",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"turkey\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "turmeric",
+      "label": "turmeric",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"turmeric\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "turnip",
+      "label": "Turnips",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"turnip\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "udon noodle",
+      "label": "Udon Noodles",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"udon noodle\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "vegan butter",
+      "label": "vegan butter",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"vegan butter\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "vegetable",
+      "label": "vegetable",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"vegetable\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "vegetable stock",
+      "label": "vegetable stock",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"vegetable stock\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "vinegar",
+      "label": "vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "walnut",
+      "label": "walnuts",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"walnut\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "white rice",
+      "label": "White rice",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"white rice\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "white vinegar",
+      "label": "White Vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"white vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "white wine",
+      "label": "Dry White Wine",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"white wine\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "white wine vinegar",
+      "label": "Vegan White Wine Vinegar",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"white wine vinegar\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "worcestershire sauce",
+      "label": "worcestershire sauce",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"worcestershire sauce\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "yellow onion",
+      "label": "yellow onion",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"yellow onion\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "yellow pepper",
+      "label": "Yellow Pepper",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"yellow pepper\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "yellow split pea",
+      "label": "Yellow Split Peas",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"yellow split pea\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "yogurt",
+      "label": "Yogurt",
+      "unit": "oz",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"yogurt\". Try a different query term."
+        }
+      ]
+    },
+    {
+      "canonical": "zucchini",
+      "label": "Courgettes",
+      "unit": "count",
+      "storeId": 1741309,
+      "itemId": null,
+      "itemName": null,
+      "price": null,
+      "quantityDisplay": null,
+      "parsedSize": null,
+      "parsedUnit": null,
+      "confidence": null,
+      "alternatives": [],
+      "_review": [
+        {
+          "reason": "NO_RESULTS",
+          "question": "No search results for \"zucchini\". Try a different query term."
+        }
+      ]
+    }
+  ]
+}

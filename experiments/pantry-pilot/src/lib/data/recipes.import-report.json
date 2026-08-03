@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-08-02T17:48:11.764Z",
+  "provider": "TheMealDB official API",
+  "target": 96,
+  "fetched": 789,
+  "selectionMode": "frozen",
+  "categoryCandidates": null,
+  "local": 18,
+  "imported": 78,
+  "quarantined": 0,
+  "meatless": 24,
+  "estimatedUnder45Minutes": 78,
+  "registryIngredients": 208,
+  "registryUsedByRecipes": 206,
+  "registryUnused": 2,
+  "unmappedIngredients": 0,
+  "withInstructions": 78,
+  "baselineEligible": 78,
+  "baselineIneligible": 18,
+  "ineligibleReasons": {
+    "no fit metadata": 18
+  },
+  "categoryCounts": {
+    "Beef": 14,
+    "Chicken": 22,
+    "Lamb": 4,
+    "Pasta": 6,
+    "Pork": 11,
+    "Seafood": 15,
+    "Vegan": 2,
+    "Vegetarian": 22
+  }
+}

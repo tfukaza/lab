@@ -1,0 +1,7188 @@
+{
+  "version": 1,
+  "units": [
+    "count",
+    "oz"
+  ],
+  "note": "Committed canonical ingredient registry. Source of truth: the importer must map every raw ingredient string into this vocabulary or quarantine. Human decisions live in scripts/lib/vocabulary-overrides.mjs -- record corrections there so they survive regenerating the vocabulary.",
+  "generatedAt": "2026-08-02T01:13:45.329Z",
+  "model": "openai/gpt-4o-mini",
+  "distinctPairs": [
+    [
+      "brown rice",
+      "white rice"
+    ],
+    [
+      "butter",
+      "peanut butter"
+    ],
+    [
+      "beef",
+      "beef broth"
+    ],
+    [
+      "apple",
+      "apple cider vinegar"
+    ],
+    [
+      "bread",
+      "pita bread"
+    ],
+    [
+      "onion",
+      "red onion"
+    ],
+    [
+      "potato",
+      "sweet potato"
+    ],
+    [
+      "bell pepper",
+      "black pepper"
+    ],
+    [
+      "oil",
+      "olive oil"
+    ],
+    [
+      "tomato",
+      "tomato paste"
+    ],
+    [
+      "crushed tomato",
+      "tomato"
+    ],
+    [
+      "parsley",
+      "parsley flake"
+    ],
+    [
+      "bell pepper",
+      "red pepper"
+    ],
+    [
+      "bell pepper",
+      "green pepper"
+    ],
+    [
+      "bell pepper",
+      "yellow pepper"
+    ],
+    [
+      "red pepper",
+      "red pepper flake"
+    ],
+    [
+      "black pepper",
+      "red pepper"
+    ],
+    [
+      "pepper",
+      "sichuan pepper"
+    ],
+    [
+      "apple cider vinegar",
+      "cider"
+    ],
+    [
+      "apple cider vinegar",
+      "vinegar"
+    ],
+    [
+      "baby potato",
+      "potato"
+    ],
+    [
+      "balsamic vinegar",
+      "vinegar"
+    ],
+    [
+      "beef",
+      "corned beef"
+    ],
+    [
+      "beef",
+      "ground beef"
+    ],
+    [
+      "bread",
+      "rye bread"
+    ],
+    [
+      "brown sugar",
+      "sugar"
+    ],
+    [
+      "butter",
+      "vegan butter"
+    ],
+    [
+      "chicken",
+      "chicken breast"
+    ],
+    [
+      "chicken",
+      "chicken broth"
+    ],
+    [
+      "chicken",
+      "chicken sausage"
+    ],
+    [
+      "chicken",
+      "chicken thigh"
+    ],
+    [
+      "chicken",
+      "chicken wing"
+    ],
+    [
+      "chicken sausage",
+      "sausage"
+    ],
+    [
+      "coconut milk",
+      "milk"
+    ],
+    [
+      "corn tortilla",
+      "tortilla"
+    ],
+    [
+      "dijon mustard",
+      "mustard"
+    ],
+    [
+      "fish",
+      "fish sauce"
+    ],
+    [
+      "flour",
+      "flour tortilla"
+    ],
+    [
+      "flour",
+      "tempura flour"
+    ],
+    [
+      "flour tortilla",
+      "tortilla"
+    ],
+    [
+      "grape tomato",
+      "tomato"
+    ],
+    [
+      "greek yogurt",
+      "yogurt"
+    ],
+    [
+      "green onion",
+      "onion"
+    ],
+    [
+      "lemon",
+      "lemon juice"
+    ],
+    [
+      "milk",
+      "soy milk"
+    ],
+    [
+      "mushroom",
+      "shiitake mushroom"
+    ],
+    [
+      "onion",
+      "yellow onion"
+    ],
+    [
+      "parsley",
+      "parsley flakes"
+    ],
+    [
+      "pea",
+      "snow pea"
+    ],
+    [
+      "pea",
+      "yellow split pea"
+    ],
+    [
+      "peanut",
+      "peanut butter"
+    ],
+    [
+      "rice vinegar",
+      "vinegar"
+    ],
+    [
+      "silken tofu",
+      "tofu"
+    ],
+    [
+      "tomato",
+      "tomato sauce"
+    ],
+    [
+      "vegetable",
+      "vegetable stock"
+    ],
+    [
+      "vinegar",
+      "white vinegar"
+    ],
+    [
+      "vinegar",
+      "white wine vinegar"
+    ],
+    [
+      "white vinegar",
+      "white wine vinegar"
+    ],
+    [
+      "white wine",
+      "white wine vinegar"
+    ]
+  ],
+  "ingredients": [
+    {
+      "canonical": "apple",
+      "label": "Apple",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "apples"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.75,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "apple cider vinegar",
+      "label": "Apple cider vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "apple cider vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "arugula",
+      "label": "Rocket",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "rocket"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "asparagus",
+      "label": "Asparagus",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "asparagus"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1.5,
+          "label": "1.5 lb bunch",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 lb bunch",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "avocado",
+      "label": "Avocado",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "avocado"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.25,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "baby potato",
+      "label": "Baby potatoes",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "baby new potatoes",
+        "baby potatoes",
+        "new potatoes"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "bacon",
+      "label": "Bacon",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "bacon"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz pack",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "baking soda",
+      "label": "Bicarbonate of soda",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "bicarbonate of soda"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "balsamic vinegar",
+      "label": "Balsamic vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "balsamic vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 25,
+          "label": "25 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "bay leaf",
+      "label": "Bay leaf",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "bay leaf",
+        "bay leaves"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.25,
+          "label": ".25 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 5.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 0.02
+    },
+    {
+      "canonical": "beef",
+      "label": "Beef",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "beef",
+        "beef cutlet",
+        "beef flank steak"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 18.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz pack",
+          "price": 27.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "beef broth",
+      "label": "Beef broth",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "beef stock"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz carton",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "beet",
+      "label": "Beetroot",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "beetroot"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "each",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "3 count bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "bell pepper",
+      "label": "Bell pepper",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "bell peppers"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "black bean",
+      "label": "Can black beans, rinsed",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "can black beans, rinsed"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 30,
+          "label": "30 oz can",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 60,
+          "label": "60 oz can",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "black olive",
+      "label": "Black olive",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "black olives"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 count jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 count jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 count jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "black pepper",
+      "label": "Black pepper",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "black pepper",
+        "pepper"
+      ],
+      "assumedOwned": true,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "bok choy",
+      "label": "Bok choi",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "bok choi"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 count bunch",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count bunch",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 4
+    },
+    {
+      "canonical": "bread",
+      "label": "Baguette",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "baguette",
+        "bread",
+        "crusty bread"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz loaf",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz loaf",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz loaf",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "breadcrumb",
+      "label": "Breadcrumbs",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 180,
+      "aliases": [
+        "breadcrumbs"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bag",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "broad bean",
+      "label": "Broad beans",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "broad beans"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 5.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "broccoli",
+      "label": "Broccoli",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "broccoli",
+        "broccoli florets"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "brown rice",
+      "label": "Brown rice",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "brown rice",
+        "long-grain brown rice"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "brown sugar",
+      "label": "Brown sugar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "brown sugar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "buffalo sauce",
+      "label": "Buffalo sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "buffalo wing sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "butter",
+      "label": "Butter",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "aliases": [
+        "butter",
+        "unsalted butter"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz stick",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz stick",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz stick",
+          "price": 10.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "butternut squash",
+      "label": "Butternut squash",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "butternut squash"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 2,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 lb bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 lb bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 12
+    },
+    {
+      "canonical": "cabbage",
+      "label": "Cabbage",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "cabbage",
+        "savoy cabbage"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 lb head",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 lb head",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 16
+    },
+    {
+      "canonical": "caesar dressing",
+      "label": "Caesar dressing",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 180,
+      "aliases": [
+        "caesar dressing"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz bottle",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cajun seasoning",
+      "label": "Cajun",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cajun"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cannellini bean",
+      "label": "Cannellini beans",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cannellini beans",
+        "cannellini beans, drained"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 30,
+          "label": "30 oz can",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 60,
+          "label": "60 oz can",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "caper",
+      "label": "Caper",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "capers"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 3,
+          "label": "3 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "caraway",
+      "label": "Caraway seed",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "caraway seed"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "carrot",
+      "label": "Carrot",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "baby carrots",
+        "carrots",
+        "carrots, thinly sliced"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "1 lb bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "2 lb bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "cavatappi",
+      "label": "Cavatappi pasta",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cavatappi pasta"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cayenne",
+      "label": "Cayenne pepper",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cayenne pepper"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.25,
+          "label": ".25 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chicken",
+      "label": "Chicken",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "chicken"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "1 lb pack",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "2 lb pack",
+          "price": 14.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "3 lb pack",
+          "price": 21.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chicken breast",
+      "label": "Chicken breast",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "boneless skinless chicken breasts",
+        "chicken breast",
+        "chicken breast cutlets",
+        "chicken breasts",
+        "diced chicken breast"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "1 lb pack",
+          "price": 8.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "2 lb pack",
+          "price": 16.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 5
+    },
+    {
+      "canonical": "chicken broth",
+      "label": "Chicken broth",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chicken broth",
+        "chicken stock"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz carton",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "chicken sausage",
+      "label": "Chicken sausage",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "italian chicken sausage"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 7.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz pack",
+          "price": 10.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chicken thigh",
+      "label": "Chicken thigh",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "boneless skinless chicken thighs",
+        "chicken thighs"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "1 lb pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "2 lb pack",
+          "price": 12.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "3 lb pack",
+          "price": 18.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "chicken wing",
+      "label": "Chicken wings",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "chicken wings"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chickpea",
+      "label": "Chickpea",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "canned chickpeas, drained",
+        "chickpeas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz dry bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz can",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "chili bean paste",
+      "label": "Chilli bean paste",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chilli bean paste"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chili powder",
+      "label": "Chilli powder",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chilli powder",
+        "hot chilli powder"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "chive",
+      "label": "Chive",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "chives"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "chorizo",
+      "label": "Chorizo",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "chorizo"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz pack",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cider",
+      "label": "Cider",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cider"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 128,
+          "label": "128 oz jug",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cilantro",
+      "label": "Cilantro",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "cilantro",
+        "cilantro leaves",
+        "coriander",
+        "coriander leaves"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz pack",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "cinnamon",
+      "label": "Cinnamon",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cinnamon"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "clotted cream",
+      "label": "Clotted cream",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "clotted cream"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz tub",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz tub",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz tub",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "coconut cream",
+      "label": "Coconut cream",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "coconut cream"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 13.5,
+          "label": "13.5 oz can",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 14,
+          "label": "14 oz carton",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 27,
+          "label": "27 oz can",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "coconut milk",
+      "label": "Coconut milk",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "coconut milk"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 13.5,
+          "label": "13.5 oz can",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 14,
+          "label": "14 oz carton",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 27,
+          "label": "27 oz can",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cooking oil",
+      "label": "Cooking oil",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "canola oil",
+        "high heat cooking oil",
+        "oil",
+        "peanut oil",
+        "rapeseed oil",
+        "sunflower oil",
+        "vegetable oil"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 7
+    },
+    {
+      "canonical": "corn tortilla",
+      "label": "Small corn tortillas",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "small corn tortillas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "10 count pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 30,
+          "label": "30 count pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 50,
+          "label": "50 count pack",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 1.2
+    },
+    {
+      "canonical": "corned beef",
+      "label": "Corned beef",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 730,
+      "aliases": [
+        "corned beef"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz can",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz can",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz can",
+          "price": 6.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "cornstarch",
+      "label": "Cornstarch",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "corn flour",
+        "cornstarch",
+        "potato starch"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "couscous",
+      "label": "Couscous",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "couscous"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "crushed tomato",
+      "label": "Crushed tomato",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "crushed tomatoes",
+        "tinned tomatos"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 oz can",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz can",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "cucumber",
+      "label": "Cucumber",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "cucumber"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 count pack",
+          "price": 1.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 8
+    },
+    {
+      "canonical": "cumin",
+      "label": "Cumin",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "cumin",
+        "cumin seeds",
+        "ground cumin"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "daikon",
+      "label": "Daikon radish",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "daikon radish"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "each",
+          "price": 1.29,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "dijon mustard",
+      "label": "Dijon mustard",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dijon mustard"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "dill",
+      "label": "Dill",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "dill",
+        "dried dill",
+        "fresh dill"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "dried apricot",
+      "label": "Dried apricots",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dried apricots"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "egg",
+      "label": "Egg",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 21,
+      "aliases": [
+        "egg",
+        "egg white",
+        "eggs"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.25,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "half dozen",
+          "price": 2.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "dozen",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3,
+      "eachOunces": 1.8
+    },
+    {
+      "canonical": "eggplant",
+      "label": "Eggplant",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "aubergine",
+        "egg plants"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "each",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "2 lb bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "3 lb bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "fennel",
+      "label": "Fennel",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "fennel"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "feta",
+      "label": "Feta cheese",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "aliases": [
+        "bryndza cheese",
+        "feta",
+        "feta cheese"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz tub",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz tub",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz tub",
+          "price": 10.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "fettuccine",
+      "label": "Fettuccine",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "fettuccine"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "fish",
+      "label": "Fish fillet",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "fish fillet",
+        "rainbow trout",
+        "sea bass fillets",
+        "smoked haddock",
+        "white fish"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz fillet",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz fillet",
+          "price": 17.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz fillet",
+          "price": 24.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 5
+    },
+    {
+      "canonical": "fish sauce",
+      "label": "Fish sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "fish sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bottle",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "five spice",
+      "label": "Chinese five spice powder",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chinese five spice powder"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": ".5 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "1 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "2 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "flour",
+      "label": "Flour",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "flour",
+        "plain flour"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 lb bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 lb bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 25,
+          "label": "25 lb bag",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "flour tortilla",
+      "label": "Flour tortilla",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "flour tortilla"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 count",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 count",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 20,
+          "label": "20 count",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 1.6
+    },
+    {
+      "canonical": "garam masala",
+      "label": "Garam masala",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "garam masala"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": ".5 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "1 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "2 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "garlic",
+      "label": "Garlic",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "garlic",
+        "garlic clove",
+        "minced garlic"
+      ],
+      "assumedOwned": true,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 bulb",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 bulbs",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 bulbs",
+          "price": 1.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "ginger",
+      "label": "Ginger",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "fresh ginger",
+        "fresh ginger, grated",
+        "ginger",
+        "ground ginger"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz piece",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz piece",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz piece",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "goat cheese",
+      "label": "Goats cheese",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "aliases": [
+        "goats cheese"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz log",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz log",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz log",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "grape tomato",
+      "label": "Grape tomato",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "cherry tomatoes",
+        "grape tomatoes"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "1 pint",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 20,
+          "label": "2 pint",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "greek yogurt",
+      "label": "Greek yogurt",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "greek yogurt",
+        "plain greek yogurt"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5.3,
+          "label": "5.3 oz cup",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz tub",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz tub",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "green bean",
+      "label": "Green bean",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "green beans"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "green chilli",
+      "label": "Green chilli",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "green chilli"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "green olive",
+      "label": "Green olives",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "green olives"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "green onion",
+      "label": "Green onion",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "green onions",
+        "of scallions",
+        "scallions",
+        "spring onions"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 bunch",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 bunch",
+          "price": 1.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 bunch",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "green pepper",
+      "label": "Green pepper",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 pack",
+          "price": 2.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 pack",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 0,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "ground beef",
+      "label": "Ground beef",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "ground beef"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "ham",
+      "label": "Ham",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "ham"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz package",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 8.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz package",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "harissa",
+      "label": "Harissa spice",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "harissa spice"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 8.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz jar",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "heavy cream",
+      "label": "Heavy cream",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "aliases": [
+        "double cream",
+        "heavy cream"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz carton",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz carton",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "honey",
+      "label": "Honey",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "honey"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz bottle",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "horseradish",
+      "label": "Horseradish",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "horseradish"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "hot sauce",
+      "label": "Hot sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "hotsauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bottle",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "hummus",
+      "label": "Hummus",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "hummus"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz tub",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz tub",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz tub",
+          "price": 10.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "jalapeno",
+      "label": "Jalapeño",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 pack",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 0,
+      "eachOunces": 1
+    },
+    {
+      "canonical": "kale",
+      "label": "Kale",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "chopped fresh kale",
+        "chopped kale",
+        "kale"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "lamb",
+      "label": "Lamb",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "lamb",
+        "lamb kidney",
+        "lamb leg",
+        "lamb shoulder"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 14.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz package",
+          "price": 24.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz package",
+          "price": 34.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "lasagna",
+      "label": "Lasagna sheets",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "lasagne sheets"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 9,
+          "label": "9 oz box",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "lemon",
+      "label": "Lemon",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "lemon",
+        "lemons"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 pack",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 3
+    },
+    {
+      "canonical": "lemon juice",
+      "label": "Lemon juice",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "lemon juice"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "lentil",
+      "label": "Lentil",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "green red lentils",
+        "lentils"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "lettuce",
+      "label": "Lettuce",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "little gem lettuce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 heads",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 heads",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 12
+    },
+    {
+      "canonical": "lime",
+      "label": "Lime",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "lime"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 limes",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 limes",
+          "price": 1.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 2.5
+    },
+    {
+      "canonical": "mayonnaise",
+      "label": "Mayonnaise",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "mayonnaise"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 15,
+          "label": "15 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 30,
+          "label": "30 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz jar",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "milk",
+      "label": "Milk",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "aliases": [
+        "milk"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz carton",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz carton",
+          "price": 5.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mint",
+      "label": "Mint",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "mint"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz pack",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mirin",
+      "label": "Mirin",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "mirin"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bottle",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mozzarella",
+      "label": "Mozzarella",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "aliases": [
+        "mozzarella"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz ball",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz block",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz block",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mulukhiyah",
+      "label": "Mulukhiyah",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "mulukhiyah"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "10 oz frozen pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz frozen pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz frozen pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mushroom",
+      "label": "Mushroom",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "mushrooms"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "mustard",
+      "label": "Mustard",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "mustard"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 20,
+          "label": "20 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "nutmeg",
+      "label": "Nutmeg",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "nutmeg"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "olive oil",
+      "label": "Olive oil",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "extra virgin olive oil",
+        "olive oil"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "onion",
+      "label": "Onion",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "chopped onion",
+        "onion",
+        "onions"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 onions",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 onions",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "orange",
+      "label": "Orange",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "orange"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.8,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oranges",
+          "price": 2.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 oranges",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "oregano",
+      "label": "Dried oregano",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dried oregano",
+        "oregano"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "orzo",
+      "label": "Orzo",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "orzo pasta"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz box",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "oxtail",
+      "label": "Oxtail",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "oxtail"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 8.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "oyster sauce",
+      "label": "Oyster sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "oyster sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 9,
+          "label": "9 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz bottle",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bottle",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "papaya",
+      "label": "Papaya",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "green papaya"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 papayas",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 papayas",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 16
+    },
+    {
+      "canonical": "paprika",
+      "label": "Paprika",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "paprika"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "parmesan",
+      "label": "Parmesan",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "aliases": [
+        "grated parmesan",
+        "parmesan",
+        "parmesan cheese",
+        "shredded parmesan"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz wedge",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz block",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz block",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "parsley",
+      "label": "Parsley",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "freshly chopped parsley",
+        "of fresh parsley",
+        "parsley"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 oz pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "parsley flake",
+      "label": "Dried parsley flakes",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dried parsley flakes"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.25,
+          "label": ".25 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "pastry",
+      "label": "Pastry",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "shortcrust pastry"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz pack",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "pea",
+      "label": "Pea",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "peas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "peanut",
+      "label": "Peanut",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "peanuts",
+        "roasted peanut"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz bag",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "peanut butter",
+      "label": "Peanut butter",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "peanut butter"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 40,
+          "label": "40 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "penne",
+      "label": "Penne",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "penne pasta"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz box",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "pesto",
+      "label": "Basil pesto",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "basil pesto"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz jar",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "pilchard",
+      "label": "Pilchards",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 730,
+      "aliases": [
+        "pilchards"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz can",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz can",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "pita bread",
+      "label": "Pita bread",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "pita bread"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 count pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count pack",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 count pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 2
+    },
+    {
+      "canonical": "pork",
+      "label": "Pork",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "pork",
+        "pork chops",
+        "pork shoulder",
+        "pork tenderloin"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 14.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz pack",
+          "price": 19.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "potato",
+      "label": "Potato",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "floury potatoes",
+        "potatoes"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.75,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 lb bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 lb bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "pumpkin",
+      "label": "Pumpkin",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "pumpkin"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 48
+    },
+    {
+      "canonical": "quinoa",
+      "label": "Quinoa",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "quinoa"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "radish",
+      "label": "Radish",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "radish"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "1 bunch",
+          "price": 1.29,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "red chilli",
+      "label": "Red chilli",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "red chilli"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "red curry paste",
+      "label": "Red curry paste",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "thai red curry paste"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "red onion",
+      "label": "Red onion",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "half a red onion",
+        "red onions"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.89,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 lb bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 lb bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "red pepper",
+      "label": "Red pepper",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "red pepper"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.25,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count pack",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "red pepper flake",
+      "label": "Chilli flakes",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chilli flakes"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.25,
+          "label": ".25 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "rice noodle",
+      "label": "Rice noodles",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "rice noodles"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz package",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz package",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "rice vinegar",
+      "label": "Rice vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "rice vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "rosemary",
+      "label": "Rosemary",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "rosemary"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "rutabaga",
+      "label": "Swede",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "swede"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 1.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 lb bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 lb bag",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 16
+    },
+    {
+      "canonical": "rye bread",
+      "label": "Rye bread",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "rye bread"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz loaf",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz loaf",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz loaf",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sake",
+      "label": "Sake",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sake"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 8.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 25.6,
+          "label": "25.6 oz bottle",
+          "price": 14.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 50,
+          "label": "50 oz bottle",
+          "price": 24.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "salmon",
+      "label": "Salmon",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "salmon",
+        "salmon fillets"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz fillet",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz fillet",
+          "price": 12.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz fillet",
+          "price": 22.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "salsa",
+      "label": "Salsa",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "salsa"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "salt",
+      "label": "Salt",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "kosher salt",
+        "salt",
+        "sea salt"
+      ],
+      "assumedOwned": true,
+      "packages": [
+        {
+          "size": 26,
+          "label": "26 oz container",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 48,
+          "label": "48 oz container",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 80,
+          "label": "80 oz container",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "sardine",
+      "label": "Sardines",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 730,
+      "aliases": [
+        "sardines"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz can",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz can",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 3.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sauerkraut",
+      "label": "Sauerkraut",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sauerkraut"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sausage",
+      "label": "Sausage",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "sausages"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz package",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz package",
+          "price": 11.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "scotch bonnet",
+      "label": "Scotch bonnet chilli",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "scotch bonnet"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count pack",
+          "price": 5.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.3
+    },
+    {
+      "canonical": "sesame oil",
+      "label": "Sesame oil",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sesame oil",
+        "sesame seed oil"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 12.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "sesame sauce",
+      "label": "Chinese sesame sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chinese sesame sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 10.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sesame seed",
+      "label": "Sesame seed",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sesame seed"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 oz jar",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "shallot",
+      "label": "Shallot",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "shallots"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.5,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 1.5
+    },
+    {
+      "canonical": "sherry",
+      "label": "Dry sherry",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dry sherry"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 25.6,
+          "label": "25.6 oz bottle",
+          "price": 12.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 50,
+          "label": "50 oz bottle",
+          "price": 19.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "shiitake mushroom",
+      "label": "Shiitake mushrooms",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "shiitake mushrooms"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 oz pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "shrimp",
+      "label": "Shrimp",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 2,
+      "aliases": [
+        "king prawns",
+        "peeled shrimp",
+        "prawns",
+        "raw frozen prawns",
+        "shrimp"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 16.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 29.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 5
+    },
+    {
+      "canonical": "sichuan pepper",
+      "label": "Sichuan pepper",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sichuan pepper"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "silken tofu",
+      "label": "Silken tofu",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "aliases": [
+        "silken tofu"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 12,
+          "label": "12 oz package",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz package",
+          "price": 7.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sirloin steak",
+      "label": "Sirloin steak",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "sirloin steak",
+        "sirloin steak strips"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz pack",
+          "price": 6.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz pack",
+          "price": 12.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz pack",
+          "price": 24.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "snow pea",
+      "label": "Snow peas",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "snow peas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "bunch (6-8 snow peas)",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.5
+    },
+    {
+      "canonical": "sour cream",
+      "label": "Sour cream",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 21,
+      "aliases": [
+        "sour cream"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz container",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz container",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz container",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "soy milk",
+      "label": "Soy milk",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "aliases": [
+        "soya milk"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz carton",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz carton",
+          "price": 6.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "soy sauce",
+      "label": "Soy sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "soy sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bottle",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "soybean",
+      "label": "Soya bean",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "soya bean"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "spaghetti",
+      "label": "Spaghetti",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "spaghetti"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz box",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz box",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz box",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "spinach",
+      "label": "Baby spinach",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "baby spinach",
+        "fresh baby spinach",
+        "spinach"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 3
+    },
+    {
+      "canonical": "squid",
+      "label": "Squid",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "squid"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz package",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz package",
+          "price": 18.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sriracha",
+      "label": "Sriracha",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sriracha"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 17,
+          "label": "17 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "stock cube",
+      "label": "Stock cubes",
+      "unit": "count",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "chicken stock cube"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 4,
+          "label": "4 count box",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count box",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 count box",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 0.4
+    },
+    {
+      "canonical": "sugar",
+      "label": "Caster sugar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "caster sugar",
+        "golden caster sugar",
+        "granulated sugar",
+        "sugar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "1 lb bag",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 lb bag",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 4,
+          "label": "4 lb bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 4
+    },
+    {
+      "canonical": "sweet chili sauce",
+      "label": "Sweet chilli sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "sweet chilli sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz bottle",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "sweet potato",
+      "label": "Sweet potato",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "sweet potato"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 8
+    },
+    {
+      "canonical": "tahini",
+      "label": "Tahini",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "tahini",
+        "tahini paste"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz jar",
+          "price": 9.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "tempeh",
+      "label": "Tempeh",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "tempeh"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz package",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 5.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz package",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "tempura flour",
+      "label": "Tempura flour",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "tempura flour"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "teriyaki sauce",
+      "label": "Teriyaki sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "teriyaki sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "thyme",
+      "label": "Thyme",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "fresh thyme"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 0.5,
+          "label": ".5 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "tofu",
+      "label": "Extra-firm tofu",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "extra-firm tofu"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 14,
+          "label": "14 oz package",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz package",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "tomato",
+      "label": "Tomato",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "tomato"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count",
+          "price": 2.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "tomato paste",
+      "label": "Tomato paste",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "tomato puree"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 oz can",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 12,
+          "label": "12 oz can",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz can",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "tomato sauce",
+      "label": "Tomato sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "tomato sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 6,
+          "label": "6 oz can",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz can",
+          "price": 1.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz can",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "tortilla",
+      "label": "Tortillas",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "tortillas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 count",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 count",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 20,
+          "label": "20 count",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "turkey",
+      "label": "Turkey",
+      "unit": "oz",
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "aliases": [
+        "ground turkey"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz package",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz package",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz package",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "turmeric",
+      "label": "Turmeric",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "turmeric"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": ".5 oz jar",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 1,
+          "label": "1 oz jar",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 2,
+          "label": "2 oz jar",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "turnip",
+      "label": "Turnips",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "turnips"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.89,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 8
+    },
+    {
+      "canonical": "udon noodle",
+      "label": "Udon noodles",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "udon noodles"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 7,
+          "label": "7 oz package",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 14,
+          "label": "14 oz package",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 28,
+          "label": "28 oz package",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "vegan butter",
+      "label": "Vegan butter",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "aliases": [
+        "vegan butter"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz tub",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz tub",
+          "price": 4.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz tub",
+          "price": 8.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "vegetable",
+      "label": "Vegetable",
+      "unit": "oz",
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "aliases": [
+        "raw vegetables",
+        "stir-fry vegetables"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "vegetable stock",
+      "label": "Vegetable stock",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "vegetable stock"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz carton",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz carton",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz carton",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "vinegar",
+      "label": "Vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "walnut",
+      "label": "Walnuts",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "walnuts"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 4.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 7.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "water",
+      "label": "Water",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "water"
+      ],
+      "assumedOwned": true,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 0.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "white rice",
+      "label": "White rice",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "jasmine rice",
+        "rice"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "white vinegar",
+      "label": "White vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "white vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 64,
+          "label": "64 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "white wine",
+      "label": "Dry white wine",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "dry white wine",
+        "white wine"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 25.4,
+          "label": "750 ml bottle",
+          "price": 9.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 50.7,
+          "label": "1.5 L bottle",
+          "price": 14.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "white wine vinegar",
+      "label": "Vegan white wine vinegar",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "vegan white wine vinegar",
+        "white wine vinegar"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bottle",
+          "price": 3.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bottle",
+          "price": 5.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2
+    },
+    {
+      "canonical": "worcestershire sauce",
+      "label": "Worcestershire sauce",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "worcestershire sauce"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5,
+          "label": "5 oz bottle",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 10,
+          "label": "10 oz bottle",
+          "price": 3.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 15,
+          "label": "15 oz bottle",
+          "price": 4.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "yellow onion",
+      "label": "Yellow onion",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 30,
+      "aliases": [
+        "yellow onion"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.79,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count bag",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 lb bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 6
+    },
+    {
+      "canonical": "yellow pepper",
+      "label": "Yellow pepper",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "yellow pepper"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 6,
+          "label": "6 count pack",
+          "price": 5.49,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1,
+      "eachOunces": 5
+    },
+    {
+      "canonical": "yellow split pea",
+      "label": "Yellow split peas",
+      "unit": "oz",
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "aliases": [
+        "yellow split peas"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 8,
+          "label": "8 oz bag",
+          "price": 1.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 16,
+          "label": "16 oz bag",
+          "price": 2.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz bag",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "yogurt",
+      "label": "Yogurt",
+      "unit": "oz",
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "aliases": [
+        "natural yoghurt"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 5.3,
+          "label": "5.3 oz cup",
+          "price": 1.29,
+          "confidence": "estimate"
+        },
+        {
+          "size": 24,
+          "label": "24 oz tub",
+          "price": 3.99,
+          "confidence": "estimate"
+        },
+        {
+          "size": 32,
+          "label": "32 oz tub",
+          "price": 4.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 1
+    },
+    {
+      "canonical": "zucchini",
+      "label": "Courgettes",
+      "unit": "count",
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "aliases": [
+        "courgettes",
+        "zucchini"
+      ],
+      "assumedOwned": false,
+      "packages": [
+        {
+          "size": 1,
+          "label": "each",
+          "price": 0.89,
+          "confidence": "estimate"
+        },
+        {
+          "size": 3,
+          "label": "3 count pack",
+          "price": 2.49,
+          "confidence": "estimate"
+        },
+        {
+          "size": 5,
+          "label": "5 count pack",
+          "price": 3.99,
+          "confidence": "estimate"
+        }
+      ],
+      "store": {},
+      "usedByRawForms": 2,
+      "eachOunces": 7
+    }
+  ]
+}

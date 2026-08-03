@@ -1,0 +1,30 @@
+{
+  "name": "@exist-lab/pantry-pilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5176",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4176",
+    "recipes:import": "node scripts/import-recipes.mjs",
+    "recipes:validate": "node scripts/validate-recipes.mjs",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.17.0",
+    "@sveltejs/kit": "^2.49.0",
+    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "svelte": "^5.38.7"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "^7.0.0",
+    "@types/node": "^24.5.2",
+    "svelte-check": "^4.3.2",
+    "typescript": "^5.9.2",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.9"
+  }
+}

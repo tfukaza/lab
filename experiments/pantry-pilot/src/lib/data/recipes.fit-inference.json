@@ -1,0 +1,1294 @@
+{
+  "themealdb-53278": {
+    "id": "themealdb-53278",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "bread",
+      "format": "sandwich",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or grill until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53267": {
+    "id": "themealdb-53267",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "salad",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Serve cold or at room temperature.",
+    "confidence": "high"
+  },
+  "themealdb-53107": {
+    "id": "themealdb-53107",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "oven"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "creamy-dairy",
+      "method": "roast"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52959": {
+    "id": "themealdb-52959",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "oven"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "plate",
+      "flavor": "tomato",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat in the oven until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53366": {
+    "id": "themealdb-53366",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "wok"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bowl",
+      "flavor": "soy-ginger",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52997": {
+    "id": "themealdb-52997",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "adjustable",
+    "varietySignature": {
+      "base": "rice",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the microwave or on the stove.",
+    "confidence": "high"
+  },
+  "themealdb-53313": {
+    "id": "themealdb-53313",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "plate",
+      "flavor": "fresh-herb",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or pan until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53078": {
+    "id": "themealdb-53078",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "soup",
+      "flavor": "tomato",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-53069": {
+    "id": "themealdb-53069",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "soy-ginger",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53036": {
+    "id": "themealdb-53036",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "grill"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "sweet-savory",
+      "method": "fry"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or on the stovetop until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53190": {
+    "id": "themealdb-53190",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "food-processor"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pot on the stove or in the microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52819": {
+    "id": "themealdb-52819",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "taco",
+      "flavor": "chili-heat",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat the fish in a pan until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53428": {
+    "id": "themealdb-53428",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "soup",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat gently on the grill or in a pan.",
+    "confidence": "high"
+  },
+  "themealdb-53141": {
+    "id": "themealdb-53141",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "stew",
+      "flavor": "sweet-savory",
+      "method": "simmer"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-52850": {
+    "id": "themealdb-52850",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "curry",
+      "flavor": "warm-spice",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53367": {
+    "id": "themealdb-53367",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "wok"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "rice",
+      "format": "stir-fry",
+      "flavor": "garlic-allium",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a wok or skillet.",
+    "confidence": "high"
+  },
+  "themealdb-52831": {
+    "id": "themealdb-52831",
+    "difficulty": "advanced",
+    "criticalEquipment": [
+      "deep-fryer"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "fry"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven to maintain crispiness.",
+    "confidence": "high"
+  },
+  "themealdb-53565": {
+    "id": "themealdb-53565",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "deep-fryer"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "fry"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or air fryer for crispiness.",
+    "confidence": "high"
+  },
+  "themealdb-53011": {
+    "id": "themealdb-53011",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "adjustable",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "taco",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53168": {
+    "id": "themealdb-53168",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "legume",
+      "format": "soup",
+      "flavor": "tomato",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53037": {
+    "id": "themealdb-53037",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "stew",
+      "flavor": "warm-spice",
+      "method": "braise"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat gently on the stovetop.",
+    "confidence": "high"
+  },
+  "themealdb-53096": {
+    "id": "themealdb-53096",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "stir-fry",
+      "flavor": "garlic-allium",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a skillet or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53419": {
+    "id": "themealdb-53419",
+    "difficulty": "advanced",
+    "criticalEquipment": [
+      "deep-fryer"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "stir-fry",
+      "flavor": "smoky",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat in a skillet to maintain crispiness.",
+    "confidence": "high"
+  },
+  "themealdb-52955": {
+    "id": "themealdb-52955",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "soup",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53064": {
+    "id": "themealdb-53064",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "taco",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53178": {
+    "id": "themealdb-53178",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "deep-fryer"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "taco",
+      "flavor": "garlic-allium",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Best served fresh, but can be reheated in an oven to maintain crispness.",
+    "confidence": "high"
+  },
+  "themealdb-53025": {
+    "id": "themealdb-53025",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "legume",
+      "format": "soup",
+      "flavor": "garlic-allium",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53274": {
+    "id": "themealdb-53274",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "taco",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53255": {
+    "id": "themealdb-53255",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "adjustable",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "plate",
+      "flavor": "warm-spice",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53041": {
+    "id": "themealdb-53041",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "smoky",
+      "method": "grill"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat gently in a pan or on the grill.",
+    "confidence": "high"
+  },
+  "themealdb-53035": {
+    "id": "themealdb-53035",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "bowl",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over low heat, adding a splash of milk if needed.",
+    "confidence": "high"
+  },
+  "themealdb-53340": {
+    "id": "themealdb-53340",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "soup",
+      "flavor": "fresh-herb",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-52993": {
+    "id": "themealdb-52993",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "sweet-savory",
+      "method": "roast"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or on the stovetop until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53335": {
+    "id": "themealdb-53335",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "warm-spice",
+      "method": "simmer"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat gently on the stovetop with a bit of water if needed.",
+    "confidence": "high"
+  },
+  "themealdb-53125": {
+    "id": "themealdb-53125",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "warm-spice",
+      "method": "fry"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53009": {
+    "id": "themealdb-53009",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "soup",
+      "flavor": "fresh-herb",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the grill or in a pan until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-52877": {
+    "id": "themealdb-52877",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "pie",
+      "flavor": "warm-spice",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven for best results.",
+    "confidence": "high"
+  },
+  "themealdb-52884": {
+    "id": "themealdb-52884",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "curry",
+      "flavor": "warm-spice",
+      "method": "braise"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat in the oven or on the stovetop.",
+    "confidence": "high"
+  },
+  "themealdb-52987": {
+    "id": "themealdb-52987",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "bread",
+      "format": "sandwich",
+      "flavor": "creamy-dairy",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a skillet until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53400": {
+    "id": "themealdb-53400",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "rice",
+      "format": "stew",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop.",
+    "confidence": "high"
+  },
+  "themealdb-53140": {
+    "id": "themealdb-53140",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "stew",
+      "flavor": "tomato",
+      "method": "grill"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the grill or in a pan until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53135": {
+    "id": "themealdb-53135",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "garlic-allium",
+      "method": "fry"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53006": {
+    "id": "themealdb-53006",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "grill"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bake",
+      "flavor": "tomato",
+      "method": "grill"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53029": {
+    "id": "themealdb-53029",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "pressure-cooker"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "simmer"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop until hot.",
+    "confidence": "high"
+  },
+  "themealdb-53501": {
+    "id": "themealdb-53501",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "wok"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "bread",
+      "format": "sandwich",
+      "flavor": "soy-ginger",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat chicken in a skillet until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-52851": {
+    "id": "themealdb-52851",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "food-processor"
+    ],
+    "heat": "adjustable",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bowl",
+      "flavor": "warm-spice",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52943": {
+    "id": "themealdb-52943",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "pressure-cooker"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "simmer"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop until hot.",
+    "confidence": "high"
+  },
+  "themealdb-53573": {
+    "id": "themealdb-53573",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "salad",
+      "flavor": "fresh-herb",
+      "method": "raw-assemble"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Serve fresh, no reheating needed.",
+    "confidence": "high"
+  },
+  "themealdb-52837": {
+    "id": "themealdb-52837",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "taco",
+      "flavor": "tomato",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53081": {
+    "id": "themealdb-53081",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "salad",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Serve cold or at room temperature, no reheating needed.",
+    "confidence": "high"
+  },
+  "themealdb-53204": {
+    "id": "themealdb-53204",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "grill"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "taco",
+      "flavor": "chili-heat",
+      "method": "grill"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the grill or stovetop.",
+    "confidence": "high"
+  },
+  "themealdb-53273": {
+    "id": "themealdb-53273",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "salad",
+      "flavor": "smoky",
+      "method": "roast"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Serve warm or at room temperature, no reheating needed.",
+    "confidence": "high"
+  },
+  "themealdb-52960": {
+    "id": "themealdb-52960",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "salad",
+      "flavor": "citrus-bright",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat gently in a pan.",
+    "confidence": "high"
+  },
+  "themealdb-52823": {
+    "id": "themealdb-52823",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "rice",
+      "format": "bowl",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop or in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53577": {
+    "id": "themealdb-53577",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "salad",
+      "flavor": "sweet-savory",
+      "method": "raw-assemble"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Serve cold or at room temperature.",
+    "confidence": "high"
+  },
+  "themealdb-53247": {
+    "id": "themealdb-53247",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "smoky",
+      "method": "fry"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently in a pan or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53375": {
+    "id": "themealdb-53375",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "wok"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "soy-ginger",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53374": {
+    "id": "themealdb-53374",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "wok"
+    ],
+    "heat": "spicy",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "plate",
+      "flavor": "warm-spice",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave.",
+    "confidence": "high"
+  },
+  "themealdb-53369": {
+    "id": "themealdb-53369",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "plate",
+      "flavor": "fresh-herb",
+      "method": "raw-assemble"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Enjoy cold or reheat in the microwave.",
+    "confidence": "high"
+  },
+  "themealdb-52994": {
+    "id": "themealdb-52994",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "sweet-savory",
+      "method": "roast"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or on the stovetop until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53302": {
+    "id": "themealdb-53302",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "plate",
+      "flavor": "garlic-allium",
+      "method": "roast"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 4,
+    "storageReheat": "Reheat in the oven or on the stovetop until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53177": {
+    "id": "themealdb-53177",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "plate",
+      "flavor": "smoky",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over low heat, adding a splash of water if needed.",
+    "confidence": "high"
+  },
+  "themealdb-52980": {
+    "id": "themealdb-52980",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "potato",
+      "format": "plate",
+      "flavor": "warm-spice",
+      "method": "simmer"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat on the stovetop or in the microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52817": {
+    "id": "themealdb-52817",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "vegetable",
+      "format": "bowl",
+      "flavor": "fresh-herb",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53093": {
+    "id": "themealdb-53093",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "bake",
+      "flavor": "tomato",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52869": {
+    "id": "themealdb-52869",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "legume",
+      "format": "stir-fry",
+      "flavor": "creamy-dairy",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan over medium heat until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-52806": {
+    "id": "themealdb-52806",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "grill"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "roast",
+      "flavor": "warm-spice",
+      "method": "grill"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or on the grill until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-52772": {
+    "id": "themealdb-52772",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "oven"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "rice",
+      "format": "curry",
+      "flavor": "soy-ginger",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-53206": {
+    "id": "themealdb-53206",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "food-processor"
+    ],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "pie",
+      "flavor": "fresh-herb",
+      "method": "fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a frying pan over medium heat until warmed through.",
+    "confidence": "high"
+  },
+  "themealdb-53205": {
+    "id": "themealdb-53205",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "curry",
+      "flavor": "warm-spice",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat in a saucepan over medium heat until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52822": {
+    "id": "themealdb-52822",
+    "difficulty": "moderate",
+    "criticalEquipment": [
+      "oven"
+    ],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "meat-forward",
+      "format": "bake",
+      "flavor": "sweet-savory",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53250": {
+    "id": "themealdb-53250",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "bread",
+      "format": "sandwich",
+      "flavor": "fresh-herb",
+      "method": "raw-assemble"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or microwave until warm.",
+    "confidence": "high"
+  },
+  "themealdb-52775": {
+    "id": "themealdb-52775",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "bake",
+      "flavor": "creamy-dairy",
+      "method": "bake"
+    },
+    "scalable": "as-written",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in the oven or microwave until heated through.",
+    "confidence": "high"
+  },
+  "themealdb-53228": {
+    "id": "themealdb-53228",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "mild",
+    "varietySignature": {
+      "base": "rice",
+      "format": "plate",
+      "flavor": "sweet-savory",
+      "method": "simmer"
+    },
+    "scalable": "whole-multiples",
+    "safeUseDays": 2,
+    "storageReheat": "Reheat in a pan or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-53232": {
+    "id": "themealdb-53232",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "adjustable",
+    "varietySignature": {
+      "base": "rice",
+      "format": "salad",
+      "flavor": "fresh-herb",
+      "method": "raw-assemble"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat noodles and serve warm or cold.",
+    "confidence": "high"
+  },
+  "themealdb-53236": {
+    "id": "themealdb-53236",
+    "difficulty": "easy",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "rice",
+      "format": "bowl",
+      "flavor": "garlic-allium",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a saucepan or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52871": {
+    "id": "themealdb-52871",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "other-grain",
+      "format": "plate",
+      "flavor": "soy-ginger",
+      "method": "stir-fry"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat in a pan or microwave until hot.",
+    "confidence": "high"
+  },
+  "themealdb-52835": {
+    "id": "themealdb-52835",
+    "difficulty": "moderate",
+    "criticalEquipment": [],
+    "heat": "not_spicy",
+    "varietySignature": {
+      "base": "pasta",
+      "format": "bowl",
+      "flavor": "creamy-dairy",
+      "method": "simmer"
+    },
+    "scalable": "freely",
+    "safeUseDays": 3,
+    "storageReheat": "Reheat gently on the stovetop, adding a splash of water if needed.",
+    "confidence": "high"
+  }
+}

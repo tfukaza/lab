@@ -1,0 +1,3936 @@
+{
+  "generatedAt": "2026-08-02T01:13:45.317Z",
+  "model": "openai/gpt-4o-mini",
+  "count": 189,
+  "ingredients": [
+    {
+      "canonical": "lemon",
+      "label": "lemon",
+      "unit": "count",
+      "eachOunces": 3,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "onion",
+      "label": "onion",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "olive oil",
+      "label": "olive oil",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "ginger",
+      "label": "ginger",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "black pepper",
+      "label": "black pepper",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": true,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "grape tomato",
+      "label": "grape tomato",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "carrot",
+      "label": "carrot",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chicken broth",
+      "label": "chicken broth",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "potato",
+      "label": "potato",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "garlic",
+      "label": "garlic",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": true,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "yellow onion",
+      "label": "yellow onion",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cooking oil",
+      "label": "cooking oil",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "salt",
+      "label": "salt",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": true,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "green onion",
+      "label": "green onion",
+      "unit": "count",
+      "eachOunces": 0.5,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "soy sauce",
+      "label": "soy sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "butter",
+      "label": "butter",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chicken breast",
+      "label": "chicken breast",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "yogurt",
+      "label": "Greek Yogurt",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Greek yogurt is a specific type of yogurt."
+    },
+    {
+      "canonical": "jalapeno",
+      "label": "Red Chilli",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Red chilli is ambiguous; could refer to a specific type of chili."
+    },
+    {
+      "canonical": "flour",
+      "label": "Flour",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Flour is ambiguous; could refer to all-purpose flour."
+    },
+    {
+      "canonical": "sugar",
+      "label": "Caster Sugar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Caster sugar is a specific type of sugar."
+    },
+    {
+      "canonical": "cilantro",
+      "label": "cilantro",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "egg",
+      "label": "egg",
+      "unit": "count",
+      "eachOunces": 1.8,
+      "category": "produce",
+      "shelfLifeDays": 21,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "water",
+      "label": "water",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": true,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "parmesan",
+      "label": "parmesan",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "parsley",
+      "label": "parsley",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "beef",
+      "label": "beef",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cornstarch",
+      "label": "cornstarch",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mint",
+      "label": "mint",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "dill",
+      "label": "dill",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "eggplant",
+      "label": "eggplant",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "brown rice",
+      "label": "brown rice",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cucumber",
+      "label": "cucumber",
+      "unit": "count",
+      "eachOunces": 8,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cumin",
+      "label": "cumin",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "lime",
+      "label": "lime",
+      "unit": "count",
+      "eachOunces": 2.5,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "avocado",
+      "label": "avocado",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chickpea",
+      "label": "chickpea",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "kale",
+      "label": "kale",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "honey",
+      "label": "honey",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "red onion",
+      "label": "red onion",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "bacon",
+      "label": "bacon",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cabbage",
+      "label": "cabbage",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "couscous",
+      "label": "couscous",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "green bean",
+      "label": "green bean",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "milk",
+      "label": "milk",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "pea",
+      "label": "pea",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "vegetable stock",
+      "label": "vegetable stock",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "balsamic vinegar",
+      "label": "balsamic vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "black olive",
+      "label": "black olive",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "heavy cream",
+      "label": "heavy cream",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mayonnaise",
+      "label": "mayonnaise",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "nutmeg",
+      "label": "nutmeg",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "paprika",
+      "label": "paprika",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "salmon",
+      "label": "salmon",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sausage",
+      "label": "sausage",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "spaghetti",
+      "label": "spaghetti",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tomato paste",
+      "label": "tomato paste",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tomato sauce",
+      "label": "tomato sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "apple",
+      "label": "apple",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chicken thigh",
+      "label": "chicken thigh",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "crushed tomato",
+      "label": "crushed tomato",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "shrimp",
+      "label": "shrimp",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 2,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tomato",
+      "label": "tomato",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "spinach",
+      "label": "baby spinach",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "bread",
+      "label": "Baguette",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Is this a specific type of bread or a general term?"
+    },
+    {
+      "canonical": "bay leaf",
+      "label": "Bay Leaf",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "beet",
+      "label": "Beetroot",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "broccoli",
+      "label": "Broccoli",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "capers",
+      "label": "Capers",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chives",
+      "label": "Chives",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chorizo",
+      "label": "Chorizo",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "zucchini",
+      "label": "Courgettes",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "apricot",
+      "label": "Dried Apricots",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Should dried apricots be distinct from fresh apricots?"
+    },
+    {
+      "canonical": "oregano",
+      "label": "Dried Oregano",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sherry",
+      "label": "Dry sherry",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Is this a specific type of sherry or a general term?"
+    },
+    {
+      "canonical": "feta",
+      "label": "feta cheese",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "fettuccine",
+      "label": "Fettuccine",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "fish sauce",
+      "label": "Fish Sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "goat cheese",
+      "label": "Goats Cheese",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "harissa",
+      "label": "Harissa Spice",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "hummus",
+      "label": "Hummus",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "rice",
+      "label": "Jasmine Rice",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Should jasmine rice be distinct from other types of rice?"
+    },
+    {
+      "canonical": "lamb",
+      "label": "Lamb",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mozzarella",
+      "label": "Mozzarella",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mustard",
+      "label": "Mustard",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "bell pepper",
+      "label": "bell pepper",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "arugula",
+      "label": "rocket",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "walnut",
+      "label": "walnuts",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "pesto",
+      "label": "basil pesto",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "baking soda",
+      "label": "bicarbonate of soda",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "bok choy",
+      "label": "bok choi",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cajun seasoning",
+      "label": "cajun",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "black bean",
+      "label": "can black beans, rinsed",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cannellini bean",
+      "label": "cannellini beans",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": ""
+    },
+    {
+      "canonical": "shallot",
+      "label": "shallot",
+      "unit": "count",
+      "eachOunces": 1.5,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sour cream",
+      "label": "sour cream",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 21,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "red curry paste",
+      "label": "red curry paste",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "turmeric",
+      "label": "turmeric",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "worcestershire sauce",
+      "label": "worcestershire sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "apple cider vinegar",
+      "label": "apple cider vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "asparagus",
+      "label": "asparagus",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "beef broth",
+      "label": "beef broth",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cheese",
+      "label": "cheese",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "buffalo sauce",
+      "label": "buffalo sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "butternut squash",
+      "label": "butternut squash",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "caesar dressing",
+      "label": "caesar dressing",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 30,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "caraway",
+      "label": "caraway seed",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cavatappi",
+      "label": "cavatappi pasta",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chili bean paste",
+      "label": "chilli bean paste",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "red pepper flake",
+      "label": "chilli flakes",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chili powder",
+      "label": "chilli powder",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "five spice",
+      "label": "Chinese five spice powder",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sesame sauce",
+      "label": "Chinese Sesame Sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cider",
+      "label": "cider",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "white wine",
+      "label": "Dry White Wine",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tofu",
+      "label": "extra-firm tofu",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "daikon",
+      "label": "Daikon Radish",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "dijon mustard",
+      "label": "Dijon mustard",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "dry white wine",
+      "label": "Dry White Wine",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "fish",
+      "label": "Fish fillet",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cayenne",
+      "label": "cayenne pepper",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chicken",
+      "label": "chicken",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "cinnamon",
+      "label": "cinnamon",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "coconut cream",
+      "label": "coconut cream",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "coconut milk",
+      "label": "coconut milk",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "fennel",
+      "label": "fennel",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "flour tortilla",
+      "label": "flour tortilla",
+      "unit": "count",
+      "eachOunces": 1.6,
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "thyme",
+      "label": "thyme",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "garam masala",
+      "label": "garam masala",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "papaya",
+      "label": "papaya",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "lentil",
+      "label": "lentil",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: could refer to a specific type of lentil."
+    },
+    {
+      "canonical": "turkey",
+      "label": "turkey",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: ground turkey is a specific form of turkey."
+    },
+    {
+      "canonical": "ham",
+      "label": "ham",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "horseradish",
+      "label": "horseradish",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "hot sauce",
+      "label": "hot sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "chicken sausage",
+      "label": "chicken sausage",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: specific type of chicken sausage."
+    },
+    {
+      "canonical": "lemon juice",
+      "label": "lemon juice",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "lettuce",
+      "label": "lettuce",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: specific type of lettuce."
+    },
+    {
+      "canonical": "mirin",
+      "label": "mirin",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mulukhiyah",
+      "label": "mulukhiyah",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "mushroom",
+      "label": "mushroom",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: could refer to a specific type of mushroom."
+    },
+    {
+      "canonical": "orange",
+      "label": "orange",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "orzo",
+      "label": "orzo",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "oyster sauce",
+      "label": "oyster sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "peanut",
+      "label": "peanut",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": false,
+      "note": "Ambiguous: could refer to a specific type of peanut."
+    },
+    {
+      "canonical": "penne",
+      "label": "penne",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "peanut butter",
+      "label": "peanut butter",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "pork",
+      "label": "Pork",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "pumpkin",
+      "label": "Pumpkin",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "quinoa",
+      "label": "Quinoa",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "radish",
+      "label": "Radish",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "rice noodle",
+      "label": "Rice Noodles",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "rice vinegar",
+      "label": "Rice Vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "salsa",
+      "label": "Salsa",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sauerkraut",
+      "label": "Sauerkraut",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sichuan pepper",
+      "label": "Sichuan Pepper",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "silken tofu",
+      "label": "Silken Tofu",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "corn tortilla",
+      "label": "small corn tortillas",
+      "unit": "count",
+      "eachOunces": 1.2,
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "vegetable",
+      "label": "vegetable",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "A general term for edible plants or parts of plants."
+    },
+    {
+      "canonical": "rosemary",
+      "label": "rosemary",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "An aromatic herb used in cooking, often associated with Mediterranean cuisine."
+    },
+    {
+      "canonical": "sake",
+      "label": "sake",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "A Japanese alcoholic beverage made from fermented rice."
+    },
+    {
+      "canonical": "sesame oil",
+      "label": "sesame oil",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "An oil made from sesame seeds, commonly used in Asian cuisine."
+    },
+    {
+      "canonical": "sesame seed",
+      "label": "sesame seed",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "Small, flat seeds that come from the sesame plant, used in cooking and baking."
+    },
+    {
+      "canonical": "pastry",
+      "label": "pastry",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": "A dough made from flour, water, and fat, used as a base for various baked goods."
+    },
+    {
+      "canonical": "snow pea",
+      "label": "Snow Peas",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "soybean",
+      "label": "Soya Bean",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "squid",
+      "label": "Squid",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "meat",
+      "shelfLifeDays": 3,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sriracha",
+      "label": "Sriracha",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "rutabaga",
+      "label": "Swede",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sweet chili sauce",
+      "label": "sweet chilli sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tahini",
+      "label": "Tahini",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tempura flour",
+      "label": "Tempura Flour",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "teriyaki sauce",
+      "label": "teriyaki sauce",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tortilla",
+      "label": "Tortillas",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "turnip",
+      "label": "Turnips",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "udon noodle",
+      "label": "Udon Noodles",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "vegan butter",
+      "label": "vegan butter",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 60,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "white wine vinegar",
+      "label": "Vegan White Wine Vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "white vinegar",
+      "label": "White Vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "yellow pepper",
+      "label": "Yellow Pepper",
+      "unit": "count",
+      "eachOunces": null,
+      "category": "produce",
+      "shelfLifeDays": 7,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "yellow split pea",
+      "label": "Yellow Split Peas",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "soy milk",
+      "label": "soy milk",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "dairy",
+      "shelfLifeDays": 10,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "sweet potato",
+      "label": "sweet potato",
+      "unit": "count",
+      "eachOunces": 8,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "tempeh",
+      "label": "tempeh",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "vinegar",
+      "label": "vinegar",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "red pepper",
+      "label": "Red pepper",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "green pepper",
+      "label": "Green pepper",
+      "unit": "count",
+      "eachOunces": 6,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "scotch bonnet",
+      "label": "Scotch bonnet chilli",
+      "unit": "count",
+      "eachOunces": 0.3,
+      "category": "produce",
+      "shelfLifeDays": 14,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    },
+    {
+      "canonical": "lasagna",
+      "label": "Lasagna sheets",
+      "unit": "oz",
+      "eachOunces": null,
+      "category": "pantry",
+      "shelfLifeDays": 365,
+      "assumedOwned": false,
+      "confident": true,
+      "note": ""
+    }
+  ],
+  "assignments": [
+    {
+      "raw": "Garlic",
+      "canonical": "garlic",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Garlic Clove",
+      "canonical": "garlic",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "minced garlic",
+      "canonical": "garlic",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Lemon",
+      "canonical": "lemon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Lemons",
+      "canonical": "lemon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chopped Onion",
+      "canonical": "onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Onion",
+      "canonical": "onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Onions",
+      "canonical": "onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "yellow onion",
+      "canonical": "yellow onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Extra Virgin Olive Oil",
+      "canonical": "olive oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Olive Oil",
+      "canonical": "olive oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rapeseed Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Salt",
+      "canonical": "salt",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sunflower Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Vegetable Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "green onions",
+      "canonical": "green onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Scallions",
+      "canonical": "green onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Spring Onions",
+      "canonical": "green onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "fresh ginger",
+      "canonical": "ginger",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Ginger",
+      "canonical": "ginger",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Ground Ginger",
+      "canonical": "ginger",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Soy Sauce",
+      "canonical": "soy sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Black Pepper",
+      "canonical": "black pepper",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Butter",
+      "canonical": "butter",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pepper",
+      "canonical": "black pepper",
+      "confident": false,
+      "note": "Ambiguous; could refer to black pepper or bell pepper."
+    },
+    {
+      "raw": "Cherry Tomatoes",
+      "canonical": "grape tomato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "grape tomatoes",
+      "canonical": "grape tomato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "baby carrots",
+      "canonical": "carrot",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Carrots",
+      "canonical": "carrot",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "chicken broth",
+      "canonical": "chicken broth",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chicken Stock",
+      "canonical": "chicken broth",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Potatoes",
+      "canonical": "potato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "boneless skinless chicken breasts",
+      "canonical": "chicken breast",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chicken Breast",
+      "canonical": "chicken breast",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "chicken breast cutlets",
+      "canonical": "chicken breast",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chicken Breasts",
+      "canonical": "chicken breast",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "diced chicken breast",
+      "canonical": "chicken breast",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cilantro",
+      "canonical": "cilantro",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Coriander",
+      "canonical": "cilantro",
+      "confident": true,
+      "note": "Coriander is the same as cilantro."
+    },
+    {
+      "raw": "Coriander Leaves",
+      "canonical": "cilantro",
+      "confident": true,
+      "note": "Coriander leaves are the same as cilantro."
+    },
+    {
+      "raw": "Egg",
+      "canonical": "egg",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Eggs",
+      "canonical": "egg",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Greek Yogurt",
+      "canonical": "yogurt",
+      "confident": false,
+      "note": "Greek yogurt is a specific type of yogurt."
+    },
+    {
+      "raw": "plain Greek yogurt",
+      "canonical": "yogurt",
+      "confident": false,
+      "note": "Plain Greek yogurt is a specific type of yogurt."
+    },
+    {
+      "raw": "Red Chilli",
+      "canonical": "jalapeno",
+      "confident": false,
+      "note": "Red chilli is ambiguous; could refer to a specific type of chili."
+    },
+    {
+      "raw": "Water",
+      "canonical": "water",
+      "confident": true,
+      "note": "Assumed owned."
+    },
+    {
+      "raw": "grated Parmesan",
+      "canonical": "parmesan",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Parmesan",
+      "canonical": "parmesan",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Parmesan Cheese",
+      "canonical": "parmesan",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Parsley",
+      "canonical": "parsley",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Beef",
+      "canonical": "beef",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cornstarch",
+      "canonical": "cornstarch",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Flour",
+      "canonical": "flour",
+      "confident": false,
+      "note": "Flour is ambiguous; could refer to all-purpose flour."
+    },
+    {
+      "raw": "ground beef",
+      "canonical": "beef",
+      "confident": true,
+      "note": "Ground beef is a form of beef."
+    },
+    {
+      "raw": "Mint",
+      "canonical": "mint",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Plain Flour",
+      "canonical": "flour",
+      "confident": false,
+      "note": "Plain flour is ambiguous; could refer to all-purpose flour."
+    },
+    {
+      "raw": "Caster Sugar",
+      "canonical": "sugar",
+      "confident": false,
+      "note": "Caster sugar is a specific type of sugar."
+    },
+    {
+      "raw": "Dill",
+      "canonical": "dill",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Dried Dill",
+      "canonical": "dill",
+      "confident": true,
+      "note": "Dried dill is a form of dill."
+    },
+    {
+      "raw": "fresh dill",
+      "canonical": "dill",
+      "confident": true,
+      "note": "Fresh dill is a form of dill."
+    },
+    {
+      "raw": "Granulated sugar",
+      "canonical": "sugar",
+      "confident": false,
+      "note": "Granulated sugar is a specific type of sugar."
+    },
+    {
+      "raw": "Sugar",
+      "canonical": "sugar",
+      "confident": false,
+      "note": "Sugar is ambiguous; could refer to any type of sugar."
+    },
+    {
+      "raw": "Aubergine",
+      "canonical": "eggplant",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "brown rice",
+      "canonical": "brown rice",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cucumber",
+      "canonical": "cucumber",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cumin",
+      "canonical": "cumin",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Ground Cumin",
+      "canonical": "cumin",
+      "confident": true,
+      "note": "Ground cumin is a form of cumin."
+    },
+    {
+      "raw": "Lime",
+      "canonical": "lime",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Avocado",
+      "canonical": "avocado",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chickpeas",
+      "canonical": "chickpea",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "chopped fresh kale",
+      "canonical": "kale",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "chopped kale",
+      "canonical": "kale",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Honey",
+      "canonical": "honey",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Kale",
+      "canonical": "kale",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Red Onions",
+      "canonical": "red onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sesame Seed Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Bacon",
+      "canonical": "bacon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "boneless skinless chicken thighs",
+      "canonical": "chicken thigh",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cabbage",
+      "canonical": "cabbage",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "chicken thighs",
+      "canonical": "chicken thigh",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Couscous",
+      "canonical": "couscous",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "crushed tomatoes",
+      "canonical": "crushed tomato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Green Beans",
+      "canonical": "green bean",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "King Prawns",
+      "canonical": "shrimp",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Milk",
+      "canonical": "milk",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Peas",
+      "canonical": "pea",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "peeled shrimp",
+      "canonical": "shrimp",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Prawns",
+      "canonical": "shrimp",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rice",
+      "canonical": "brown rice",
+      "confident": false,
+      "note": "ambiguous, could be brown or white rice."
+    },
+    {
+      "raw": "Shrimp",
+      "canonical": "shrimp",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tomato",
+      "canonical": "tomato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Vegetable Stock",
+      "canonical": "vegetable stock",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "baby potatoes",
+      "canonical": "potato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Balsamic Vinegar",
+      "canonical": "balsamic vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Black Olives",
+      "canonical": "black olive",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "heavy cream",
+      "canonical": "heavy cream",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mayonnaise",
+      "canonical": "mayonnaise",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Nutmeg",
+      "canonical": "nutmeg",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Paprika",
+      "canonical": "paprika",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Salmon",
+      "canonical": "salmon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sausages",
+      "canonical": "sausage",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Spaghetti",
+      "canonical": "spaghetti",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tomato Puree",
+      "canonical": "tomato paste",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tomato Sauce",
+      "canonical": "tomato sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Apples",
+      "canonical": "apple",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "baby spinach",
+      "canonical": "spinach",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Baguette",
+      "canonical": "bread",
+      "confident": false,
+      "note": "Is this a specific type of bread or a general term?"
+    },
+    {
+      "raw": "Bay Leaf",
+      "canonical": "bay leaf",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Beetroot",
+      "canonical": "beet",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Bread",
+      "canonical": "bread",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Broad Beans",
+      "canonical": "pea",
+      "confident": false,
+      "note": "Broad beans are different from peas; should they be distinct?"
+    },
+    {
+      "raw": "Broccoli",
+      "canonical": "broccoli",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "broccoli florets",
+      "canonical": "broccoli",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Brown Sugar",
+      "canonical": "sugar",
+      "confident": false,
+      "note": "Is this a specific type of sugar or a general term?"
+    },
+    {
+      "raw": "Capers",
+      "canonical": "capers",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chives",
+      "canonical": "chives",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chorizo",
+      "canonical": "chorizo",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Corn Flour",
+      "canonical": "cornstarch",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Courgettes",
+      "canonical": "zucchini",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Crusty Bread",
+      "canonical": "bread",
+      "confident": false,
+      "note": "Is this a specific type of bread or a general term?"
+    },
+    {
+      "raw": "Dried Apricots",
+      "canonical": "apricot",
+      "confident": false,
+      "note": "Should dried apricots be distinct from fresh apricots?"
+    },
+    {
+      "raw": "Dried Oregano",
+      "canonical": "oregano",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Dry sherry",
+      "canonical": "sherry",
+      "confident": false,
+      "note": "Is this a specific type of sherry or a general term?"
+    },
+    {
+      "raw": "Egg Plants",
+      "canonical": "eggplant",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "feta cheese",
+      "canonical": "feta",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Fettuccine",
+      "canonical": "fettuccine",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Fish Sauce",
+      "canonical": "fish sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "fresh baby spinach",
+      "canonical": "spinach",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Goats Cheese",
+      "canonical": "goat cheese",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Golden Caster Sugar",
+      "canonical": "sugar",
+      "confident": false,
+      "note": "Is this a specific type of sugar or a general term?"
+    },
+    {
+      "raw": "Harissa Spice",
+      "canonical": "harissa",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Hummus",
+      "canonical": "hummus",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Jasmine Rice",
+      "canonical": "rice",
+      "confident": false,
+      "note": "Should jasmine rice be distinct from other types of rice?"
+    },
+    {
+      "raw": "Kosher Salt",
+      "canonical": "salt",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Lamb",
+      "canonical": "lamb",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mozzarella",
+      "canonical": "mozzarella",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mustard",
+      "canonical": "mustard",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Natural Yoghurt",
+      "canonical": "yogurt",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "of fresh parsley",
+      "canonical": "parsley",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Oil",
+      "canonical": "cooking oil",
+      "confident": false,
+      "note": "Is this a specific type of oil or a general term?"
+    },
+    {
+      "raw": "Oregano",
+      "canonical": "oregano",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Peanut Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pita Bread",
+      "canonical": "bread",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Red Pepper",
+      "canonical": "red pepper",
+      "confident": true,
+      "note": "Human override (scripts/lib/vocabulary-overrides.mjs)."
+    },
+    {
+      "raw": "Rocket",
+      "canonical": "arugula",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Shallots",
+      "canonical": "shallot",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sour Cream",
+      "canonical": "sour cream",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Spinach",
+      "canonical": "spinach",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Thai Red Curry Paste",
+      "canonical": "red curry paste",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tinned Tomatos",
+      "canonical": "crushed tomato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Turmeric",
+      "canonical": "turmeric",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Walnuts",
+      "canonical": "walnut",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Worcestershire Sauce",
+      "canonical": "worcestershire sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Zucchini",
+      "canonical": "zucchini",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Apple Cider Vinegar",
+      "canonical": "apple cider vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "asparagus",
+      "canonical": "asparagus",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Baby New Potatoes",
+      "canonical": "potato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "basil pesto",
+      "canonical": "pesto",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Bay Leaves",
+      "canonical": "bay leaf",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Beef Cutlet",
+      "canonical": "beef",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Beef Flank Steak",
+      "canonical": "beef",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Beef Stock",
+      "canonical": "beef broth",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "bell peppers",
+      "canonical": "bell pepper",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Bicarbonate Of Soda",
+      "canonical": "baking soda",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Bok Choi",
+      "canonical": "bok choy",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Breadcrumbs",
+      "canonical": "bread",
+      "confident": false,
+      "note": "Ambiguous: could refer to bread crumbs or bread."
+    },
+    {
+      "raw": "Bryndza cheese",
+      "canonical": "cheese",
+      "confident": false,
+      "note": "Specific cheese not in vocabulary."
+    },
+    {
+      "raw": "buffalo wing sauce",
+      "canonical": "buffalo sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Butternut Squash",
+      "canonical": "butternut squash",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Caesar dressing",
+      "canonical": "caesar dressing",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "cajun",
+      "canonical": "cajun seasoning",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "can black beans, rinsed",
+      "canonical": "black bean",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "canned chickpeas, drained",
+      "canonical": "chickpea",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cannellini Beans",
+      "canonical": "cannellini bean",
+      "confident": false,
+      "note": "Specific bean not in vocabulary."
+    },
+    {
+      "raw": "cannellini beans, drained",
+      "canonical": "cannellini bean",
+      "confident": false,
+      "note": "Specific bean not in vocabulary."
+    },
+    {
+      "raw": "Canola Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Caraway Seed",
+      "canonical": "caraway",
+      "confident": false,
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "carrots, thinly sliced",
+      "canonical": "carrot",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "cavatappi pasta",
+      "canonical": "cavatappi",
+      "confident": false,
+      "note": "specific pasta type not in existing vocabulary"
+    },
+    {
+      "raw": "cayenne pepper",
+      "canonical": "cayenne",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Chicken",
+      "canonical": "chicken breast",
+      "confident": false,
+      "note": "ambiguous; could refer to various chicken cuts"
+    },
+    {
+      "raw": "Chicken Stock Cube",
+      "canonical": "chicken broth",
+      "confident": false,
+      "note": "ambiguous; could refer to broth or stock"
+    },
+    {
+      "raw": "Chicken Wings",
+      "canonical": "chicken",
+      "confident": false,
+      "note": "ambiguous; refers to a specific cut of chicken"
+    },
+    {
+      "raw": "Chilli Bean Paste",
+      "canonical": "chili bean paste",
+      "confident": false,
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Chilli Flakes",
+      "canonical": "red pepper flake",
+      "confident": false,
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "chilli powder",
+      "canonical": "chili powder",
+      "confident": false,
+      "note": "specific spice not in existing vocabulary"
+    },
+    {
+      "raw": "Chinese five spice powder",
+      "canonical": "five spice",
+      "confident": false,
+      "note": "specific spice blend not in existing vocabulary"
+    },
+    {
+      "raw": "Chinese Sesame Sauce",
+      "canonical": "sesame sauce",
+      "confident": false,
+      "note": "specific sauce not in existing vocabulary"
+    },
+    {
+      "raw": "Cider",
+      "canonical": "cider",
+      "confident": false,
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Cilantro Leaves",
+      "canonical": "cilantro",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Cinnamon",
+      "canonical": "cinnamon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Clotted Cream",
+      "canonical": "heavy cream",
+      "confident": false,
+      "note": "ambiguous; could refer to a specific cream type"
+    },
+    {
+      "raw": "Coconut Cream",
+      "canonical": "coconut cream",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Coconut Milk",
+      "canonical": "coconut milk",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Corned Beef",
+      "canonical": "beef",
+      "confident": false,
+      "note": "ambiguous; refers to a specific preparation of beef"
+    },
+    {
+      "raw": "Cumin Seeds",
+      "canonical": "cumin",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Daikon Radish",
+      "canonical": "daikon",
+      "confident": false,
+      "note": "specific type of radish not in existing vocabulary"
+    },
+    {
+      "raw": "Dijon mustard",
+      "canonical": "mustard",
+      "confident": false,
+      "note": "specific mustard type not in existing vocabulary"
+    },
+    {
+      "raw": "Double Cream",
+      "canonical": "heavy cream",
+      "confident": false,
+      "note": "ambiguous; could refer to a specific cream type"
+    },
+    {
+      "raw": "dried parsley flakes",
+      "canonical": "parsley",
+      "confident": false,
+      "note": "ambiguous; refers to a specific preparation of parsley"
+    },
+    {
+      "raw": "Dry White Wine",
+      "canonical": "white wine",
+      "confident": false,
+      "note": "specific product not in existing vocabulary"
+    },
+    {
+      "raw": "Egg White",
+      "canonical": "egg",
+      "confident": false,
+      "note": "ambiguous; refers to a specific part of the egg"
+    },
+    {
+      "raw": "extra-firm tofu",
+      "canonical": "tofu",
+      "confident": false,
+      "note": "specific type of tofu not in existing vocabulary"
+    },
+    {
+      "raw": "Fennel",
+      "canonical": "fennel",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Feta",
+      "canonical": "feta",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Fish fillet",
+      "canonical": "fish",
+      "confident": false,
+      "note": "ambiguous; could refer to various types of fish"
+    },
+    {
+      "raw": "flour tortilla",
+      "canonical": "flour tortilla",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Floury Potatoes",
+      "canonical": "potato",
+      "confident": false,
+      "note": "ambiguous; refers to a specific type of potato"
+    },
+    {
+      "raw": "fresh ginger, grated",
+      "canonical": "ginger",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Fresh Thyme",
+      "canonical": "thyme",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Freshly Chopped Parsley",
+      "canonical": "parsley",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "garam masala",
+      "canonical": "garam masala",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Green Chilli",
+      "canonical": "jalapeno",
+      "confident": false,
+      "note": "Ambiguous: could refer to a green chili pepper or a specific variety."
+    },
+    {
+      "raw": "Green Olives",
+      "canonical": "black olive",
+      "confident": false,
+      "note": "Ambiguous: green olives are a different product from black olives."
+    },
+    {
+      "raw": "Green Papaya",
+      "canonical": "papaya",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "green red lentils",
+      "canonical": "lentil",
+      "confident": true,
+      "note": "Human override (scripts/lib/vocabulary-overrides.mjs)."
+    },
+    {
+      "raw": "ground turkey",
+      "canonical": "turkey",
+      "confident": false,
+      "note": "Ambiguous: ground turkey is a specific form of turkey."
+    },
+    {
+      "raw": "half a red onion",
+      "canonical": "red onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Ham",
+      "canonical": "ham",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "High Heat Cooking Oil",
+      "canonical": "cooking oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "horseradish",
+      "canonical": "horseradish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Hot Chilli Powder",
+      "canonical": "chili powder",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Hotsauce",
+      "canonical": "hot sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Italian chicken sausage",
+      "canonical": "chicken sausage",
+      "confident": false,
+      "note": "Ambiguous: specific type of chicken sausage."
+    },
+    {
+      "raw": "Lamb Kidney",
+      "canonical": "lamb",
+      "confident": false,
+      "note": "Ambiguous: specific organ meat."
+    },
+    {
+      "raw": "Lamb Leg",
+      "canonical": "lamb",
+      "confident": false,
+      "note": "Ambiguous: specific cut of lamb."
+    },
+    {
+      "raw": "Lamb Shoulder",
+      "canonical": "lamb",
+      "confident": false,
+      "note": "Ambiguous: specific cut of lamb."
+    },
+    {
+      "raw": "lasagne sheets",
+      "canonical": "lasagna",
+      "confident": true,
+      "note": "Human override (scripts/lib/vocabulary-overrides.mjs)."
+    },
+    {
+      "raw": "Lemon Juice",
+      "canonical": "lemon juice",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Lentils",
+      "canonical": "lentil",
+      "confident": true,
+      "note": "Human override (scripts/lib/vocabulary-overrides.mjs)."
+    },
+    {
+      "raw": "little gem lettuce",
+      "canonical": "lettuce",
+      "confident": false,
+      "note": "Ambiguous: specific type of lettuce."
+    },
+    {
+      "raw": "long-grain brown rice",
+      "canonical": "brown rice",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mirin",
+      "canonical": "mirin",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mulukhiyah",
+      "canonical": "mulukhiyah",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Mushrooms",
+      "canonical": "mushroom",
+      "confident": false,
+      "note": "Ambiguous: could refer to a specific type of mushroom."
+    },
+    {
+      "raw": "New Potatoes",
+      "canonical": "potato",
+      "confident": false,
+      "note": "Ambiguous: specific type of potato."
+    },
+    {
+      "raw": "of scallions",
+      "canonical": "green onion",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Orange",
+      "canonical": "orange",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "orzo pasta",
+      "canonical": "orzo",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Oxtail",
+      "canonical": "beef",
+      "confident": false,
+      "note": "Ambiguous: specific cut of beef."
+    },
+    {
+      "raw": "Oyster Sauce",
+      "canonical": "oyster sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Peanut Butter",
+      "canonical": "peanut butter",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Peanuts",
+      "canonical": "peanut",
+      "confident": false,
+      "note": "Ambiguous: could refer to a specific type of peanut."
+    },
+    {
+      "raw": "penne pasta",
+      "canonical": "penne",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pilchards",
+      "canonical": "fish",
+      "confident": false,
+      "note": "Ambiguous: specific type of fish."
+    },
+    {
+      "raw": "Pork",
+      "canonical": "pork",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pork Chops",
+      "canonical": "pork",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pork Shoulder",
+      "canonical": "pork",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "pork tenderloin",
+      "canonical": "pork",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Potato starch",
+      "canonical": "cornstarch",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Pumpkin",
+      "canonical": "pumpkin",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Quinoa",
+      "canonical": "quinoa",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Radish",
+      "canonical": "radish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rainbow Trout",
+      "canonical": "fish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Raw Frozen Prawns",
+      "canonical": "shrimp",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Raw Vegetables",
+      "canonical": "vegetable",
+      "confident": false,
+      "note": "Ambiguous raw vegetables; specify type."
+    },
+    {
+      "raw": "Rice Noodles",
+      "canonical": "rice noodle",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rice Vinegar",
+      "canonical": "rice vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Roasted Peanut",
+      "canonical": "peanut",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rosemary",
+      "canonical": "rosemary",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Rye Bread",
+      "canonical": "bread",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sake",
+      "canonical": "sake",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "salmon fillets",
+      "canonical": "salmon",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "salsa",
+      "canonical": "salsa",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sardines",
+      "canonical": "fish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sauerkraut",
+      "canonical": "sauerkraut",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Savoy Cabbage",
+      "canonical": "cabbage",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Scotch Bonnet",
+      "canonical": "scotch bonnet",
+      "confident": true,
+      "note": "Human override (scripts/lib/vocabulary-overrides.mjs)."
+    },
+    {
+      "raw": "Sea Bass Fillets",
+      "canonical": "fish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sea Salt",
+      "canonical": "salt",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "sesame oil",
+      "canonical": "sesame oil",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sesame Seed",
+      "canonical": "sesame seed",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Shiitake Mushrooms",
+      "canonical": "mushroom",
+      "confident": false,
+      "note": "Ambiguous; specify type of mushroom."
+    },
+    {
+      "raw": "Shortcrust Pastry",
+      "canonical": "pastry",
+      "confident": false,
+      "note": "Ambiguous; specify type of pastry."
+    },
+    {
+      "raw": "shredded Parmesan",
+      "canonical": "parmesan",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sichuan Pepper",
+      "canonical": "sichuan pepper",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Silken Tofu",
+      "canonical": "tofu",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sirloin steak",
+      "canonical": "beef",
+      "confident": false,
+      "note": "Ambiguous; specify if it's a cut of beef."
+    },
+    {
+      "raw": "sirloin steak strips",
+      "canonical": "beef",
+      "confident": false,
+      "note": "Ambiguous; specify if it's a cut of beef."
+    },
+    {
+      "raw": "small corn tortillas",
+      "canonical": "corn tortilla",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Smoked Haddock",
+      "canonical": "fish",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Snow Peas",
+      "canonical": "snow pea",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Soya Bean",
+      "canonical": "soybean",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "soya milk",
+      "canonical": "soy milk",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Squid",
+      "canonical": "squid",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Sriracha",
+      "canonical": "sriracha",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "stir-fry vegetables",
+      "canonical": "vegetable",
+      "confident": false,
+      "note": "ambiguous, could refer to a mix of vegetables."
+    },
+    {
+      "raw": "Swede",
+      "canonical": "rutabaga",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "sweet chilli sauce",
+      "canonical": "sweet chili sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "sweet potato",
+      "canonical": "sweet potato",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tahini",
+      "canonical": "tahini",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tahini Paste",
+      "canonical": "tahini",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tempeh",
+      "canonical": "tempeh",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tempura Flour",
+      "canonical": "tempura flour",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "teriyaki sauce",
+      "canonical": "teriyaki sauce",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Tortillas",
+      "canonical": "tortilla",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Turnips",
+      "canonical": "turnip",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Udon Noodles",
+      "canonical": "udon noodle",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Unsalted Butter",
+      "canonical": "butter",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "vegan butter",
+      "canonical": "vegan butter",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Vegan White Wine Vinegar",
+      "canonical": "white wine vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "vinegar",
+      "canonical": "vinegar",
+      "confident": false,
+      "note": "ambiguous, could refer to any type of vinegar."
+    },
+    {
+      "raw": "white fish",
+      "canonical": "fish",
+      "confident": false,
+      "note": "ambiguous, could refer to various types of white fish."
+    },
+    {
+      "raw": "White Vinegar",
+      "canonical": "white vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "white wine",
+      "canonical": "white wine",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "White Wine Vinegar",
+      "canonical": "white wine vinegar",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Yellow Pepper",
+      "canonical": "yellow pepper",
+      "confident": true,
+      "note": ""
+    },
+    {
+      "raw": "Yellow Split Peas",
+      "canonical": "yellow split pea",
+      "confident": true,
+      "note": ""
+    }
+  ]
+}
