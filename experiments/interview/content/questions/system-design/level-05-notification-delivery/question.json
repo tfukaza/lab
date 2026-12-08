@@ -1,0 +1,92 @@
+{
+  "id": "sd-005",
+  "level": 5,
+  "slug": "notification-delivery",
+  "title": "Notification Delivery Platform",
+  "category": "system-design",
+  "difficulty": "intermediate",
+  "durationMinutes": 35,
+  "prompt": "Design a service that sends 10 million email, mobile push, and SMS notifications a day, with bursts during product launches.",
+  "requirements": [
+    "Support transactional and promotional messages with different delivery priorities.",
+    "Honor channel preferences, consent, and promotional quiet hours.",
+    "Track delivery attempts and handle provider timeouts, throttling, and status callbacks.",
+    "Define what deduplication guarantees the platform can offer."
+  ],
+  "referenceAnswer": {
+    "overview": "Persist notification intents and route them through priority queues to channel-specific workers. Track attempts independently of the intent and reconcile provider callbacks.",
+    "architecture": [
+      "An ingestion API validates the request and records a deduplicated notification intent with an outbox entry.",
+      "Routing checks preferences and scheduling, then enqueues channel-specific work by priority.",
+      "Workers apply provider quotas and record attempts. A callback handler reconciles delivery status."
+    ],
+    "dataModel": [
+      "Notification intent stores recipient, template version, category, scheduled time, and idempotency key.",
+      "Attempt records store channel, provider message ID, number of attempts, and outcome."
+    ],
+    "apiDesign": [
+      "POST /notifications accepts an idempotency key and returns a notification ID.",
+      "GET /notifications/{id} returns delivery state by channel."
+    ],
+    "scaling": [
+      "Reserve worker and provider capacity for transactional traffic."
+    ],
+    "reliability": [
+      "Retry transient failures with backoff and jitter. Quarantine permanent failures or exhausted retries.",
+      "Recheck consent at send time for scheduled promotional messages."
+    ],
+    "tradeoffs": [
+      "At-least-once processing requires idempotent workers. A provider timeout after acceptance can still produce a duplicate when the provider has no idempotency support."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Separates notification intent, provider acceptance, and delivery confirmation.",
+      "Protects urgent traffic from bursts and handles provider backpressure.",
+      "Explains how retries, opt-outs, and duplicate callbacks affect state."
+    ],
+    "badAnswer": [
+      "Sends to providers synchronously during ingestion.",
+      "Retries every error indefinitely.",
+      "Claims exactly-once delivery without addressing provider behavior."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Ingestion and Routing",
+      "weight": 25,
+      "expectations": [
+        "idempotency",
+        "channel selection",
+        "scheduling"
+      ]
+    },
+    {
+      "name": "Delivery Semantics",
+      "weight": 30,
+      "expectations": [
+        "retry policy",
+        "attempt records",
+        "callback reconciliation"
+      ]
+    },
+    {
+      "name": "Scale and Isolation",
+      "weight": 25,
+      "expectations": [
+        "priority queues",
+        "provider quotas",
+        "backpressure"
+      ]
+    },
+    {
+      "name": "User Controls",
+      "weight": 20,
+      "expectations": [
+        "consent",
+        "preferences",
+        "quiet hours"
+      ]
+    }
+  ]
+}

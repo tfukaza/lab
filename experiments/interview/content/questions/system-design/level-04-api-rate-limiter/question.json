@@ -1,0 +1,88 @@
+{
+  "id": "sd-004",
+  "level": 4,
+  "slug": "api-rate-limiter",
+  "title": "Distributed API Rate Limiter",
+  "category": "system-design",
+  "difficulty": "intermediate",
+  "durationMinutes": 30,
+  "prompt": "Design a rate limiter for a public API that receives 200,000 requests per second at peak across three regions.",
+  "requirements": [
+    "Enforce per-customer and per-route limits with configurable burst capacity.",
+    "Keep admission decisions fast and return useful retry information after rejection.",
+    "Explain how limits behave across regions and during a counter-store outage.",
+    "Explain how policy changes reach the gateways and how operators detect false rejections."
+  ],
+  "referenceAnswer": {
+    "overview": "A token bucket at the gateway provides controlled bursts. Partitioned state and bounded regional quotas balance request latency against enforcement accuracy.",
+    "architecture": [
+      "Gateways identify the customer and route, fetch a cached policy, and check a bucket before forwarding the request.",
+      "A partitioned counter service atomically replenishes and consumes tokens for each bucket.",
+      "A policy service distributes versioned rules, and regional gateways report usage and rejection metrics."
+    ],
+    "dataModel": [
+      "Bucket key consists of customer ID, route group, and policy version.",
+      "Bucket state includes remaining tokens and last refill time."
+    ],
+    "scaling": [
+      "Partition buckets by key and use short-lived regional token allocations for unusually hot customers."
+    ],
+    "reliability": [
+      "Define a fail-open or fail-closed policy per route and bound any emergency allowance."
+    ],
+    "tradeoffs": [
+      "A globally shared bucket improves enforcement at the cost of cross-region latency.",
+      "Regional allocations reduce latency but can strand unused capacity or allow bounded overshoot."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Shows how burst size and refill rate determine both ordinary and burst admission.",
+      "Accounts for concurrency, hot keys, and cross-region accuracy.",
+      "Describes response headers, policy rollout, and outage behavior."
+    ],
+    "badAnswer": [
+      "Uses a read-then-write counter that races across gateways.",
+      "Treats independent regional counters as a strict global limit.",
+      "Ignores the dependency failure path."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Limit Semantics",
+      "weight": 25,
+      "expectations": [
+        "quota keys",
+        "burst behavior",
+        "retry guidance"
+      ]
+    },
+    {
+      "name": "Decision Path",
+      "weight": 30,
+      "expectations": [
+        "atomic updates",
+        "latency budget",
+        "gateway integration"
+      ]
+    },
+    {
+      "name": "Distributed State",
+      "weight": 25,
+      "expectations": [
+        "regional enforcement",
+        "hot keys",
+        "policy rollout"
+      ]
+    },
+    {
+      "name": "Operational Behavior",
+      "weight": 20,
+      "expectations": [
+        "outage policy",
+        "overshoot bounds",
+        "observability"
+      ]
+    }
+  ]
+}

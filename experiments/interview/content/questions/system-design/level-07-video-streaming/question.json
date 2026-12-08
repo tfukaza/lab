@@ -1,0 +1,90 @@
+{
+  "id": "sd-007",
+  "level": 7,
+  "slug": "video-streaming",
+  "title": "Video Upload and Streaming",
+  "category": "system-design",
+  "difficulty": "intermediate",
+  "durationMinutes": 40,
+  "prompt": "Design an on-demand video platform with 100,000 uploads per day and one million concurrent viewers at peak.",
+  "requirements": [
+    "Support resumable uploads for large video files.",
+    "Process uploads into multiple qualities and publish them when they are playable.",
+    "Serve adaptive playback across devices and network conditions.",
+    "Handle viral videos, failed processing jobs, and private video access."
+  ],
+  "referenceAnswer": {
+    "overview": "Upload directly to object storage, process videos asynchronously, then serve manifests and segments through a CDN.",
+    "architecture": [
+      "An upload service issues scoped multipart upload URLs and records a processing job after upload completion.",
+      "Workers transcode the source into rendition segments and generate manifests. A publish step makes a completed version visible.",
+      "A CDN caches manifests and media segments. The playback service issues scoped access tokens for private content."
+    ],
+    "dataModel": [
+      "Video metadata stores owner, visibility, upload status, and published rendition version.",
+      "Job state tracks source version, rendition, attempts, and failure reason."
+    ],
+    "scaling": [
+      "Estimate upload bandwidth, transcoding capacity, and viewer egress separately.",
+      "Scale workers by queued media minutes and shield object storage from hot CDN misses."
+    ],
+    "reliability": [
+      "Make encoding jobs idempotent and keep incomplete versions out of playback.",
+      "Use a queue and retries to recover from worker failures."
+    ],
+    "tradeoffs": [
+      "Pre-encoding common formats improves playback readiness but costs storage and compute.",
+      "Shorter segments improve adaptation speed at the cost of request overhead."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Separates the media data path from metadata and control APIs.",
+      "Explains how source uploads become playable and how partial failures recover.",
+      "Uses realistic estimates for viewer bitrate, CDN bandwidth, and processing work."
+    ],
+    "badAnswer": [
+      "Streams every video through application servers.",
+      "Uses one fixed bitrate for all devices and connections.",
+      "Publishes a manifest before the referenced segments are readable."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Upload and Processing",
+      "weight": 30,
+      "expectations": [
+        "resumable uploads",
+        "async transcoding",
+        "publish state"
+      ]
+    },
+    {
+      "name": "Playback",
+      "weight": 30,
+      "expectations": [
+        "adaptive bitrate",
+        "CDN",
+        "private access"
+      ]
+    },
+    {
+      "name": "Capacity Planning",
+      "weight": 25,
+      "expectations": [
+        "viewer egress",
+        "worker throughput",
+        "viral content"
+      ]
+    },
+    {
+      "name": "Failure Handling",
+      "weight": 15,
+      "expectations": [
+        "idempotent jobs",
+        "retries",
+        "partial output"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "sd-006",
+  "level": 6,
+  "slug": "messaging-app",
+  "title": "Real-Time Messaging App",
+  "category": "system-design",
+  "difficulty": "intermediate",
+  "durationMinutes": 40,
+  "prompt": "Design a messaging app for 20 million daily users that supports direct messages and private groups of up to 100 members.",
+  "requirements": [
+    "Deliver new messages quickly to online recipients and reliably to returning recipients.",
+    "Show consistent message order within a conversation across a user’s devices.",
+    "Support message history, unread state, and delivery receipts.",
+    "Explain how retries and membership changes affect delivery and history access."
+  ],
+  "referenceAnswer": {
+    "overview": "Store messages in an ordered conversation log and fan out delivery asynchronously. Clients resume from durable cursors after reconnects.",
+    "architecture": [
+      "Clients connect to regional WebSocket gateways and authenticate before subscribing to conversations.",
+      "A message service checks membership, deduplicates client-generated IDs, and persists a conversation sequence before acknowledging the send.",
+      "Delivery workers fan out stored messages to active devices and trigger push notifications for offline recipients."
+    ],
+    "dataModel": [
+      "Message entries are keyed by conversation ID and sequence number.",
+      "Conversation membership records include a history-access policy. Device or user cursors track delivery and read progress."
+    ],
+    "apiDesign": [
+      "Send a message with a client-generated ID.",
+      "Fetch history before or after a conversation sequence with a bounded page size."
+    ],
+    "scaling": [
+      "Partition history and ordering by conversation, and distribute connection gateways independently from message storage."
+    ],
+    "reliability": [
+      "Repeat sends with the same client ID and resume subscriptions from a cursor after disconnects."
+    ],
+    "tradeoffs": [
+      "Per-conversation ordering is useful across devices. Global ordering adds coordination without improving the core experience.",
+      "Per-user inboxes make reads faster but increase write amplification."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Traces one send through durable storage, live delivery, and later replay.",
+      "Defines acknowledgement, ordering, and deduplication separately.",
+      "Explains how disconnects and multi-device reads affect cursors."
+    ],
+    "badAnswer": [
+      "Relies on a live socket as the only copy of a message.",
+      "Uses client wall-clock timestamps as the authoritative message order.",
+      "Assumes one active device per user."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Message Lifecycle",
+      "weight": 30,
+      "expectations": [
+        "durable send",
+        "fanout",
+        "offline delivery"
+      ]
+    },
+    {
+      "name": "Correctness",
+      "weight": 30,
+      "expectations": [
+        "ordering",
+        "idempotency",
+        "membership"
+      ]
+    },
+    {
+      "name": "Storage and Scale",
+      "weight": 25,
+      "expectations": [
+        "partitioning",
+        "history",
+        "connection routing"
+      ]
+    },
+    {
+      "name": "Client Recovery",
+      "weight": 15,
+      "expectations": [
+        "resume cursor",
+        "receipts",
+        "multi-device state"
+      ]
+    }
+  ]
+}

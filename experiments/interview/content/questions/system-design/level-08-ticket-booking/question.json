@@ -1,0 +1,93 @@
+{
+  "id": "sd-008",
+  "level": 8,
+  "slug": "ticket-booking",
+  "title": "Concert Ticket Booking",
+  "category": "system-design",
+  "difficulty": "advanced",
+  "durationMinutes": 45,
+  "prompt": "Design an assigned-seat ticketing system for a 50,000-seat stadium that can receive one million visitors when a popular event goes on sale.",
+  "requirements": [
+    "Let users browse seat availability and place a time-limited hold on selected seats.",
+    "Prevent double-selling while customers pay or abandon checkout.",
+    "Handle retries, delayed payment confirmations, and expired holds.",
+    "Keep browsing responsive and control admission to the checkout path during a surge."
+  ],
+  "referenceAnswer": {
+    "overview": "Use strongly consistent seat inventory for holds and purchases. Serve browsing from a read model and admit checkout traffic at the rate inventory can handle.",
+    "architecture": [
+      "A waiting room limits concurrent checkout. Seat maps can tolerate short-lived stale availability.",
+      "The inventory service atomically records a hold for all requested seats in a transaction and gives it an expiry.",
+      "An order service coordinates payment authorization and seat confirmation. It handles late or duplicate payment events through idempotent transitions and reconciliation."
+    ],
+    "dataModel": [
+      "Inventory is keyed by event ID and seat ID, with state, hold ID, and expiry.",
+      "Orders store hold ID and payment attempt identifiers with unique idempotency keys."
+    ],
+    "apiDesign": [
+      "POST /events/{id}/holds attempts a bounded, time-limited hold on a set of seats.",
+      "POST /orders/{id}/confirm finalizes the order using an idempotency key."
+    ],
+    "scaling": [
+      "Cache event and seat-map reads. Bound writes per hot event and measure inventory contention before partitioning transactions."
+    ],
+    "reliability": [
+      "Verify hold ownership and expiry when committing a sale, independently of cleanup jobs.",
+      "Void or refund a payment that can no longer be matched to a valid confirmed order."
+    ],
+    "tradeoffs": [
+      "Seat-map reads can be eventually consistent. Hold acquisition and final ownership require a stronger guarantee.",
+      "Longer holds give users time to finish checkout but reduce sellable inventory during a surge."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "States the single-owner invariant and identifies the transaction that enforces it.",
+      "Works through retries, stale reads, and authorization arriving after hold expiry.",
+      "Explains why admission control protects the inventory database."
+    ],
+    "badAnswer": [
+      "Treats a displayed available seat as reserved.",
+      "Lets a cleanup job decide ownership without checking expiry at confirmation.",
+      "Retries a charge or purchase without a stable idempotency key."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Inventory Correctness",
+      "weight": 35,
+      "expectations": [
+        "atomic holds",
+        "expiry checks",
+        "no double-selling"
+      ]
+    },
+    {
+      "name": "Checkout and Payments",
+      "weight": 30,
+      "expectations": [
+        "idempotency",
+        "state transitions",
+        "reconciliation"
+      ]
+    },
+    {
+      "name": "Peak Traffic",
+      "weight": 25,
+      "expectations": [
+        "waiting room",
+        "read caching",
+        "hot-event capacity"
+      ]
+    },
+    {
+      "name": "User Experience",
+      "weight": 10,
+      "expectations": [
+        "stale availability",
+        "hold countdown",
+        "clear errors"
+      ]
+    }
+  ]
+}

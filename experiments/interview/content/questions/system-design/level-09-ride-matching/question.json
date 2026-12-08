@@ -1,0 +1,89 @@
+{
+  "id": "sd-009",
+  "level": 9,
+  "slug": "ride-matching",
+  "title": "Ride-Hailing and Driver Matching",
+  "category": "system-design",
+  "difficulty": "advanced",
+  "durationMinutes": 45,
+  "prompt": "Design a ride-hailing service that tracks 100,000 available drivers across several cities and matches riders to nearby drivers.",
+  "requirements": [
+    "Ingest frequent driver location updates and find nearby available drivers.",
+    "Let drivers accept or decline offers and prevent assigning a driver to multiple active rides.",
+    "Support rider cancellation and recover from stale locations or dropped connections.",
+    "Discuss matching latency, geographic hotspots, and safeguards for location data."
+  ],
+  "referenceAnswer": {
+    "overview": "Keep fast-moving driver locations in a TTL-backed spatial index. Coordinate offers and confirmed rides with an authoritative trip state machine.",
+    "architecture": [
+      "A tracking API ingests sequenced location updates into city partitions and indexes available drivers by spatial cell.",
+      "The dispatcher searches nearby cells, ranks drivers by estimated arrival time, and sends offers with expiration.",
+      "A trip service conditionally confirms the driver assignment and handles cancellations, offer expiry, and retries."
+    ],
+    "dataModel": [
+      "Driver position contains driver ID, cell, coordinates, update sequence, and timestamp.",
+      "Trip and offer records carry status, driver ID, expiry, and a version for conditional updates."
+    ],
+    "scaling": [
+      "Partition work by city and spatial cell. Search neighboring cells and subdivide hotspots as demand changes."
+    ],
+    "reliability": [
+      "Ignore stale position updates and expire drivers with stale heartbeats.",
+      "Resolve concurrent acceptances and cancellations through conditional trip and driver state transitions."
+    ],
+    "tradeoffs": [
+      "Spatial indexes can tolerate stale positions. Driver assignment needs an atomic check.",
+      "Small search cells reduce candidate lookups but require wider neighbor searches near cell boundaries."
+    ]
+  },
+  "criteria": {
+    "goodAnswer": [
+      "Estimates location update throughput and distinguishes location freshness from offer expiry.",
+      "Walks through searching, ranking, offering, accepting, and canceling a ride.",
+      "Explains what happens when two riders compete for the same driver."
+    ],
+    "badAnswer": [
+      "Scans all drivers on every request.",
+      "Treats nearest straight-line distance as equivalent to pickup time.",
+      "Assumes a driver shown as available in the location index can always be assigned."
+    ]
+  },
+  "scoringRubric": [
+    {
+      "name": "Location Pipeline",
+      "weight": 25,
+      "expectations": [
+        "update rate",
+        "spatial index",
+        "freshness"
+      ]
+    },
+    {
+      "name": "Dispatch",
+      "weight": 30,
+      "expectations": [
+        "nearby search",
+        "arrival-time ranking",
+        "offer lifecycle"
+      ]
+    },
+    {
+      "name": "Assignment Correctness",
+      "weight": 30,
+      "expectations": [
+        "atomic assignment",
+        "cancellations",
+        "retry handling"
+      ]
+    },
+    {
+      "name": "Scale and Privacy",
+      "weight": 15,
+      "expectations": [
+        "hotspots",
+        "location retention",
+        "access limits"
+      ]
+    }
+  ]
+}
