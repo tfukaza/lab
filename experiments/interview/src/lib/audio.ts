@@ -147,11 +147,30 @@ function resampleLinear(input: Float32Array, sourceRate: number, targetRate: num
 }
 
 function encodePcm16Wav(samples: Float32Array, sampleRate: number): ArrayBuffer {
-  const bytesPerSample = 2;
-  const dataLength = samples.length * bytesPerSample;
+  const dataLength = samples.length * 2;
   const buffer = new ArrayBuffer(44 + dataLength);
   const view = new DataView(buffer);
+  writeWavHeader(view, sampleRate, dataLength);
 
+  let offset = 44;
+  for (const sample of samples) {
+    const clamped = Math.max(-1, Math.min(1, sample));
+    view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    offset += 2;
+  }
+
+  return buffer;
+}
+
+export function joinWavChunks(chunks: Blob[], sampleRate: number): Blob {
+  const pcm = chunks.map((chunk) => chunk.slice(44));
+  const header = new ArrayBuffer(44);
+  writeWavHeader(new DataView(header), sampleRate, pcm.reduce((sum, chunk) => sum + chunk.size, 0));
+  return new Blob([header, ...pcm], { type: 'audio/wav' });
+}
+
+function writeWavHeader(view: DataView, sampleRate: number, dataLength: number) {
+  const bytesPerSample = 2;
   writeString(view, 0, 'RIFF');
   view.setUint32(4, 36 + dataLength, true);
   writeString(view, 8, 'WAVE');
@@ -165,15 +184,6 @@ function encodePcm16Wav(samples: Float32Array, sampleRate: number): ArrayBuffer 
   view.setUint16(34, 16, true);
   writeString(view, 36, 'data');
   view.setUint32(40, dataLength, true);
-
-  let offset = 44;
-  for (const sample of samples) {
-    const clamped = Math.max(-1, Math.min(1, sample));
-    view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
-    offset += 2;
-  }
-
-  return buffer;
 }
 
 function writeString(view: DataView, offset: number, value: string): void {

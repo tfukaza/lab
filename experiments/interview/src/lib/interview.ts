@@ -40,9 +40,7 @@ export type TimedTranscript = {
   startMs: number;
   endMs: number;
   text: string;
-  source: 'deepgram' | 'manual';
-  isInterviewerQuestion?: boolean;
-  interviewerQuestionStatus?: 'waiting' | 'pending' | 'answered' | 'failed';
+  source: 'whisper' | 'deepgram' | 'manual';
   words?: Array<{
     word: string;
     startMs: number;
@@ -52,16 +50,10 @@ export type TimedTranscript = {
   }>;
 };
 
-export type TranscriptQuestionReadiness = {
-  status: 'ignore' | 'hold' | 'ready';
-  questionText: string;
-  sourceIds: string[];
-  reason: string;
-};
-
 export type InterviewAction = {
   id: string;
   atMs: number;
+  endMs?: number;
   type: string;
   detail: Record<string, unknown>;
 };
@@ -80,8 +72,6 @@ export type MouseSample = {
   target: string;
 };
 
-export type InterviewerPersona = 'realistic' | 'tutor' | 'strict';
-
 export type ContextUpdate = {
   id: string;
   atMs: number;
@@ -97,15 +87,6 @@ export type ProblemContext = {
   clarifications: ContextUpdate[];
 };
 
-export type InterviewerMessage = {
-  id: string;
-  atMs: number;
-  role: 'user' | 'interviewer';
-  persona?: InterviewerPersona;
-  text: string;
-  contextUpdateIds?: string[];
-};
-
 export type CorrelationTimelineEntry = {
   atMs: number;
   kind: 'speech' | 'diagram' | 'correlation';
@@ -119,8 +100,6 @@ export type InterviewPackage = {
   prompt: string;
   questionId?: string;
   problemContext: ProblemContext;
-  interviewerPersona: InterviewerPersona;
-  interviewerConversation: InterviewerMessage[];
   durationMinutes: number;
   startedAt: string | null;
   endedAt: string | null;
@@ -241,12 +220,6 @@ export const drawingTools = quickDiagramKinds.map((kind) => {
   return { kind, label: item.label, icon: item.icon };
 });
 
-export const interviewerPersonas: Array<{ value: InterviewerPersona; label: string }> = [
-  { value: 'realistic', label: 'Realistic interviewer' },
-  { value: 'tutor', label: 'Helpful tutor' },
-  { value: 'strict', label: 'Strict interviewer' }
-];
-
 export function createProblemContext(originalPrompt: string, questionId?: string): ProblemContext {
   return {
     questionId,
@@ -254,156 +227,6 @@ export function createProblemContext(originalPrompt: string, questionId?: string
     effectivePrompt: originalPrompt,
     clarifications: []
   };
-}
-
-export function applyContextUpdates(context: ProblemContext, updates: ContextUpdate[]): ProblemContext {
-  const existingTexts = new Set(context.clarifications.map((item) => item.text.trim().toLowerCase()));
-  const nextUpdates = updates.filter((item) => {
-    const normalized = item.text.trim().toLowerCase();
-    if (!normalized || existingTexts.has(normalized)) return false;
-    existingTexts.add(normalized);
-    return true;
-  });
-  const clarifications = [...context.clarifications, ...nextUpdates];
-  return {
-    ...context,
-    clarifications,
-    effectivePrompt: formatEffectivePrompt(context.originalPrompt, clarifications)
-  };
-}
-
-export function formatEffectivePrompt(originalPrompt: string, clarifications: ContextUpdate[]): string {
-  if (!clarifications.length) return originalPrompt;
-  return [
-    originalPrompt,
-    '',
-    'Session clarifications and assumptions:',
-    ...clarifications.map((item) => `- ${item.text}`)
-  ].join('\n');
-}
-
-export function isLikelyInterviewerQuestion(text: string, options: { allowFollowUp?: boolean } = {}): boolean {
-  const normalized = text.trim().toLowerCase();
-  if (!normalized) return false;
-
-  const hasQuestionShape =
-    normalized.includes('?') ||
-    /^(what|how|why|when|where|can|could|should|would|do|does|did|is|are|am)\b/.test(normalized);
-  if (!hasQuestionShape) return false;
-
-  const isDirectInterviewerQuestion =
-    /\b(interviewer|clarify|clarification|question)\b/.test(normalized) ||
-    /\b(can|could|should)\s+i\s+assume\b/.test(normalized) ||
-    /\bare\s+we\s+assuming\b/.test(normalized) ||
-    /\bwhat\s+should\s+i\b/.test(normalized) ||
-    /\bdo\s+we\s+need\b/.test(normalized) ||
-    /\bis\s+it\s+(ok|okay|fine|acceptable)\b/.test(normalized) ||
-    /\bcan\s+you\s+(clarify|tell|give)\b/.test(normalized);
-
-  if (isDirectInterviewerQuestion) return true;
-  if (!options.allowFollowUp) return false;
-
-  return (
-    /^(what|how)\s+about\b/.test(normalized) ||
-    /^what\s+if\b/.test(normalized) ||
-    /^(and|also)\b.*\?/.test(normalized) ||
-    /^(can|could|should|would|do|does|is|are)\b.*\b(this|that|we|i|it)\b/.test(normalized) ||
-    /\b(requirement|latency|throughput|availability|consistency|storage|database|cache|queue|region|scale|qps|users|retry|retries|failover)\b.*\?/.test(
-      normalized
-    )
-  );
-}
-
-export function assessInterviewerQuestionReadiness(
-  entries: Array<Pick<TimedTranscript, 'id' | 'text' | 'startMs' | 'endMs'>>,
-  options: { allowFollowUp?: boolean } = {}
-): TranscriptQuestionReadiness {
-  const recent = entries.filter((entry) => entry.text.trim()).slice(-4);
-  const latest = recent.at(-1);
-  if (!latest) {
-    return { status: 'ignore', questionText: '', sourceIds: [], reason: 'No transcript text.' };
-  }
-
-  const latestText = latest.text.trim();
-  const combinedText = recent.map((entry) => entry.text.trim()).join(' ');
-  const latestSourceIds = [latest.id];
-  const combinedSourceIds = recent.map((entry) => entry.id);
-
-  if (isQuestionPreface(latestText)) {
-    return {
-      status: 'hold',
-      questionText: latestText,
-      sourceIds: latestSourceIds,
-      reason: 'The latest transcript sounds like a preface or self-correction.'
-    };
-  }
-
-  const latestLikely = isLikelyInterviewerQuestion(latestText, options);
-  const combinedLikely = isLikelyInterviewerQuestion(combinedText, options);
-  if (!latestLikely && !combinedLikely) {
-    return { status: 'ignore', questionText: '', sourceIds: [], reason: 'No interviewer question detected.' };
-  }
-
-  const questionText = latestLikely ? latestText : combinedText;
-  const sourceIds = latestLikely ? latestSourceIds : combinedSourceIds;
-  if (isIncompleteQuestion(questionText)) {
-    return {
-      status: 'hold',
-      questionText,
-      sourceIds,
-      reason: 'The question appears incomplete and may continue in the next transcript.'
-    };
-  }
-
-  return {
-    status: 'ready',
-    questionText,
-    sourceIds,
-    reason: 'The transcript contains a complete interviewer question.'
-  };
-}
-
-function isQuestionPreface(text: string) {
-  const normalized = normalizeSpeechText(text);
-  if (!normalized) return false;
-  if (isLikelyInterviewerQuestion(text, { allowFollowUp: true }) && !endsWithContinuation(text)) return false;
-  return (
-    /^(actually\s+)?(wait|hold on|hang on|one second|just a second|give me a second|wait a second)\b/.test(
-      normalized
-    ) ||
-    /^(let me think|i'?m thinking|i need to think|let'?s see|hmm|uh|um)\b/.test(normalized) ||
-    /\b(i'?m not sure|scratch that|actually wait|let me rephrase)\b/.test(normalized)
-  );
-}
-
-function isIncompleteQuestion(text: string) {
-  const normalized = normalizeSpeechText(text);
-  if (!normalized) return true;
-  if (text.trim().endsWith('?')) return false;
-  if (endsWithContinuation(text)) return true;
-  if (/\b(can you clarify|can you tell me|could you clarify|should i|should we|do we|are we|is it|what about|what if|what should i)$/.test(normalized)) {
-    return true;
-  }
-  const wordCount = normalized.split(/\s+/).filter(Boolean).length;
-  if (wordCount < 3) return true;
-  return false;
-}
-
-function endsWithContinuation(text: string) {
-  const trimmed = text.trim();
-  if (/(\.\.\.)$/.test(trimmed)) return true;
-  const normalized = normalizeSpeechText(trimmed);
-  return /\b(and|or|but|because|if|whether|with|for|to|the|a|an|this|that|about|of|in|on|at|from|as|like|so)$/.test(
-    normalized
-  );
-}
-
-function normalizeSpeechText(text: string) {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[?!.,;:]+$/g, '')
-    .replace(/\s+/g, ' ');
 }
 
 export function inferNodeRole(label: string, notes = ''): DiagramNodeRole {

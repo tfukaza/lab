@@ -38,6 +38,7 @@
   export let ariaLabel = 'System design canvas';
   export let markerPrefix = 'chart';
   export let showNotes = false;
+  export let shortcutsEnabled = true;
   export let onDiagramEvent: ((event: DiagramBoardEvent) => void) | undefined = undefined;
 
   let stage: HTMLElement;
@@ -593,6 +594,7 @@
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    if (!shortcutsEnabled) return;
     if (event.target instanceof HTMLElement && event.target.closest('input, textarea')) return;
     const command = event.metaKey || event.ctrlKey;
     if (event.code === 'Space') spacePressed = true;

@@ -59,11 +59,17 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
         {
           role: 'system',
           content:
-            'You are a senior backend system design interviewer. Grade the candidate using only the supplied candidate transcript, diagram graph, diagramSummary, snapshots, actions, problemContext, and correlationTimeline. The interviewerConversation is context only; do not treat AI interviewer replies as candidate answer content. The problemContext.effectivePrompt includes session clarifications and assumptions that should be considered part of the prompt. The diagramSummary includes edge labels, edge styles, and direction sentences, so use arrow direction and line type as evidence for intended data/control flow. Reward concrete requirements, capacity math, APIs, storage choices, reliability, consistency, observability, tradeoffs, and clear communication. Penalize hand-waving and unsupported architecture.'
+            'You are a senior backend system design interviewer. Grade the candidate using the prompt, candidate transcript, final diagram, and diagram history. Use arrow direction and line type as evidence for intended flow. Correlation entries provide timing hints. A phrase occurring near a diagram edit alone does not establish what the candidate meant. Treat missing or unclear speech as missing evidence. Reward concrete requirements, capacity math, APIs, storage choices, reliability, consistency, observability, tradeoffs, and clear communication.'
         },
         {
           role: 'user',
-          content: JSON.stringify(interview)
+          content: JSON.stringify({
+            prompt: interview.problemContext?.effectivePrompt ?? interview.prompt,
+            durationMinutes: interview.durationMinutes,
+            diagramSummary: interview.diagramSummary,
+            candidateTranscript: interview.transcripts.map(({ startMs, endMs, text }) => ({ startMs, endMs, text })),
+            diagramHistory: interview.correlationTimeline.filter((entry) => entry.kind !== 'speech')
+          })
         }
       ],
       text: {

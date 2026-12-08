@@ -1,10 +1,10 @@
 import { env } from '$env/dynamic/private';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { readFile, writeFile } from 'node:fs/promises';
+import { whisperStatus } from '$lib/server/whisper';
 import { join } from 'node:path';
 
 type SettingsRequest = {
-  deepgramApiKey?: string;
   openaiApiKey?: string;
   openaiModel?: string;
 };
@@ -12,17 +12,12 @@ type SettingsRequest = {
 const envPath = join(process.cwd(), '.env');
 
 export const GET: RequestHandler = async () => {
-  return json(getStatus());
+  return json(await getStatus());
 };
 
 export const POST: RequestHandler = async ({ request }) => {
   const payload = (await request.json()) as SettingsRequest;
   const existing = await readEnvFile();
-
-  if (payload.deepgramApiKey?.trim()) {
-    existing.DEEPGRAM_API_KEY = payload.deepgramApiKey.trim();
-    process.env.DEEPGRAM_API_KEY = existing.DEEPGRAM_API_KEY;
-  }
 
   if (payload.openaiApiKey?.trim()) {
     existing.OPENAI_API_KEY = payload.openaiApiKey.trim();
@@ -35,7 +30,7 @@ export const POST: RequestHandler = async ({ request }) => {
   }
 
   await writeFile(envPath, serializeEnv(existing), 'utf8');
-  return json(getStatus());
+  return json(await getStatus());
 };
 
 async function readEnvFile(): Promise<Record<string, string>> {
@@ -85,9 +80,11 @@ function unquote(value: string): string {
   return value;
 }
 
-function getStatus() {
+async function getStatus() {
+  const whisper = await whisperStatus();
   return {
-    deepgramConfigured: Boolean(env.DEEPGRAM_API_KEY || process.env.DEEPGRAM_API_KEY),
+    transcriptionReady: Boolean(whisper.binary),
+    transcriptionMessage: whisper.message ?? 'Local Whisper is ready.',
     openaiConfigured: Boolean(env.OPENAI_API_KEY || process.env.OPENAI_API_KEY),
     openaiModel: env.OPENAI_MODEL || process.env.OPENAI_MODEL || 'gpt-5-mini'
   };

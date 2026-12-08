@@ -1509,7 +1509,7 @@ p {
 
 .diagram-selection-toolbar {
   position: absolute;
-  right: 14px;
+  left: 14px;
   bottom: 14px;
   z-index: 4;
   display: inline-flex;

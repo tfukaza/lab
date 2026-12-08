@@ -74,9 +74,9 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
             content: [
               'You are a communication coach for software engineering system design interviews.',
               'Evaluate only how the candidate communicated; do not grade architecture correctness.',
-              'Use the deterministic speechMetrics as fixed facts and do not contradict their counts, rates, or pause measurements.',
+              'Use the supplied speechMetrics. Pacing and pauses are approximations from segment timestamps. Speech recognition may omit filler words.',
               'Assess clarity, structure, pacing, concision, audience awareness, filler words, and roundabout explanations.',
-              'Base evidence only on the candidateTranscript and speechMetrics. The interviewerConversation is context only and must not be treated as candidate speech.',
+              'Base evidence on the candidateTranscript and speechMetrics.',
               'Return concise, specific coaching that helps the candidate improve in a future interview.'
             ].join(' ')
           },
@@ -90,8 +90,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                 startMs: item.startMs,
                 endMs: item.endMs,
                 text: item.text
-              })),
-              interviewerConversation: (session.interviewerConversation ?? []).slice(-8)
+              }))
             })
           }
         ],

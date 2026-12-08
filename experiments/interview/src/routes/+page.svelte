@@ -13,28 +13,20 @@
     X
   } from '@lucide/svelte';
   import { onDestroy, onMount } from 'svelte';
-  import {
-    encodeWavBlob,
-    getSpeechChunkFlushReason,
-    hasAudibleSignal,
-    mergePcmBuffers,
-    mergeTranscriptEntries
-  } from '$lib/audio';
+  import { encodeWavBlob, joinWavChunks, mergePcmBuffers } from '$lib/audio';
+  import { buildLocalTestAssessment } from '$lib/test-assessment';
+  import { audioWorkletSource } from '$lib/audio-capture';
+  import { buildCorrelationTimeline } from '$lib/correlation';
+  import type { TranscriptSegment } from '$lib/transcription';
   import DiagramBoard from '$lib/diagram/DiagramBoard.svelte';
   import type { DiagramBoardEvent } from '$lib/diagram/types';
-  import { ensureTranscriptWordTimings } from '$lib/speech';
   import {
-    assessInterviewerQuestionReadiness,
-    applyContextUpdates,
     createInitialEdges,
     createInitialNodes,
     createProblemContext,
     drawingTools,
-    interviewerPersonas,
     makeId,
     systemDesignPrompts,
-    type ContextUpdate,
-    type CorrelationTimelineEntry,
     type DiagramEdge,
     type DiagramNode,
     type DiagramNodeKind,
@@ -42,8 +34,6 @@
     type DiagramSnapshot,
     type GradeResult,
     type InterviewAction,
-    type InterviewerMessage,
-    type InterviewerPersona,
     type InterviewQuestion,
     type InterviewPackage,
     type MouseSample,
@@ -69,48 +59,13 @@
     size: number;
     status: string;
   };
-  type PillFeedEntry = {
-    id: string;
-    atMs: number;
-    kind: 'audio' | 'transcript' | 'ai' | 'question' | 'system';
-    text: string;
-  };
-  type ActionSubject = {
-    key: string;
-    summary: string;
-    relatedNodeIds?: string[];
-    relatedEdgeIds?: string[];
-  };
-
-  const AUDIO_MIN_CHUNK_MS = 1_500;
-  const AUDIO_SOFT_MAX_CHUNK_MS = 45_000;
-  const AUDIO_HARD_MAX_CHUNK_MS = 120_000;
-  const AUDIO_SILENCE_MS = 1_250;
-  const AUDIO_SPEECH_RMS = 0.025;
-  const AUDIO_QUIET_RMS = 0.012;
-  const AUDIO_OVERLAP_MS = 400;
-  const AUDIO_MAX_RETAINED_SECONDS = 20 * 60;
-  const TRANSCRIBE_TIMEOUT_MS = 35_000;
-  const PILL_FEED_LIMIT = 5;
-  const AUDIO_WORKLET_SOURCE = `
-    class InterviewAudioCaptureProcessor extends AudioWorkletProcessor {
-      process(inputs, outputs) {
-        const input = inputs[0] && inputs[0][0];
-        const output = outputs[0] && outputs[0][0];
-
-        if (output) output.fill(0);
-
-        if (input && input.length) {
-          const copy = new Float32Array(input);
-          this.port.postMessage(copy, [copy.buffer]);
-        }
-
-        return true;
-      }
-    }
-
-    registerProcessor('interview-audio-capture', InterviewAudioCaptureProcessor);
-  `;
+  const SAMPLE_RATE = 16_000;
+  const MIN_CHUNK_SAMPLES = SAMPLE_RATE * 4;
+  const MAX_CHUNK_SAMPLES = SAMPLE_RATE * 25;
+  const QUIET_SAMPLES = SAMPLE_RATE;
+  const SPEECH_RMS = 0.006;
+  const TRANSCRIBE_TIMEOUT_MS = 100_000;
+  const TRANSCRIPT_READY = 'Transcript will appear here while you speak.';
 
   const apiPath = (path: string) => `${base}${path}`;
 
@@ -125,15 +80,10 @@
   let customPrompt = '';
   let selectedQuestionId: string | undefined;
   let problemContext: ProblemContext = createProblemContext(prompt);
-  let interviewerPersona: InterviewerPersona = 'realistic';
-  let interviewerMessages: InterviewerMessage[] = [];
-  let pendingInterviewerQuestion = '';
-  let isInterviewerThinking = false;
-  let durationMinutes = 45;
+  let durationMinutes = 30;
   let diagramBoard: {
     deleteSelection: () => void;
     insertNode: (kind: DiagramNodeKind) => DiagramNode;
-    fitView: () => void;
   } | null = null;
   let selectedNodeIds: string[] = nodes[0]?.id ? [nodes[0].id] : [];
   let selectedNodeId: string | null = nodes[0]?.id ?? null;
@@ -143,120 +93,68 @@
   let filteredComponents = [...diagramCatalog];
   let startedAt: Date | null = null;
   let endedAt: Date | null = null;
-  let now = Date.now();
+  let now = 0;
   let actions: InterviewAction[] = [];
   let snapshots: DiagramSnapshot[] = [];
   let mouseSamples: MouseSample[] = [];
   let transcripts: TimedTranscript[] = [];
-  let manualTranscript = '';
   let grade: GradeResult | null = null;
   let speechReview: SpeechReview | null = null;
   let testAssessment: TestAssessment | null = null;
   let status = 'Ready';
-  let transcriptionStatus = 'Transcript will appear here while you speak.';
+  let transcriptionStatus = TRANSCRIPT_READY;
   let sessionMode: SessionMode = 'interview';
   let isStartingSession = false;
-  let startingSessionKey: string | null = null;
   let isRecording = false;
   let isGrading = false;
   let mediaStream: MediaStream | null = null;
-  let preparedMediaStream: MediaStream | null = null;
-  let micPermissionStatus = 'Microphone permission is required before starting.';
-  let isPreparingMic = false;
   let audioContext: AudioContext | null = null;
   let audioSource: MediaStreamAudioSourceNode | null = null;
   let audioProcessor: AudioWorkletNode | null = null;
   let audioSink: GainNode | null = null;
-  let silenceCheckInterval: number | undefined;
-  let lastVoiceAt = 0;
-  let lastFlushAt = 0;
-  let audioChunkStartedAtMs = 0;
-  let audioChunkStartedSample = 0;
-  let audioCapturedSamples = 0;
-  let retainedRecordingSamples = 0;
-  let audioSampleRate = 48_000;
-  let hasSpeechInChunk = false;
-  let micBars = [0.18, 0.28, 0.2, 0.24, 0.16];
+  let sessionStart = 0;
+  let audioOriginMs = 0;
+  let chunkStartFrame = 0;
+  let chunkSamples = 0;
+  let quietSamples = 0;
+  let firstVoiceSample = -1;
+  let lastVoiceSample = 0;
   let pcmChunkBuffers: Float32Array[] = [];
-  let fullRecordingBuffers: Float32Array[] = [];
+  let recordingChunks: Blob[] = [];
+  let confirmAudioStop: (() => void) | undefined;
+  let transcriptionQueue = Promise.resolve();
+  let transcriptionController: AbortController | undefined;
+  let failedChunks = 0;
+  let captureError = '';
+  let isFinishing = false;
+  let isDestroyed = false;
+  let draftTimer: number | undefined;
   let audioDebugEntries: AudioDebugEntry[] = [];
   let showAudioDebug = false;
   let transcriptList: HTMLDivElement | null = null;
   let lastAutoScrolledTranscriptCount = 0;
-  let pendingTranscriptions = new Set<Promise<void>>();
   let tickInterval: number | undefined;
   let snapshotInterval: number | undefined;
+  let deadlineTimer: number | undefined;
   let lastMouseAt = 0;
-  let pendingNodeEditTimers = new Map<string, number>();
-  let pendingEdgeEditTimers = new Map<string, number>();
-  let autoInterviewerQuestionKeys = new Set<string>();
-  let queuedInterviewerQuestions: Array<{ text: string; transcriptId: string }> = [];
-  let pendingQuestionDetectionTimer: number | undefined;
-  let isDetectingTranscriptQuestion = false;
-  let lastTranscriptDetectionSignature = '';
-  let pillFeedEntries: PillFeedEntry[] = [];
-  let dismissedAiBubbleMessageId: string | null = null;
-
-  let deepgramConfigured = false;
+  let transcriptionReady = false;
+  let transcriptionMessage = 'Checking local Whisper…';
   let openaiConfigured = false;
-  let deepgramApiKey = '';
   let openaiApiKey = '';
   let openaiModel = 'gpt-5-mini';
   let settingsStatus = '';
   let questions: InterviewQuestion[] = [];
   let appError: string | null = null;
   let selectedQuestion: InterviewQuestion | null = null;
-  let showInterviewerPanel = false;
   let showTranscriptDrawer = false;
   let showPromptModal = false;
-  let latestInterviewerMessage: InterviewerMessage | null = null;
-  let currentInterviewerPillLabel = 'Ask interviewer';
-  let displayedPillFeedItems: PillFeedEntry[] = [];
-  let pillFeedAnimationKey = 0;
-  let aiDotClass = 'ready';
-  let latestAiBubble: InterviewerMessage | null = null;
 
-  $: selectedNode = nodes.find((node) => node.id === selectedNodeId) ?? null;
-  $: selectedEdge = edges.find((edge) => edge.id === selectedEdgeId) ?? null;
   $: filteredComponents = searchDiagramCatalog(componentSearch);
   $: selectedQuestion = questions.find((question) => question.id === selectedQuestionId) ?? null;
   $: activePrompt = problemContext.effectivePrompt || customPrompt.trim() || prompt;
-  $: elapsedMs = startedAt ? (endedAt ? endedAt.getTime() : now) - startedAt.getTime() : 0;
+  $: elapsedMs = startedAt ? (endedAt ? endedAt.getTime() - startedAt.getTime() : now) : 0;
   $: remainingMs = Math.max(0, durationMinutes * 60_000 - elapsedMs);
-  $: latestInterviewerMessage = interviewerMessages[interviewerMessages.length - 1] ?? null;
-  $: currentInterviewerPillLabel = !openaiConfigured
-    ? 'Interviewer unavailable'
-    : isInterviewerThinking
-      ? 'Interviewer answering'
-      : isDetectingTranscriptQuestion
-        ? 'Checking question'
-        : latestInterviewerMessage?.role === 'interviewer'
-          ? 'Interviewer answered'
-          : isRecording
-            ? 'Listening'
-            : 'Ask interviewer';
-  $: displayedPillFeedItems = pillFeedEntries.length
-    ? pillFeedEntries
-    : [
-        {
-          id: 'pill-empty',
-          atMs: 0,
-          kind: openaiConfigured ? ('system' as const) : ('ai' as const),
-          text: openaiConfigured ? 'Ready' : 'AI unavailable'
-        }
-      ];
-  $: aiDotClass = !openaiConfigured
-    ? 'unavailable'
-    : isInterviewerThinking
-      ? 'thinking'
-      : isDetectingTranscriptQuestion
-        ? 'checking'
-        : queuedInterviewerQuestions.length
-          ? 'queued'
-          : 'ready';
-  $: latestAiBubble =
-    [...interviewerMessages].reverse().find((message) => message.role === 'interviewer' && message.id !== dismissedAiBubbleMessageId) ??
-    null;
+  $: if (startedAt && remainingMs === 0 && !endedAt && !isStartingSession) void finishInterview();
 
   $: if (transcriptList && transcripts.length !== lastAutoScrolledTranscriptCount) {
     lastAutoScrolledTranscriptCount = transcripts.length;
@@ -272,19 +170,21 @@
     window.addEventListener('error', handleWindowError);
     window.addEventListener('unhandledrejection', handleUnhandledRejection);
     tickInterval = window.setInterval(() => {
-      now = Date.now();
+      now = startedAt ? currentElapsedMs() : 0;
     }, 1000);
   });
 
   onDestroy(() => {
     if (tickInterval) window.clearInterval(tickInterval);
     if (snapshotInterval) window.clearInterval(snapshotInterval);
-    if (pendingQuestionDetectionTimer) window.clearTimeout(pendingQuestionDetectionTimer);
-    for (const timer of pendingNodeEditTimers.values()) window.clearTimeout(timer);
-    for (const timer of pendingEdgeEditTimers.values()) window.clearTimeout(timer);
+    if (draftTimer) window.clearTimeout(draftTimer);
+    if (deadlineTimer) window.clearTimeout(deadlineTimer);
+    if (typeof window === 'undefined') return;
     window.removeEventListener('error', handleWindowError);
     window.removeEventListener('unhandledrejection', handleUnhandledRejection);
-    void stopRecording();
+    isDestroyed = true;
+    transcriptionController?.abort();
+    teardownAudioCapture();
   });
 
   function handleWindowError(event: ErrorEvent) {
@@ -299,75 +199,12 @@
     appError = message;
   }
 
-  function resetInterviewerQuestionPipeline() {
-    autoInterviewerQuestionKeys = new Set();
-    queuedInterviewerQuestions = [];
-    lastTranscriptDetectionSignature = '';
-    isDetectingTranscriptQuestion = false;
-    if (pendingQuestionDetectionTimer) {
-      window.clearTimeout(pendingQuestionDetectionTimer);
-      pendingQuestionDetectionTimer = undefined;
-    }
-  }
-
-  function resetPillFeedback(initialText?: string) {
-    pillFeedEntries = [];
-    dismissedAiBubbleMessageId = null;
-    if (initialText) addPillFeed('system', initialText);
-  }
-
-  function addPillFeed(kind: PillFeedEntry['kind'], text: string) {
-    const compact = compactPillText(text);
-    if (!compact) return;
-    const latest = pillFeedEntries[pillFeedEntries.length - 1];
-    const entry: PillFeedEntry = {
-      id: makeId('pill'),
-      atMs: currentElapsedMs(),
-      kind,
-      text: compact
-    };
-    if (latest?.kind === kind && latest.text === compact) {
-      pillFeedEntries = [...pillFeedEntries.slice(0, -1), { ...latest, atMs: entry.atMs }];
-      return;
-    }
-    pillFeedEntries = [...pillFeedEntries, entry].slice(-PILL_FEED_LIMIT);
-    pillFeedAnimationKey += 1;
-  }
-
-  function compactPillText(text: string, maxLength = 92) {
-    const firstLine = text
-      .split(/\r?\n/)
-      .find((line) => line.trim())
-      ?.trim();
-    const normalized = (firstLine ?? text).replace(/\s+/g, ' ').trim();
-    if (normalized.length <= maxLength) return normalized;
-    return `${normalized.slice(0, maxLength - 3).trimEnd()}...`;
-  }
-
-  function logNodeEdit(detail: Record<string, unknown>) {
-    const id = typeof detail.id === 'string' ? detail.id : makeId('node-edit');
-    const existing = pendingNodeEditTimers.get(id);
-    if (existing) window.clearTimeout(existing);
-    const timer = window.setTimeout(() => {
-      pendingNodeEditTimers.delete(id);
-      logAction('node_updated', detail);
-    }, 1_200);
-    pendingNodeEditTimers.set(id, timer);
-  }
-
-  function logEdgeEdit(detail: Record<string, unknown>) {
-    const id = typeof detail.id === 'string' ? detail.id : makeId('edge-edit');
-    const existing = pendingEdgeEditTimers.get(id);
-    if (existing) window.clearTimeout(existing);
-    const timer = window.setTimeout(() => {
-      pendingEdgeEditTimers.delete(id);
-      logAction('edge_updated', detail);
-    }, 700);
-    pendingEdgeEditTimers.set(id, timer);
-  }
-
   function persistDraft() {
-    localStorage.setItem('system-design-session', JSON.stringify({ ...buildSessionPackage(), grade, speechReview, testAssessment }));
+    if (!startedAt || endedAt || draftTimer) return;
+    draftTimer = window.setTimeout(() => {
+      draftTimer = undefined;
+      writeDraft();
+    }, 1_000);
   }
 
   function handleDiagramEvent(event: DiagramBoardEvent) {
@@ -375,6 +212,8 @@
       selectedNodeIds = event.selectedNodeIds;
       selectedNodeId = event.selectedNodeId;
       selectedEdgeId = event.selectedEdgeId;
+      const node = nodes.find((item) => item.id === event.selectedNodeId);
+      if (node && event.selectedNodeIds.length === 1) logAction('node_selected', nodeActionDetail(node));
       return;
     }
     if (event.type === 'document_replaced') {
@@ -384,13 +223,8 @@
         nodeCount: nodes.length,
         edgeCount: edges.length
       });
+      if (startedAt && !endedAt) takeSnapshot(event.reason);
       persistDraft();
-      return;
-    }
-
-    if (event.type === 'node_selected' || event.type === 'node_drag_sample') {
-      logAction(event.type, nodeActionDetail(event.node));
-      if (event.type === 'node_selected') persistDraft();
       return;
     }
 
@@ -402,15 +236,10 @@
 
     if (event.type === 'node_updated') {
       const node = event.node;
-      nodes = nodes.map((item) => (item.id === node.id ? node : item));
-      logNodeEdit({
-        id: node.id,
+      logAction('node_updated', {
+        ...nodeActionDetail(node),
         field: event.field,
-        label: node.label,
-        notes: node.notes,
-        kind: node.kind,
-        role: resolveNodeRole(node),
-        position: { x: Math.round(node.x), y: Math.round(node.y) }
+        notes: node.notes
       });
       persistDraft();
       return;
@@ -442,7 +271,7 @@
         ...edgeDescription(event.edge)
       };
       if (event.field === 'label') {
-        logEdgeEdit(detail);
+        logAction('edge_updated', detail);
       } else {
         logAction(event.field === 'kind' ? 'edge_kind_updated' : 'edge_direction_flipped', detail);
       }
@@ -473,14 +302,12 @@
         testAssessment?: TestAssessment;
         prompt?: string;
       };
-      if (parsed.finalNodes?.length) nodes = normalizeRestoredNodes(parsed.finalNodes);
-      if (parsed.finalEdges?.length) edges = normalizeRestoredEdges(parsed.finalEdges);
+      if (Array.isArray(parsed.finalNodes)) nodes = normalizeRestoredNodes(parsed.finalNodes);
+      if (Array.isArray(parsed.finalEdges)) edges = normalizeRestoredEdges(parsed.finalEdges);
       if (parsed.prompt) customPrompt = parsed.prompt;
       selectedQuestionId = parsed.questionId ?? parsed.problemContext?.questionId;
       problemContext = parsed.problemContext ?? createProblemContext((parsed.prompt ?? customPrompt) || prompt, selectedQuestionId);
-      interviewerPersona = parsed.interviewerPersona ?? 'realistic';
-      interviewerMessages = parsed.interviewerConversation ?? [];
-      transcripts = (parsed.transcripts ?? []).map((entry) => ensureTranscriptWordTimings(entry));
+      transcripts = parsed.transcripts ?? [];
       actions = parsed.actions ?? [];
       snapshots = parsed.snapshots ?? [];
       mouseSamples = parsed.mouseSamples ?? [];
@@ -494,14 +321,25 @@
   }
 
   async function loadSettingsStatus() {
-    const response = await fetch(apiPath('/api/settings'));
-    if (!response.ok) return;
+    try {
+      const response = await fetch(apiPath('/api/settings'));
+      if (!response.ok) throw new Error(await readErrorMessage(response));
+      await applySettingsStatus(response);
+    } catch {
+      transcriptionReady = false;
+      transcriptionMessage = 'Could not check local Whisper. Reload to try again.';
+    }
+  }
+
+  async function applySettingsStatus(response: Response) {
     const result = (await response.json()) as {
-      deepgramConfigured: boolean;
+      transcriptionReady: boolean;
+      transcriptionMessage: string;
       openaiConfigured: boolean;
       openaiModel: string;
     };
-    deepgramConfigured = result.deepgramConfigured;
+    transcriptionReady = result.transcriptionReady;
+    transcriptionMessage = result.transcriptionMessage;
     openaiConfigured = result.openaiConfigured;
     openaiModel = result.openaiModel || openaiModel;
   }
@@ -516,7 +354,7 @@
   function normalizeRestoredNodes(value: unknown): DiagramNode[] {
     if (!Array.isArray(value)) return createInitialNodes();
     const normalized = value.map(normalizeDiagramNode).filter((node): node is DiagramNode => Boolean(node));
-    return normalized.length ? normalized : createInitialNodes();
+    return normalized;
   }
 
   function normalizeRestoredEdges(value: unknown): DiagramEdge[] {
@@ -528,310 +366,146 @@
       .filter((edge): edge is DiagramEdge => Boolean(edge));
   }
 
-  function readString(value: unknown) {
-    return typeof value === 'string' ? value : '';
-  }
-
   async function saveSettings() {
     settingsStatus = 'Saving...';
-    const response = await fetch(apiPath('/api/settings'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        deepgramApiKey,
-        openaiApiKey,
-        openaiModel
-      })
-    });
+    try {
+      const response = await fetch(apiPath('/api/settings'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ openaiApiKey, openaiModel })
+      });
+      if (!response.ok) throw new Error(await readErrorMessage(response));
 
-    if (!response.ok) {
-      settingsStatus = await readErrorMessage(response);
-      return;
+      await applySettingsStatus(response);
+      openaiApiKey = '';
+      settingsStatus = 'Saved to .env';
+    } catch (error) {
+      settingsStatus = error instanceof Error ? error.message : 'Could not save settings.';
     }
-
-    const result = (await response.json()) as {
-      deepgramConfigured: boolean;
-      openaiConfigured: boolean;
-      openaiModel: string;
-    };
-    deepgramConfigured = result.deepgramConfigured;
-    openaiConfigured = result.openaiConfigured;
-    openaiModel = result.openaiModel || openaiModel;
-    deepgramApiKey = '';
-    openaiApiKey = '';
-    settingsStatus = 'Saved to .env';
   }
 
-  async function openInterview(mode: SessionMode) {
-    if (isStartingSession) return;
-    await stopRecording();
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
+  function openSession(mode: SessionMode, question?: InterviewQuestion) {
+    if (isStartingSession || isFinishing || isGrading) return;
     sessionMode = mode;
-    if (mode === 'test') {
-      customPrompt = 'Test mode';
-      selectedQuestionId = undefined;
-      problemContext = createProblemContext('Test mode');
-      interviewerMessages = [];
-      resetInterviewerQuestionPipeline();
-      nodes = [];
-      edges = [];
-      selectedNodeId = null;
-      selectedEdgeId = null;
-      durationMinutes = 5;
-    } else if (customPrompt === 'Test mode') {
-      customPrompt = '';
-      selectedQuestionId = undefined;
-      problemContext = createProblemContext(prompt);
-      interviewerMessages = [];
-      resetInterviewerQuestionPipeline();
-      nodes = createInitialNodes();
-      edges = createInitialEdges();
-      selectedNodeId = nodes[0]?.id ?? null;
-      selectedEdgeId = null;
-      durationMinutes = 45;
-    }
-    startedAt = null;
-    endedAt = null;
-    now = Date.now();
-    actions = [];
-    snapshots = [];
-    mouseSamples = [];
-    transcripts = [];
-    audioDebugEntries = [];
-    showAudioDebug = false;
-    pcmChunkBuffers = [];
-    fullRecordingBuffers = [];
-    audioChunkStartedSample = 0;
-    audioCapturedSamples = 0;
-    retainedRecordingSamples = 0;
-    manualTranscript = '';
-    grade = null;
-    speechReview = null;
-    testAssessment = null;
-    status = mode === 'test' ? 'Setup test ready' : 'Interview ready';
-    resetPillFeedback(mode === 'test' ? 'Setup test ready' : 'Interview ready');
-    micPermissionStatus = deepgramConfigured
-      ? 'Microphone permission will be requested when the session starts.'
-      : 'Deepgram key missing, transcript disabled.';
-    transcriptionStatus = 'Transcript will appear here while you speak.';
-    showInterviewerPanel = false;
-    showTranscriptDrawer = false;
-    showPromptModal = true;
-    screen = 'interview';
-  }
-
-  async function openQuestion(question: InterviewQuestion) {
-    if (isStartingSession) return;
-    await stopRecording();
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
-    sessionMode = 'interview';
-    selectedQuestionId = question.id;
-    customPrompt = question.prompt;
-    problemContext = createProblemContext(question.prompt, question.id);
-    interviewerMessages = [];
-    resetInterviewerQuestionPipeline();
-    pendingInterviewerQuestion = '';
-    durationMinutes = question.durationMinutes;
-    nodes = createInitialNodes();
-    edges = createInitialEdges();
+    selectedQuestionId = question?.id;
+    customPrompt = question?.prompt ?? (mode === 'test' ? 'Test mode' : '');
+    problemContext = createProblemContext(customPrompt || prompt, selectedQuestionId);
+    durationMinutes = question?.durationMinutes ?? (mode === 'test' ? 5 : 30);
+    nodes = mode === 'test' ? [] : createInitialNodes();
+    edges = mode === 'test' ? [] : createInitialEdges();
     selectedNodeId = nodes[0]?.id ?? null;
+    selectedNodeIds = selectedNodeId ? [selectedNodeId] : [];
     selectedEdgeId = null;
     startedAt = null;
     endedAt = null;
-    now = Date.now();
+    now = 0;
     actions = [];
     snapshots = [];
     mouseSamples = [];
+    lastMouseAt = 0;
     transcripts = [];
     audioDebugEntries = [];
     showAudioDebug = false;
-    pcmChunkBuffers = [];
-    fullRecordingBuffers = [];
-    audioChunkStartedSample = 0;
-    audioCapturedSamples = 0;
-    retainedRecordingSamples = 0;
-    manualTranscript = '';
+    recordingChunks = [];
+    failedChunks = 0;
+    captureError = '';
     grade = null;
     speechReview = null;
     testAssessment = null;
-    status = `Level ${question.level} ready`;
-    resetPillFeedback(`Level ${question.level} ready`);
-    micPermissionStatus = deepgramConfigured
-      ? 'Microphone permission will be requested when the session starts.'
-      : 'Deepgram key missing, transcript disabled.';
-    transcriptionStatus = 'Transcript will appear here while you speak.';
-    showInterviewerPanel = false;
+    appError = null;
+    status = mode === 'test' ? 'Setup test ready' : 'Interview ready';
+    transcriptionStatus = TRANSCRIPT_READY;
     showTranscriptDrawer = false;
     showPromptModal = true;
     screen = 'interview';
   }
 
-  async function startInterview(startKey = 'session') {
+  async function startInterview() {
+    if (isStartingSession || !transcriptionReady) return;
     appError = null;
     isStartingSession = true;
-    startingSessionKey = startKey;
 
-    startedAt = new Date();
-    now = startedAt.getTime();
-    endedAt = null;
-    showPromptModal = false;
-
-    if (deepgramConfigured && !preparedMediaStream) await prepareMicrophone();
-
-    grade = null;
-    speechReview = null;
-    testAssessment = null;
-    actions = [];
-    snapshots = [];
-    mouseSamples = [];
-    transcripts = [];
-    resetInterviewerQuestionPipeline();
-    resetPillFeedback(deepgramConfigured ? 'Starting voice capture' : 'Voice capture off');
-    audioDebugEntries = [];
-    showAudioDebug = false;
-    pcmChunkBuffers = [];
-    fullRecordingBuffers = [];
-    audioChunkStartedSample = 0;
-    audioCapturedSamples = 0;
-      retainedRecordingSamples = 0;
-      transcriptionStatus = deepgramConfigured
-        ? preparedMediaStream
-          ? 'Listening. Audio sends after a pause.'
-          : 'Microphone unavailable, transcript disabled.'
-        : 'Deepgram key missing, transcript disabled.';
-    status = sessionMode === 'test' ? 'Test running' : 'Interview running';
-    screen = 'interview';
-    showInterviewerPanel = false;
-    showTranscriptDrawer = false;
-    addPillFeed(deepgramConfigured && preparedMediaStream ? 'audio' : 'system', deepgramConfigured && preparedMediaStream ? 'Recording audio' : 'Voice capture off');
-    logAction('session_started', {
-      mode: sessionMode,
-      prompt: activePrompt,
-      durationMinutes,
-      questionId: selectedQuestionId
-    });
-    takeSnapshot('initial');
-
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
-    snapshotInterval = window.setInterval(() => takeSnapshot('interval'), 15_000);
-    if (preparedMediaStream) {
-      await startRecording();
-    } else {
-      status =
-        sessionMode === 'test'
-          ? 'Test running without voice capture'
-          : 'Interview running without voice capture';
-    }
-    isStartingSession = false;
-    startingSessionKey = null;
-  }
-
-  async function prepareMicrophone() {
-    if (preparedMediaStream || isPreparingMic || !deepgramConfigured) return;
-    if (!navigator.mediaDevices?.getUserMedia) {
-      micPermissionStatus = 'Microphone unavailable in this browser.';
-      return;
-    }
-
-    isPreparingMic = true;
-    micPermissionStatus = 'Requesting microphone permission...';
     try {
-      preparedMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micPermissionStatus = 'Microphone ready.';
-    } catch {
-      micPermissionStatus = 'Microphone permission was not granted.';
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('Microphone capture needs a supported browser and a local or HTTPS address.');
+      }
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+      if (isDestroyed) {
+        teardownAudioCapture();
+        return;
+      }
+      await setupAudioCapture(mediaStream);
+      if (isDestroyed) return;
+
+      sessionStart = performance.now();
+      const context = audioContext!;
+      audioOriginMs = -context.currentTime * 1000;
+      startedAt = new Date();
+      now = 0;
+      isRecording = true;
+      transcriptionController = new AbortController();
+      audioSink?.connect(context.destination);
+      showPromptModal = false;
+      transcriptionStatus = 'Listening. Speech is transcribed on this computer.';
+      status = sessionMode === 'test' ? 'Test running' : 'Interview running';
+      logAction('session_started', { mode: sessionMode, questionId: selectedQuestionId });
+      takeSnapshot('initial');
+      snapshotInterval = window.setInterval(() => takeSnapshot('interval'), 30_000);
+      deadlineTimer = window.setTimeout(() => void finishInterview(), durationMinutes * 60_000);
+    } catch (error) {
+      teardownAudioCapture();
+      showError(error instanceof Error && error.name === 'NotAllowedError'
+        ? 'Microphone permission was denied. Allow microphone access and try again.'
+        : error instanceof Error ? error.message : 'Could not start the microphone.');
     } finally {
-      isPreparingMic = false;
+      isStartingSession = false;
     }
   }
 
   async function finishInterview() {
+    if (!startedAt || endedAt || isStartingSession || isFinishing) return;
+    isFinishing = true;
     appError = null;
-    showInterviewerPanel = false;
+    showPromptModal = false;
     showTranscriptDrawer = false;
-    endedAt = new Date();
-    logAction('session_finished', { mode: sessionMode, elapsedMs: currentElapsedMs() });
+    const elapsed = Math.min(currentElapsedMs(), durationMinutes * 60_000);
+    endedAt = new Date(startedAt.getTime() + elapsed);
+    logAction('session_finished', { mode: sessionMode, elapsedMs: elapsed });
     takeSnapshot('final');
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
-    await stopRecording();
-    saveSession('Saved locally');
-    await gradeInterview();
-  }
-
-  function resetBoard() {
-    nodes = createInitialNodes();
-    edges = createInitialEdges();
-    selectedNodeId = nodes[0]?.id ?? null;
-    selectedEdgeId = null;
-    grade = null;
-    speechReview = null;
-    status = 'Board reset';
-    logAction('board_reset', {});
-  }
-
-  async function restartTest() {
-    await stopRecording();
-    nodes = [];
-    edges = [];
-    selectedNodeId = null;
-    selectedEdgeId = null;
-    startedAt = null;
-    endedAt = null;
-    now = Date.now();
-    actions = [];
-    snapshots = [];
-    mouseSamples = [];
-    transcripts = [];
-    audioDebugEntries = [];
-    showAudioDebug = false;
-    pcmChunkBuffers = [];
-    fullRecordingBuffers = [];
-    audioChunkStartedSample = 0;
-    audioCapturedSamples = 0;
-    retainedRecordingSamples = 0;
-    transcriptionStatus = 'Transcript will appear here while you speak.';
-    manualTranscript = '';
-    selectedQuestionId = undefined;
-    problemContext = createProblemContext('Test mode');
-    interviewerMessages = [];
-    resetInterviewerQuestionPipeline();
-    resetPillFeedback('Setup test ready');
-    pendingInterviewerQuestion = '';
-    grade = null;
-    speechReview = null;
-    testAssessment = null;
-    status = 'Ready';
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
-    await openInterview('test');
-  }
-
-  async function retryCurrentSession() {
-    if (sessionMode === 'test') {
-      await restartTest();
-      return;
+    window.clearInterval(snapshotInterval);
+    snapshotInterval = undefined;
+    window.clearTimeout(deadlineTimer);
+    deadlineTimer = undefined;
+    window.clearTimeout(draftTimer);
+    draftTimer = undefined;
+    status = 'Finalizing local transcript';
+    try {
+      await stopRecording();
+      if (isDestroyed) return;
+      saveSession();
+      if (!isDestroyed) await gradeInterview();
+    } finally {
+      isFinishing = false;
     }
-
-    if (selectedQuestion) {
-      await openQuestion(selectedQuestion);
-      return;
-    }
-
-    await openInterview('interview');
   }
 
-  async function returnToLevels() {
-    await stopRecording();
-    if (snapshotInterval) window.clearInterval(snapshotInterval);
+  function restartTest() {
+    openSession('test');
+  }
+
+  function retryCurrentSession() {
+    openSession(sessionMode, selectedQuestion ?? undefined);
+  }
+
+  function returnToLevels() {
+    if (isStartingSession || isGrading || isFinishing) return;
     screen = 'menu';
     startedAt = null;
     endedAt = null;
-    now = Date.now();
+    now = 0;
     status = 'Ready';
-    showInterviewerPanel = false;
     showTranscriptDrawer = false;
     showPromptModal = false;
-    isStartingSession = false;
-    startingSessionKey = null;
   }
 
   function addNode(kind: DiagramNodeKind) {
@@ -909,591 +583,197 @@
     return node.label.trim() || `${node.kind} ${node.id}`;
   }
 
-  async function startRecording() {
-    if (!deepgramConfigured) {
-      status = `${sessionMode === 'test' ? 'Test' : 'Interview'} running. Deepgram key missing, transcript disabled.`;
-      transcriptionStatus = 'Deepgram key missing, transcript disabled.';
-      return;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      status = 'Interview running. Microphone unavailable.';
-      transcriptionStatus = 'Microphone unavailable.';
-      return;
-    }
-
-    try {
-      mediaStream = preparedMediaStream ?? (await navigator.mediaDevices.getUserMedia({ audio: true }));
-      preparedMediaStream = null;
-      await setupAudioCapture(mediaStream);
-      isRecording = true;
-      transcriptionStatus = 'Listening. Audio sends after a pause.';
-      addPillFeed('audio', 'Recording audio; waiting for pause');
-      logAction('voice_recording_started', {});
-
-      lastVoiceAt = Date.now();
-      lastFlushAt = Date.now();
-      audioChunkStartedAtMs = currentElapsedMs();
-      audioChunkStartedSample = 0;
-      audioCapturedSamples = 0;
-      retainedRecordingSamples = 0;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Microphone permission was not granted.';
-      showError(`Recording failed: ${message}`);
-      transcriptionStatus = message;
-      addPillFeed('audio', `Recording failed: ${message}`);
-    }
-  }
-
-  async function stopRecording() {
-    const wasRecording = isRecording;
-    if (wasRecording) {
-      transcriptionStatus = 'Finalizing audio before review...';
-      isRecording = false;
-      flushAudioChunk('stop', true);
-    }
-    teardownAudioCapture();
-    mediaStream?.getTracks().forEach((track) => track.stop());
-    mediaStream = null;
-    preparedMediaStream?.getTracks().forEach((track) => track.stop());
-    preparedMediaStream = null;
-    await Promise.allSettled([...pendingTranscriptions]);
-    if (wasRecording) logAction('voice_recording_stopped', {});
-  }
-
-  function queueTranscription(blob: Blob, startedAtMs: number, endedAtMs: number, debugId?: string) {
-    const task = transcribeChunk(blob, startedAtMs, endedAtMs, debugId).finally(() => pendingTranscriptions.delete(task));
-    pendingTranscriptions.add(task);
-  }
-
   async function setupAudioCapture(stream: MediaStream) {
-    teardownAudioCapture();
-    audioContext = new AudioContext();
-    const workletUrl = URL.createObjectURL(new Blob([AUDIO_WORKLET_SOURCE], { type: 'application/javascript' }));
+    const context = new AudioContext({ sampleRate: SAMPLE_RATE });
+    audioContext = context;
+    const workletUrl = URL.createObjectURL(new Blob([audioWorkletSource], { type: 'application/javascript' }));
     try {
-      await audioContext.audioWorklet.addModule(workletUrl);
+      await context.audioWorklet.addModule(workletUrl);
+      await context.resume();
+      if (isDestroyed) return;
     } finally {
       URL.revokeObjectURL(workletUrl);
     }
-    audioSampleRate = audioContext.sampleRate;
-    audioSource = audioContext.createMediaStreamSource(stream);
-    audioProcessor = new AudioWorkletNode(audioContext, 'interview-audio-capture', {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
+    audioSource = context.createMediaStreamSource(stream);
+    audioProcessor = new AudioWorkletNode(context, 'interview-audio-capture', {
+      channelCount: 1,
+      channelCountMode: 'explicit',
       outputChannelCount: [1]
     });
-    audioProcessor.port.onmessage = (event: MessageEvent<Float32Array>) => {
-      if (!isRecording) return;
-      const copy = event.data;
-      pcmChunkBuffers.push(copy);
-      appendRecordingBuffer(copy);
-      audioCapturedSamples += copy.length;
+    audioProcessor.port.onmessage = ({ data }: MessageEvent<{ samples: Float32Array; frame: number } | 'stopped'>) => {
+      if (data === 'stopped') confirmAudioStop?.();
+      else if (isRecording) receiveAudio(data.samples, data.frame);
     };
-    audioSink = audioContext.createGain();
+    audioProcessor.onprocessorerror = () => {
+      captureError = 'Microphone processing stopped unexpectedly.';
+      showError(captureError);
+      void finishInterview();
+    };
+    for (const track of stream.getAudioTracks()) {
+      track.onended = () => {
+        captureError = 'The microphone disconnected during recording.';
+        showError(captureError);
+        void finishInterview();
+      };
+    }
+    audioSink = context.createGain();
     audioSink.gain.value = 0;
     audioSource.connect(audioProcessor);
     audioProcessor.connect(audioSink);
-    audioSink.connect(audioContext.destination);
+  }
 
-    const analyser = audioContext.createAnalyser();
-    analyser.fftSize = 1024;
-    audioSource.connect(analyser);
-
-    const samples = new Uint8Array(analyser.fftSize);
-    silenceCheckInterval = window.setInterval(() => {
-      analyser.getByteTimeDomainData(samples);
-      let sum = 0;
-      for (const sample of samples) {
-        const centered = sample - 128;
-        sum += centered * centered;
+  function receiveAudio(samples: Float32Array, frame: number) {
+    if (chunkSamples) {
+      const gap = frame - (chunkStartFrame + chunkSamples);
+      if (gap > 0 && gap <= SAMPLE_RATE / 2 && chunkSamples + gap + samples.length <= MAX_CHUNK_SAMPLES) {
+        pcmChunkBuffers.push(new Float32Array(gap));
+        chunkSamples += gap;
+        quietSamples += gap;
+      } else if (gap !== 0) {
+        flushAudioChunk('capture gap');
       }
-      const rms = Math.sqrt(sum / samples.length) / 128;
-      const current = Date.now();
-      const level = Math.min(1, rms * 16);
-      micBars = [0.7, 1, 0.82, 0.56, 0.38].map((weight, index) => {
-        const motion = level > 0.08 ? Math.sin(current / 90 + index * 1.7) * 0.08 : 0;
-        return Math.max(0.12, Math.min(1, level * weight + motion));
+    }
+    if (!chunkSamples) chunkStartFrame = frame;
+    pcmChunkBuffers.push(samples);
+    chunkSamples += samples.length;
+    const audible = audioRms(samples) > SPEECH_RMS;
+    if (audible) {
+      if (firstVoiceSample === -1) firstVoiceSample = chunkSamples - samples.length;
+      lastVoiceSample = chunkSamples;
+      quietSamples = 0;
+    } else {
+      quietSamples += samples.length;
+    }
+    if (chunkSamples >= MAX_CHUNK_SAMPLES) flushAudioChunk('time limit');
+    else if (firstVoiceSample !== -1 && chunkSamples >= MIN_CHUNK_SAMPLES && quietSamples >= QUIET_SAMPLES) {
+      flushAudioChunk('pause');
+    }
+  }
+
+  function audioRms(samples: Float32Array) {
+    let energy = 0;
+    for (const sample of samples) energy += sample * sample;
+    return Math.sqrt(energy / samples.length);
+  }
+
+  async function stopRecording() {
+    const port = audioProcessor?.port;
+    if (isRecording && port) {
+      await new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(() => {
+          captureError ||= 'The microphone did not confirm the final audio buffer.';
+          resolve();
+        }, 1_000);
+        confirmAudioStop = () => {
+          window.clearTimeout(timeout);
+          resolve();
+        };
+        port.postMessage('stop');
       });
-
-      if (rms > AUDIO_SPEECH_RMS) {
-        lastVoiceAt = current;
-      }
-      if (rms > AUDIO_QUIET_RMS) {
-        hasSpeechInChunk = true;
-      }
-
-      const quietFor = current - lastVoiceAt;
-      const sinceFlush = current - lastFlushAt;
-      if (!isRecording) return;
-      const flushReason = getSpeechChunkFlushReason({
-        hasSpeech: hasSpeechInChunk,
-        rms,
-        quietForMs: quietFor,
-        chunkDurationMs: sinceFlush,
-        minChunkMs: AUDIO_MIN_CHUNK_MS,
-        silenceMs: AUDIO_SILENCE_MS,
-        quietRms: AUDIO_QUIET_RMS,
-        softMaxMs: AUDIO_SOFT_MAX_CHUNK_MS,
-        hardMaxMs: AUDIO_HARD_MAX_CHUNK_MS
-      });
-      if (flushReason) flushAudioChunk(flushReason);
-    }, 300);
+      confirmAudioStop = undefined;
+      if (!isDestroyed) flushAudioChunk('finish');
+    }
+    isRecording = false;
+    teardownAudioCapture();
+    await transcriptionQueue;
+    transcriptionStatus = failedChunks
+      ? `${failedChunks} audio chunk(s) could not be transcribed. The recording is available for download.`
+      : transcripts.length ? 'Local transcription complete.' : 'No speech was recognized.';
   }
 
   function teardownAudioCapture() {
-    if (silenceCheckInterval) window.clearInterval(silenceCheckInterval);
-    silenceCheckInterval = undefined;
     audioProcessor?.port.close();
     audioProcessor?.disconnect();
-    audioProcessor = null;
     audioSink?.disconnect();
-    audioSink = null;
     audioSource?.disconnect();
-    audioSource = null;
-    void audioContext?.close();
+    if (audioContext && audioContext.state !== 'closed') void audioContext.close();
+    mediaStream?.getTracks().forEach((track) => track.stop());
     audioContext = null;
-    micBars = [0.18, 0.28, 0.2, 0.24, 0.16];
+    audioProcessor = null;
+    audioSink = null;
+    audioSource = null;
+    mediaStream = null;
+    pcmChunkBuffers = [];
+    chunkSamples = 0;
+    quietSamples = 0;
+    firstVoiceSample = -1;
+    lastVoiceSample = 0;
   }
 
-  function flushAudioChunk(reason: string, force = false) {
-    if (!pcmChunkBuffers.length) return;
+  function flushAudioChunk(reason: string) {
+    if (!chunkSamples) return;
+    const startMs = Math.max(0, Math.round(audioOriginMs + chunkStartFrame * 1000 / SAMPLE_RATE));
     const samples = mergePcmBuffers(pcmChunkBuffers);
-    const startedAtMs = sampleToMs(audioChunkStartedSample);
-    const endedSample = audioChunkStartedSample + samples.length;
-    const endedAtMs = sampleToMs(endedSample);
-    const durationMs = Math.round((samples.length / audioSampleRate) * 1000);
-    lastFlushAt = Date.now();
-    const shouldSend = hasSpeechInChunk || (force && hasAudibleSignal(samples));
-
-    if (!shouldSend || durationMs < 250) {
-      pcmChunkBuffers = [];
-      hasSpeechInChunk = false;
-      audioChunkStartedAtMs = endedAtMs;
-      audioChunkStartedSample = endedSample;
-      transcriptionStatus = 'Listening. No speech detected in the latest capture window.';
-      addAudioDebugEntry(startedAtMs, endedAtMs, reason, 0, 'skipped: no speech');
-      return;
+    recordingChunks = [...recordingChunks, encodeWavBlob(samples, SAMPLE_RATE)];
+    if (firstVoiceSample !== -1 && lastVoiceSample - firstVoiceSample >= SAMPLE_RATE / 5) {
+      const padding = SAMPLE_RATE / 5;
+      const from = Math.max(0, firstVoiceSample - padding);
+      const to = Math.min(chunkSamples, lastVoiceSample + padding);
+      const speechStartMs = startMs + Math.round(from * 1000 / SAMPLE_RATE);
+      const speechEndMs = startMs + Math.round(to * 1000 / SAMPLE_RATE);
+      const audio = encodeWavBlob(samples.subarray(from, to), SAMPLE_RATE);
+      const debugId = addAudioDebugEntry(speechStartMs, speechEndMs, reason, audio.size, 'queued');
+      const signal = transcriptionController!.signal;
+      transcriptionQueue = transcriptionQueue.then(() => transcribeChunk(audio, speechStartMs, debugId, signal));
     }
-
-    const wavBlob = encodeWavBlob(samples, audioSampleRate);
-    const debugId = addAudioDebugEntry(startedAtMs, endedAtMs, reason, wavBlob.size, 'sending');
-    addPillFeed('audio', 'Audio queued for transcription');
-    queueTranscription(wavBlob, startedAtMs, endedAtMs, debugId);
-    console.info('[audio] sending chunk', {
-      reason,
-      startedAtMs,
-      endedAtMs,
-      durationMs,
-      sampleRate: audioSampleRate,
-      bytes: wavBlob.size
-    });
-
-    const overlapSamples = Math.min(samples.length, Math.round(audioSampleRate * (AUDIO_OVERLAP_MS / 1000)));
-    pcmChunkBuffers = overlapSamples ? [samples.slice(samples.length - overlapSamples)] : [];
-    hasSpeechInChunk = false;
-    audioChunkStartedSample = Math.max(0, endedSample - overlapSamples);
-    audioChunkStartedAtMs = sampleToMs(audioChunkStartedSample);
-    transcriptionStatus = 'Transcribing latest audio...';
+    pcmChunkBuffers = [];
+    chunkSamples = 0;
+    quietSamples = 0;
+    firstVoiceSample = -1;
+    lastVoiceSample = 0;
   }
 
-  function sampleToMs(sample: number) {
-    return Math.round((sample / audioSampleRate) * 1000);
-  }
-
-  async function transcribeChunk(blob: Blob, startedAtMs: number, endedAtMs: number, debugId?: string) {
+  async function transcribeChunk(audio: Blob, startMs: number, debugId: string, signal: AbortSignal) {
+    if (signal.aborted) return;
     try {
-      transcriptionStatus = 'Transcribing latest audio...';
-      addPillFeed('audio', 'Transcribing audio');
-      const form = new FormData();
-      form.append('audio', blob, `chunk-${startedAtMs}-${endedAtMs}.wav`);
-      form.append('mimeType', blob.type || 'audio/wav');
-      form.append('context', activePrompt);
-      form.append('startedAtMs', String(startedAtMs));
-      form.append('endedAtMs', String(endedAtMs));
+      transcriptionStatus = 'Transcribing audio on this computer…';
+      updateAudioDebugEntry(debugId, 'transcribing');
       const response = await fetch(apiPath('/api/transcribe'), {
         method: 'POST',
-        signal: AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS),
-        body: form
+        signal: AbortSignal.any([signal, AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS)]),
+        body: audio
       });
-
-      if (!response.ok) {
-        const message = await readErrorMessage(response);
-        status = `Transcription skipped: ${message}`;
-        showError(`Transcription failed: ${message}`);
-        updateAudioDebugEntry(debugId, `failed: ${message}`);
-        addPillFeed('audio', `Transcription failed: ${message}`);
-        console.warn('[audio] transcription failed', { startedAtMs, endedAtMs, message });
-        return;
-      }
-
-      const result = (await response.json()) as {
-        text: string;
-        startedAtMs: number;
-        endedAtMs: number;
-        utterances?: Array<{
-          startMs: number;
-          endMs: number;
-          text: string;
-          words?: Array<{
-            word: string;
-            startMs: number;
-            endMs: number;
-            confidence?: number;
-          }>;
-        }>;
-        configured?: boolean;
-        message?: string;
-      };
-      if (result.configured === false) {
-        status = `Transcription skipped: ${result.message}`;
-        transcriptionStatus = result.message ?? 'Transcription skipped.';
-        updateAudioDebugEntry(debugId, `skipped: ${result.message ?? 'not configured'}`);
-        addPillFeed('audio', result.message ?? 'Transcription skipped');
-        return;
-      }
-      if (result.utterances?.length) {
-        ingestTranscriptEntries(
-          result.utterances.map((utterance) => ({
-            id: makeId('deepgram'),
-            startMs: utterance.startMs,
-            endMs: utterance.endMs,
-            text: utterance.text,
-            source: 'deepgram' as const,
-            words: utterance.words
-          }))
-        );
-        logAction('transcript_added', { source: 'deepgram', utterances: result.utterances.length });
-        for (const utterance of result.utterances.slice(-PILL_FEED_LIMIT)) {
-          addPillFeed('transcript', utterance.text);
-        }
-        transcriptionStatus = 'Transcript updated with timestamps.';
-        updateAudioDebugEntry(debugId, `ok: ${result.utterances.length} utterance(s)`);
-      } else if (result.text.trim()) {
-        ingestTranscriptEntries([
-          {
-            id: makeId('deepgram'),
-            startMs: result.startedAtMs ?? startedAtMs,
-            endMs: result.endedAtMs ?? currentElapsedMs(),
-            text: result.text.trim(),
-            source: 'deepgram'
-          }
-        ]);
-        logAction('transcript_added', { source: 'deepgram' });
-        addPillFeed('transcript', result.text.trim());
-        transcriptionStatus = 'Transcript updated.';
-        updateAudioDebugEntry(debugId, 'ok: transcript text');
-      } else {
-        transcriptionStatus = 'Listening. No speech recognized in the last chunk.';
-        updateAudioDebugEntry(debugId, 'ok: no speech recognized');
-      }
-    } catch (error) {
-      status = error instanceof Error ? error.message : 'Transcription failed';
-      transcriptionStatus = status;
-      showError(`Transcription failed: ${status}`);
-      updateAudioDebugEntry(debugId, `failed: ${status}`);
-      addPillFeed('audio', `Transcription failed: ${status}`);
-      console.warn('[audio] transcription error', { startedAtMs, endedAtMs, error });
-    }
-  }
-
-  function ingestTranscriptEntries(entries: TimedTranscript[]) {
-    const annotated = entries.map((entry) => ensureTranscriptWordTimings(entry));
-    transcripts = mergeTranscriptEntries(transcripts, annotated);
-    evaluateTranscriptQuestionReadiness();
-    scheduleTranscriptQuestionDetection();
-  }
-
-  function evaluateTranscriptQuestionReadiness() {
-    const readiness = assessInterviewerQuestionReadiness(transcripts.slice(-4), {
-      allowFollowUp: hasInterviewerConversation()
-    });
-
-    if (readiness.status === 'ignore') {
-      clearWaitingTranscriptQuestions();
-      return;
-    }
-
-    const sourceIds = new Set(readiness.sourceIds);
-    if (readiness.status === 'hold') {
-      markTranscriptQuestionSources(sourceIds, readiness.sourceIds.at(-1), 'waiting');
-      addPillFeed('question', 'Waiting for complete question');
-      return;
-    }
-
-    const key = transcriptQuestionKey(readiness.questionText);
-    if (autoInterviewerQuestionKeys.has(key)) return;
-    autoInterviewerQuestionKeys.add(key);
-    const sourceTranscriptId = readiness.sourceIds.at(-1);
-    markTranscriptQuestionSources(sourceIds, sourceTranscriptId, 'pending');
-    addPillFeed('question', `Question ready: ${readiness.questionText}`);
-    void askInterviewer(readiness.questionText, sourceTranscriptId);
-  }
-
-  function hasInterviewerConversation() {
-    return interviewerMessages.some((message) => message.role === 'interviewer');
-  }
-
-  function scheduleTranscriptQuestionDetection() {
-    if (!openaiConfigured || !transcripts.length) return;
-    if (pendingQuestionDetectionTimer) window.clearTimeout(pendingQuestionDetectionTimer);
-    pendingQuestionDetectionTimer = window.setTimeout(() => {
-      pendingQuestionDetectionTimer = undefined;
-      void detectTranscriptQuestion();
-    }, 1_200);
-  }
-
-  async function detectTranscriptQuestion() {
-    if (isDetectingTranscriptQuestion || !openaiConfigured || !transcripts.length) return;
-    const recentTranscripts = transcripts.slice(-6);
-    const signature = [
-      ...recentTranscripts.map((entry) => `${entry.id}:${entry.text}:${entry.interviewerQuestionStatus ?? ''}`),
-      ...interviewerMessages.slice(-4).map((message) => `${message.role}:${message.text}`)
-    ].join('|');
-    if (signature === lastTranscriptDetectionSignature) return;
-    lastTranscriptDetectionSignature = signature;
-    isDetectingTranscriptQuestion = true;
-    addPillFeed('question', 'Checking for interviewer question');
-
-    try {
-      const response = await fetch(apiPath('/api/interviewer-question-detector'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          problemContext,
-          conversation: interviewerMessages,
-          recentTranscripts,
-          session: buildSessionPackage()
-        })
+      if (!response.ok) throw new Error(await readErrorMessage(response));
+      const { segments } = (await response.json()) as { segments: TranscriptSegment[] };
+      const limit = endedAt ? currentElapsedMs() : Infinity;
+      const entries = segments.flatMap((segment) => {
+        const start = startMs + segment.startMs;
+        const end = Math.min(limit, startMs + segment.endMs);
+        return end > start ? [{
+          ...segment,
+          id: makeId('whisper'),
+          source: 'whisper' as const,
+          startMs: start,
+          endMs: end
+        }] : [];
       });
-      if (!response.ok) return;
-
-      const result = (await response.json()) as {
-        configured?: boolean;
-        readiness?: 'not_question' | 'wait' | 'ready';
-        shouldAsk?: boolean;
-        question?: string;
-        sourceTranscriptIds?: string[];
-      };
-      if (result.configured === false) return;
-      const sourceIds = new Set(result.sourceTranscriptIds ?? []);
-      const sourceTranscriptId = result.sourceTranscriptIds?.at(-1) ?? recentTranscripts.at(-1)?.id;
-      const readiness = result.readiness ?? (result.shouldAsk ? 'ready' : 'not_question');
-
-      if (readiness === 'wait') {
-        markTranscriptQuestionSources(sourceIds, sourceTranscriptId, 'waiting');
-        addPillFeed('question', 'Waiting for complete question');
-        return;
-      }
-
-      if (readiness === 'not_question') {
-        clearWaitingTranscriptQuestions();
-        return;
-      }
-
-      const question = result.question?.trim() ?? '';
-      if (!result.shouldAsk || !question) return;
-
-      const candidateTranscripts = recentTranscripts.filter((entry) => sourceIds.has(entry.id));
-      const localReadiness = assessInterviewerQuestionReadiness(
-        candidateTranscripts.length ? candidateTranscripts : recentTranscripts.slice(-4),
-        { allowFollowUp: true }
-      );
-      if (localReadiness.status === 'hold') {
-        const waitingIds = new Set(localReadiness.sourceIds.length ? localReadiness.sourceIds : [...sourceIds]);
-        markTranscriptQuestionSources(waitingIds, sourceTranscriptId, 'waiting');
-        addPillFeed('question', 'Waiting for complete question');
-        return;
-      }
-      if (localReadiness.status === 'ignore') {
-        clearWaitingTranscriptQuestions();
-        return;
-      }
-
-      const alreadyHandledSource = transcripts.some(
-        (entry) =>
-          sourceIds.has(entry.id) &&
-          (entry.interviewerQuestionStatus === 'pending' ||
-            entry.interviewerQuestionStatus === 'answered' ||
-            entry.interviewerQuestionStatus === 'failed')
-      );
-      const key = transcriptQuestionKey(question);
-      if (alreadyHandledSource || autoInterviewerQuestionKeys.has(key)) return;
-
-      autoInterviewerQuestionKeys.add(key);
-      markTranscriptQuestionSources(sourceIds, sourceTranscriptId, 'pending');
-      addPillFeed('question', `Question detected: ${question}`);
-      void askInterviewer(question, sourceTranscriptId);
-    } catch {
-      // Detection is opportunistic; local question rules still handle obvious cases.
-    } finally {
-      isDetectingTranscriptQuestion = false;
-    }
-  }
-
-  function markTranscriptQuestionSources(
-    sourceIds: Set<string>,
-    fallbackId?: string,
-    status: TimedTranscript['interviewerQuestionStatus'] = 'pending'
-  ) {
-    transcripts = transcripts.map((entry) => {
-      if (!sourceIds.has(entry.id) && entry.id !== fallbackId) return entry;
-      const currentStatus = entry.interviewerQuestionStatus;
-      const nextStatus =
-        currentStatus === 'answered' || currentStatus === 'failed' ? currentStatus : status;
-      return {
-        ...entry,
-        isInterviewerQuestion: true,
-        interviewerQuestionStatus: nextStatus
-      };
-    });
-  }
-
-  function clearWaitingTranscriptQuestions() {
-    transcripts = transcripts.map((entry) => {
-      if (entry.interviewerQuestionStatus !== 'waiting') return entry;
-      return {
-        ...entry,
-        isInterviewerQuestion: false,
-        interviewerQuestionStatus: undefined
-      };
-    });
-  }
-
-  function transcriptQuestionKey(text: string) {
-    return text.trim().toLowerCase().replace(/\s+/g, ' ');
-  }
-
-  function updateTranscriptQuestionStatus(id: string | undefined, status: TimedTranscript['interviewerQuestionStatus']) {
-    if (!id) return;
-    transcripts = transcripts.map((entry) => (entry.id === id ? { ...entry, interviewerQuestionStatus: status } : entry));
-  }
-
-  function addManualTranscript() {
-    const text = manualTranscript.trim();
-    if (!text) return;
-    ingestTranscriptEntries([
-      {
-        id: makeId('manual'),
-        startMs: currentElapsedMs(),
-        endMs: currentElapsedMs(),
-        text,
-        source: 'manual'
-      }
-    ]);
-    manualTranscript = '';
-    transcriptionStatus = 'Debug transcript added.';
-    addPillFeed('transcript', text);
-    logAction('transcript_added', { source: 'manual' });
-  }
-
-  async function askInterviewer(questionText = pendingInterviewerQuestion, sourceTranscriptId?: string) {
-    const text = questionText.trim();
-    if (!text) return;
-    if (isInterviewerThinking) {
-      if (sourceTranscriptId) queuedInterviewerQuestions = [...queuedInterviewerQuestions, { text, transcriptId: sourceTranscriptId }];
-      addPillFeed('ai', 'Queued for AI interviewer');
-      return;
-    }
-
-    const userMessage: InterviewerMessage = {
-      id: makeId('interviewer-user'),
-      atMs: currentElapsedMs(),
-      role: 'user',
-      persona: interviewerPersona,
-      text
-    };
-    interviewerMessages = [...interviewerMessages, userMessage];
-    if (!sourceTranscriptId) pendingInterviewerQuestion = '';
-    isInterviewerThinking = true;
-    updateTranscriptQuestionStatus(sourceTranscriptId, 'pending');
-    addPillFeed('ai', `Sending to AI: ${text}`);
-    logAction('interviewer_question_asked', { persona: interviewerPersona, text });
-
-    try {
-      const response = await fetch(apiPath('/api/interviewer'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          persona: interviewerPersona,
-          question: text,
-          problemContext,
-          conversation: interviewerMessages,
-          session: buildSessionPackage()
-        })
-      });
-
-      if (!response.ok) {
-        const message = await readErrorMessage(response);
-        updateTranscriptQuestionStatus(sourceTranscriptId, 'failed');
-        addPillFeed('ai', 'AI interviewer failed');
-        showError(`Interviewer unavailable: ${message}`);
-        return;
-      }
-
-      const result = (await response.json()) as {
-        configured?: boolean;
-        message?: string;
-        reply?: string;
-        contextUpdates?: Array<{ text: string; source: ContextUpdate['source'] }>;
-      };
-
-      const replyText = result.configured === false ? (result.message ?? 'OPENAI_API_KEY is not configured.') : (result.reply ?? '');
-      const answerStatus: TimedTranscript['interviewerQuestionStatus'] = result.configured === false ? 'failed' : 'answered';
-      const replyId = makeId('interviewer-ai');
-      const updates = (result.contextUpdates ?? []).map((update) => ({
-        id: makeId('context'),
-        atMs: currentElapsedMs(),
-        sourceMessageId: replyId,
-        text: update.text,
-        source: update.source
-      }));
-      if (updates.length) {
-        problemContext = applyContextUpdates(problemContext, updates);
-      }
-      interviewerMessages = [
-        ...interviewerMessages,
-        {
-          id: replyId,
-          atMs: currentElapsedMs(),
-          role: 'interviewer',
-          persona: interviewerPersona,
-          text: replyText || 'No interviewer response was returned.',
-          contextUpdateIds: updates.map((update) => update.id)
-        }
-      ];
-      dismissedAiBubbleMessageId = null;
-      addPillFeed('ai', `AI answered: ${replyText || 'No interviewer response was returned.'}`);
-      logAction('interviewer_answered', {
-        persona: interviewerPersona,
-        contextUpdates: updates.map((update) => update.text)
-      });
-      updateTranscriptQuestionStatus(sourceTranscriptId, answerStatus);
+      transcripts = [...transcripts, ...entries];
+      transcriptionStatus = entries.length ? 'Transcript updated.' : 'No speech recognized in the last chunk.';
+      updateAudioDebugEntry(debugId, `complete: ${entries.length} segment(s)`);
       persistDraft();
     } catch (error) {
-      updateTranscriptQuestionStatus(sourceTranscriptId, 'failed');
-      addPillFeed('ai', 'AI interviewer failed');
-      showError(error instanceof Error ? error.message : 'Interviewer request failed');
-    } finally {
-      isInterviewerThinking = false;
-      const next = queuedInterviewerQuestions[0];
-      if (next) {
-        queuedInterviewerQuestions = queuedInterviewerQuestions.slice(1);
-        void askInterviewer(next.text, next.transcriptId);
-      }
+      if (signal.aborted) return;
+      const message = error instanceof Error ? error.message : 'Local transcription failed.';
+      failedChunks += 1;
+      transcriptionStatus = message;
+      updateAudioDebugEntry(debugId, `failed: ${message}`);
+      showError(`Transcription failed: ${message}`);
     }
   }
 
   async function gradeInterview() {
+    if (isGrading) return;
     isGrading = true;
-    if (sessionMode === 'test') {
-      await assessTestSession();
-      isGrading = false;
-      return;
-    }
-
-    status = 'Reviewing interview';
+    appError = null;
     try {
-      const messages = (await Promise.all([requestTechnicalGrade(), requestSpeechReview()])).filter(
+      if (sessionMode === 'test') {
+        status = 'Reviewing test session';
+        testAssessment = buildLocalTestAssessment(buildSessionPackage());
+        saveSession('Setup test complete');
+        return;
+      }
+      status = 'Reviewing interview';
+      const messages = (await Promise.all([grade ? null : requestTechnicalGrade(), speechReview ? null : requestSpeechReview()])).filter(
         (message): message is string => Boolean(message)
       );
       if (messages.length) showError(`Review incomplete: ${messages.join(' ')}`);
@@ -1555,32 +835,6 @@
     }
   }
 
-  async function assessTestSession() {
-    appError = null;
-    status = 'Reviewing test session';
-    try {
-      const response = await fetch(apiPath('/api/test-assessment'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSessionPackage())
-      });
-
-      if (!response.ok) {
-        const message = await readErrorMessage(response);
-        showError(`Test review unavailable: ${message}`);
-        saveSession('Test session saved');
-        return;
-      }
-
-      const result = (await response.json()) as TestAssessment & { configured?: boolean; message?: string };
-      testAssessment = result;
-      saveSession(result.configured === false ? `Test reviewed locally: ${result.message}` : 'Test review complete');
-    } catch (error) {
-      showError(error instanceof Error ? error.message : 'Test review failed');
-      saveSession('Test session saved');
-    }
-  }
-
   function takeSnapshot(reason: string) {
     snapshots = [
       ...snapshots,
@@ -1595,15 +849,17 @@
   }
 
   function logAction(type: string, detail: Record<string, unknown>) {
-    actions = [
-      ...actions,
-      {
-        id: makeId('action'),
-        atMs: currentElapsedMs(),
-        type,
-        detail
-      }
-    ].slice(-500);
+    if (!startedAt || (endedAt && type !== 'session_finished' && type !== 'diagram_snapshot')) return;
+    const atMs = currentElapsedMs();
+    const previous = actions.at(-1);
+    const isTextEdit = detail.field === 'label' || detail.field === 'notes';
+    if (isTextEdit && previous && previous.type === type &&
+        previous.detail.id === detail.id && previous.detail.field === detail.field &&
+        atMs - (previous.endMs ?? previous.atMs) < 750) {
+      actions[actions.length - 1] = { ...previous, endMs: atMs, detail };
+      return;
+    }
+    actions.push({ id: makeId('action'), atMs, type, detail });
   }
 
   function recordPointer(event: PointerEvent) {
@@ -1623,9 +879,19 @@
     ].slice(-700);
   }
 
+  function writeDraft(complete = false) {
+    try {
+      const session = buildSessionPackage(complete);
+      localStorage.setItem('system-design-session', JSON.stringify({ ...session, grade, speechReview, testAssessment }));
+      return true;
+    } catch {
+      showError('This browser could not save the session. Export it to keep a copy.');
+      return false;
+    }
+  }
+
   function saveSession(nextStatus = 'Saved locally') {
-    localStorage.setItem('system-design-session', JSON.stringify({ ...buildSessionPackage(), grade, speechReview, testAssessment }));
-    status = nextStatus;
+    if (writeDraft(Boolean(endedAt))) status = nextStatus;
   }
 
   function exportSession() {
@@ -1642,203 +908,21 @@
   }
 
   function downloadRecording() {
-    const samples = mergePcmBuffers(fullRecordingBuffers);
-    if (!samples.length) {
-      transcriptionStatus = 'No recorded audio is available yet.';
-      return;
-    }
-    const blob = encodeWavBlob(samples, audioSampleRate);
-    const url = URL.createObjectURL(blob);
+    if (!recordingChunks.length) return;
+    const url = URL.createObjectURL(joinWavChunks(recordingChunks, SAMPLE_RATE));
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = `interview-audio-${new Date().toISOString()}.wav`;
     anchor.click();
-    URL.revokeObjectURL(url);
-    logAction('audio_recording_exported', {
-      sampleRate: audioSampleRate,
-      durationMs: Math.round((samples.length / audioSampleRate) * 1000),
-      bytes: blob.size
-    });
+    setTimeout(() => URL.revokeObjectURL(url), 1_000);
   }
 
-  function buildCorrelationTimeline(): CorrelationTimelineEntry[] {
-    const entries: CorrelationTimelineEntry[] = [];
-    const timedTranscripts = transcripts.map((transcript) => ensureTranscriptWordTimings(transcript));
-
-    for (const transcript of timedTranscripts) {
-      const text = transcript.text.toLowerCase();
-      const relatedNodes = nodes.filter((node) => node.label && text.includes(node.label.toLowerCase()));
-      entries.push({
-        atMs: transcript.startMs,
-        kind: 'speech',
-        summary: transcript.text,
-        relatedNodeIds: relatedNodes.map((node) => node.id)
-      });
-    }
-
-    for (const action of actions) {
-      if (!action.type.startsWith('node_') && !action.type.startsWith('edge_')) continue;
-      entries.push({
-        atMs: action.atMs,
-        kind: 'diagram',
-        summary: `${action.type}: ${JSON.stringify(action.detail)}`,
-        relatedNodeIds: typeof action.detail.id === 'string' && action.type.startsWith('node_') ? [action.detail.id] : undefined,
-        relatedEdgeIds: typeof action.detail.id === 'string' && action.type.startsWith('edge_') ? [action.detail.id] : undefined
-      });
-    }
-
-    entries.push(...buildWordActionCorrelations(timedTranscripts));
-
-    return entries.sort((left, right) => left.atMs - right.atMs).slice(-300);
-  }
-
-  function buildWordActionCorrelations(timedTranscripts: TimedTranscript[]): CorrelationTimelineEntry[] {
-    const relevantActions = actions
-      .filter((action) =>
-        [
-          'node_selected',
-          'node_drag_sample',
-          'node_updated',
-          'node_created',
-          'edge_selected',
-          'edge_created',
-          'edge_updated',
-          'edge_style_updated',
-          'edge_direction_flipped'
-        ].includes(action.type)
-      )
-      .sort((left, right) => left.atMs - right.atMs);
-    if (!relevantActions.length) return [];
-
-    const correlations: CorrelationTimelineEntry[] = [];
-    let group: {
-      atMs: number;
-      endMs: number;
-      words: string[];
-      subjectKey: string;
-      actionSummary: string;
-      relatedNodeIds?: string[];
-      relatedEdgeIds?: string[];
-    } | null = null;
-
-    for (const transcript of timedTranscripts) {
-      for (const word of transcript.words ?? []) {
-        const midpoint = word.startMs + (word.endMs - word.startMs) / 2;
-        const action = findInteractionActionForWord(midpoint, relevantActions);
-        const subject = action ? actionSubject(action) : null;
-        if (!subject) {
-          if (group) correlations.push(flushWordActionGroup(group));
-          group = null;
-          continue;
-        }
-
-        if (group && group.subjectKey === subject.key && word.startMs - group.endMs <= 700) {
-          group.words.push(word.word);
-          group.endMs = word.endMs;
-          continue;
-        }
-
-        if (group) correlations.push(flushWordActionGroup(group));
-        group = {
-          atMs: word.startMs,
-          endMs: word.endMs,
-          words: [word.word],
-          subjectKey: subject.key,
-          actionSummary: subject.summary,
-          relatedNodeIds: subject.relatedNodeIds,
-          relatedEdgeIds: subject.relatedEdgeIds
-        };
-      }
-    }
-
-    if (group) correlations.push(flushWordActionGroup(group));
-    return correlations;
-  }
-
-  function findInteractionActionForWord(wordAtMs: number, relevantActions: InterviewAction[]) {
-    let best: { action: InterviewAction; score: number } | null = null;
-    for (const action of relevantActions) {
-      const ageMs = wordAtMs - action.atMs;
-      const windowBeforeMs = action.type === 'node_drag_sample' ? 1_200 : 500;
-      const windowAfterMs = action.type === 'node_selected' || action.type === 'edge_selected' ? 3_500 : 1_500;
-      if (ageMs < -windowBeforeMs || ageMs > windowAfterMs) continue;
-      const score = Math.abs(ageMs) - (action.type === 'node_drag_sample' ? 500 : 0);
-      if (!best || score < best.score) best = { action, score };
-    }
-    return best?.action ?? null;
-  }
-
-  function actionSubject(action: InterviewAction): ActionSubject | null {
-    const id = typeof action.detail.id === 'string' ? action.detail.id : '';
-    if (!id) return null;
-
-    if (action.type.startsWith('node_')) {
-      const label = readDetailString(action.detail, 'label') || id;
-      const position = readDetailPosition(action.detail);
-      const verb =
-        action.type === 'node_selected'
-          ? 'selecting'
-          : action.type === 'node_drag_sample'
-            ? 'moving'
-            : action.type === 'node_created'
-              ? 'creating'
-              : 'updating';
-      return {
-        key: `node:${id}`,
-        summary: `${verb} ${label}${position ? ` near (${position.x}, ${position.y})` : ''}`,
-        relatedNodeIds: [id]
-      };
-    }
-
-    if (action.type.startsWith('edge_')) {
-      return {
-        key: `edge:${id}`,
-        summary: `${action.type.replaceAll('_', ' ')} ${readDetailString(action.detail, 'direction') || id}`,
-        relatedEdgeIds: [id]
-      };
-    }
-
-    return null;
-  }
-
-  function flushWordActionGroup(group: {
-    atMs: number;
-    words: string[];
-    actionSummary: string;
-    relatedNodeIds?: string[];
-    relatedEdgeIds?: string[];
-  }): CorrelationTimelineEntry {
-    const phrase = group.words.join(' ').slice(0, 120);
-    return {
-      atMs: group.atMs,
-      kind: 'correlation',
-      summary: `Words "${phrase}" aligned with ${group.actionSummary}.`,
-      relatedNodeIds: group.relatedNodeIds,
-      relatedEdgeIds: group.relatedEdgeIds
-    };
-  }
-
-  function readDetailString(detail: Record<string, unknown>, key: string) {
-    const value = detail[key];
-    return typeof value === 'string' ? value : '';
-  }
-
-  function readDetailPosition(detail: Record<string, unknown>) {
-    const value = detail.position;
-    if (!value || typeof value !== 'object') return null;
-    const position = value as { x?: unknown; y?: unknown };
-    if (typeof position.x !== 'number' || typeof position.y !== 'number') return null;
-    return { x: position.x, y: position.y };
-  }
-
-  function buildSessionPackage(): InterviewPackage {
+  function buildSessionPackage(includeCorrelations = true): InterviewPackage {
     return {
       mode: sessionMode,
       prompt: activePrompt,
       questionId: selectedQuestionId,
       problemContext,
-      interviewerPersona,
-      interviewerConversation: interviewerMessages,
       durationMinutes,
       startedAt: startedAt?.toISOString() ?? null,
       endedAt: endedAt?.toISOString() ?? null,
@@ -1849,7 +933,7 @@
       actions,
       snapshots,
       mouseSamples,
-      correlationTimeline: buildCorrelationTimeline()
+      correlationTimeline: includeCorrelations ? buildCorrelationTimeline(transcripts, actions, snapshots) : []
     };
   }
 
@@ -1864,8 +948,7 @@
 
   function currentElapsedMs() {
     if (!startedAt) return 0;
-    const end = endedAt?.getTime() ?? Date.now();
-    return Math.max(0, end - startedAt.getTime());
+    return Math.max(0, Math.round(endedAt ? endedAt.getTime() - startedAt.getTime() : performance.now() - sessionStart));
   }
 
   async function readErrorMessage(response: Response) {
@@ -1974,14 +1057,9 @@
     );
   }
 
-  function sessionStartKey() {
-    if (sessionMode === 'test') return 'test';
-    return selectedQuestionId ? `level-${selectedQuestionId}` : 'session';
-  }
-
   function promptPrimaryLabel() {
     if (startedAt) return 'Back to interview';
-    if (isStartingSession) return 'Starting...';
+    if (isStartingSession) return 'Starting microphone…';
     if (sessionMode === 'test') return 'Start setup test';
     return selectedQuestion ? `Start Level ${selectedQuestion.level}` : 'Start interview';
   }
@@ -1991,7 +1069,7 @@
       showPromptModal = false;
       return;
     }
-    await startInterview(sessionStartKey());
+    await startInterview();
   }
 
   async function closePromptModal() {
@@ -2002,38 +1080,15 @@
     await returnToLevels();
   }
 
-  function readinessItems() {
+  function readinessItems(localReady: boolean, gradingReady: boolean) {
     return [
-      {
-        label: 'OpenAI',
-        value: openaiConfigured ? 'Ready' : 'Missing',
-        status: openaiConfigured ? 'ready' : 'missing'
-      },
-      {
-        label: 'Deepgram',
-        value: deepgramConfigured ? 'Ready' : 'Missing',
-        status: deepgramConfigured ? 'ready' : 'missing'
-      },
-      {
-        label: 'Microphone',
-        value: preparedMediaStream ? 'Ready' : deepgramConfigured ? 'Ask on start' : 'Voice off',
-        status: preparedMediaStream ? 'ready' : deepgramConfigured ? 'pending' : 'missing'
-      }
+      { label: 'Local Whisper', value: localReady ? 'Ready' : 'Setup needed', status: localReady ? 'ready' : 'missing' },
+      { label: 'AI review', value: gradingReady ? 'Ready' : 'API key needed', status: gradingReady ? 'ready' : 'missing' }
     ];
   }
 
   function levelFocusItems(question: InterviewQuestion) {
     return question.scoringRubric.slice(0, 3).map((item) => item.name);
-  }
-
-  function levelStartLabel(question: InterviewQuestion) {
-    if (startingSessionKey === `level-${question.id}`) return 'Starting...';
-    return `Start Level ${question.level}`;
-  }
-
-  function latestTranscriptText() {
-    const latest = transcripts[transcripts.length - 1];
-    return latest?.text ?? 'No transcript yet.';
   }
 
   function addAudioDebugEntry(startMs: number, endMs: number, reason: string, size: number, status: string) {
@@ -2057,20 +1112,10 @@
     audioDebugEntries = audioDebugEntries.map((entry) => (entry.id === id ? { ...entry, status } : entry));
   }
 
-  function appendRecordingBuffer(buffer: Float32Array) {
-    fullRecordingBuffers.push(buffer);
-    retainedRecordingSamples += buffer.length;
-    const maxSamples = audioSampleRate * AUDIO_MAX_RETAINED_SECONDS;
-    while (retainedRecordingSamples > maxSamples && fullRecordingBuffers.length > 1) {
-      const removed = fullRecordingBuffers.shift();
-      retainedRecordingSamples -= removed?.length ?? 0;
-    }
-  }
-
   function handleWorkspaceShortcut(event: KeyboardEvent) {
     if (
       event.key === '/' &&
-      screen === 'interview' &&
+      screen === 'interview' && !endedAt && !showPromptModal && !showTranscriptDrawer &&
       !(event.target instanceof HTMLElement && event.target.closest('input, textarea'))
     ) {
       event.preventDefault();
@@ -2092,6 +1137,7 @@
       <div>
         <span class="eyebrow">System design practice</span>
         <h1>Choose your interview</h1>
+        <p>Talk through the prompt and draw your design. AI reviews your answer when you finish.</p>
       </div>
       <div class="home-actions">
         <button onclick={() => (screen = 'settings')}>
@@ -2102,20 +1148,12 @@
     </header>
 
     <section class="readiness-strip" aria-label="Setup readiness">
-      {#each readinessItems() as item}
+      {#each readinessItems(transcriptionReady, openaiConfigured) as item}
         <div class={`readiness-item ${item.status}`}>
           <span>{item.label}</span>
           <strong>{item.value}</strong>
         </div>
       {/each}
-      <label class="persona-menu-control">
-        <span>Interviewer</span>
-        <select bind:value={interviewerPersona} aria-label="Interviewer persona">
-          {#each interviewerPersonas as persona}
-            <option value={persona.value}>{persona.label}</option>
-          {/each}
-        </select>
-      </label>
       <button class="primary" onclick={() => (screen = 'settings')}>
         <KeyRound size={17} />
         Set up services
@@ -2135,9 +1173,9 @@
           <li>Diagram</li>
           <li>Review</li>
         </ul>
-        <button class="primary" onclick={() => void openInterview('test')} disabled={isStartingSession}>
+        <button class="primary" onclick={() => openSession('test')} disabled={isStartingSession}>
           <Mic size={17} />
-          {startingSessionKey === 'test' ? 'Starting...' : 'Run setup test'}
+          Run setup test
         </button>
       </article>
 
@@ -2158,9 +1196,9 @@
               <li>{item}</li>
             {/each}
           </ul>
-          <button class="primary" onclick={() => void openQuestion(question)} disabled={isStartingSession}>
+          <button class="primary" onclick={() => openSession('interview', question)} disabled={isStartingSession}>
             <Play size={17} />
-            {levelStartLabel(question)}
+            Start Level {question.level}
           </button>
         </article>
       {:else}
@@ -2174,11 +1212,11 @@
     <details class="developer-tools">
       <summary>Developer tools</summary>
       <div class="developer-tool-actions">
-        <button onclick={() => (window.location.href = '/style-guide')}>
+        <button onclick={() => (window.location.href = apiPath('/style-guide'))}>
           <Type size={17} />
           Style guide
         </button>
-        <button onclick={() => (window.location.href = '/chart-test')}>
+        <button onclick={() => (window.location.href = apiPath('/chart-test'))}>
           <Square size={17} />
           Charting test
         </button>
@@ -2195,15 +1233,9 @@
       <h1>Settings</h1>
       <p class="muted">Keys are written to the local `.env` file and are ignored by git.</p>
 
-      <label>
-        Deepgram API key
-        <input
-          bind:value={deepgramApiKey}
-          type="password"
-          autocomplete="off"
-          placeholder={deepgramConfigured ? 'Saved' : 'Not saved'}
-        />
-      </label>
+      <p>{transcriptionMessage} Local transcription on macOS or Linux uses whisper.cpp and an English model file.</p>
+      <p class="muted">After the interview, the transcript and diagram are sent to OpenAI for review.</p>
+
       <label>
         OpenAI API key
         <input bind:value={openaiApiKey} type="password" autocomplete="off" placeholder={openaiConfigured ? 'Saved' : 'Not saved'} />
@@ -2221,7 +1253,7 @@
         <p class="settings-status">{settingsStatus}</p>
       {/if}
       <div class="settings-readiness">
-        {#each readinessItems() as item}
+        {#each readinessItems(transcriptionReady, openaiConfigured) as item}
           <span class={item.status}>{item.label}: {item.value}</span>
         {/each}
       </div>
@@ -2229,7 +1261,7 @@
   </main>
 {:else}
   <main class="interview-shell" onpointermove={recordPointer}>
-    {#if appError}
+    {#if appError && !showPromptModal && !endedAt}
       <aside class="error-banner" role="alert">
         <div>
           <strong>Error</strong>
@@ -2239,9 +1271,9 @@
       </aside>
     {/if}
 
-    <header class="interview-topbar">
+    <header class="interview-topbar" inert={Boolean(endedAt)}>
       <div class="prompt-block">
-        <span>{isRecording ? 'Voice capture on' : status}</span>
+        <span>{isRecording && !endedAt ? 'Recording locally' : status}</span>
         <h1>{sessionMode === 'test' ? 'Test mode' : activePrompt}</h1>
       </div>
       <div class="interview-actions">
@@ -2266,7 +1298,7 @@
       </div>
     </header>
 
-    <aside class="tool-strip" data-track="tools">
+    <aside class="tool-strip" data-track="tools" inert={Boolean(endedAt)}>
       <div class="tool-section">
         <h2>Drawing</h2>
         {#each drawingTools as item}
@@ -2307,7 +1339,7 @@
       </div>
     </aside>
 
-    <div class="diagram-area" data-track="diagram">
+    <div class="diagram-area" data-track="diagram" inert={Boolean(endedAt)}>
       <DiagramBoard
         bind:this={diagramBoard}
         bind:nodes
@@ -2317,94 +1349,9 @@
         bind:selectedEdgeId
         ariaLabel="Interview diagram canvas"
         markerPrefix="interview-chart"
+        shortcutsEnabled={!showPromptModal && !showTranscriptDrawer && !endedAt}
         onDiagramEvent={handleDiagramEvent}
       />
-    </div>
-
-    <div class="interviewer-float" data-track="interviewer">
-      {#if showInterviewerPanel}
-        <section class="interviewer-popover">
-          <header>
-            <div>
-              <span>Interviewer</span>
-              <h2>{currentInterviewerPillLabel}</h2>
-            </div>
-            <button class="ghost icon-button" title="Close interviewer" onclick={() => (showInterviewerPanel = false)}>
-              <X size={17} />
-            </button>
-          </header>
-          {#if problemContext.clarifications.length}
-            <div class="problem-context-list">
-              <h3>Session context</h3>
-              {#each problemContext.clarifications as update}
-                <p><b>{update.source === 'ai-assumption' ? 'Assumption' : 'Clarification'}</b> {update.text}</p>
-              {/each}
-            </div>
-          {/if}
-          <div class="mini-list interviewer-list">
-            {#each interviewerMessages as message}
-              <p class:interviewer-reply={message.role === 'interviewer'}>
-                <b>{message.role === 'user' ? 'You' : 'AI'}</b> {message.text}
-              </p>
-            {:else}
-              <p>No interviewer conversation yet.</p>
-            {/each}
-          </div>
-          <div class="interviewer-actions">
-            <button class="ghost" onclick={() => (showTranscriptDrawer = true)}>
-              <Mic size={16} />
-              Transcript
-            </button>
-          </div>
-        </section>
-      {/if}
-
-      {#if !showInterviewerPanel}
-        {#if latestAiBubble}
-          <section class="ai-answer-bubble" role="status" aria-live="polite">
-            <button class="ai-answer-content" onclick={() => (showInterviewerPanel = true)}>
-              <span>AI</span>
-              <p>{latestAiBubble.text}</p>
-            </button>
-            <button
-              class="ghost icon-button"
-              title="Dismiss AI answer"
-              onclick={() => (dismissedAiBubbleMessageId = latestAiBubble?.id ?? null)}
-            >
-              <X size={15} />
-            </button>
-          </section>
-        {/if}
-      {/if}
-
-      <button
-        class="interviewer-pill"
-        aria-label="Open interviewer"
-        title="Open interviewer"
-        onclick={() => (showInterviewerPanel = !showInterviewerPanel)}
-      >
-        <span class="pill-feed" aria-live="polite">
-          {#key pillFeedAnimationKey}
-            <span class="pill-feed-track">
-              {#each displayedPillFeedItems as item (item.id)}
-                <span class={`pill-feed-row ${item.kind}`}>
-                  {item.text}
-                </span>
-              {/each}
-            </span>
-          {/key}
-        </span>
-        {#if isRecording}
-          <span class="recording-wave pill-wave" aria-label="Microphone input level">
-            {#each micBars as level}
-              <span style={`--level: ${level}`}></span>
-            {/each}
-          </span>
-        {/if}
-        {#if queuedInterviewerQuestions.length}
-          <strong>{queuedInterviewerQuestions.length}</strong>
-        {/if}
-      </button>
     </div>
 
     {#if showTranscriptDrawer}
@@ -2420,42 +1367,25 @@
             </button>
           </header>
           <p class="transcript-status">{transcriptionStatus}</p>
-          <section class="latest-transcript">
-            <span>Latest</span>
-            <p>{latestTranscriptText()}</p>
-          </section>
           <div class="mini-list transcript-list" bind:this={transcriptList}>
             {#each transcripts as item (item.id)}
-              <p class:interviewer-question={item.isInterviewerQuestion}>
-                <b>{formatClock(item.startMs)}</b> {item.text}
-                {#if item.isInterviewerQuestion}
-                  <span class={`question-status ${item.interviewerQuestionStatus ?? 'pending'}`}>
-                    {item.interviewerQuestionStatus === 'answered'
-                      ? 'AI answered'
-                      : item.interviewerQuestionStatus === 'failed'
-                        ? 'AI failed'
-                        : item.interviewerQuestionStatus === 'waiting'
-                          ? 'Waiting'
-                          : 'Asked AI'}
-                  </span>
-                {/if}
-              </p>
+              <p><b>{formatClock(item.startMs)}</b> {item.text}</p>
             {:else}
               <p>No transcript yet.</p>
             {/each}
           </div>
+          {#if recordingChunks.length}
+            <button onclick={downloadRecording}>
+              <Download size={16} />
+              Download audio
+            </button>
+          {/if}
           <div class="debug-tools">
             <button class="ghost debug-toggle" onclick={() => (showAudioDebug = !showAudioDebug)}>
               {showAudioDebug ? 'Hide debug' : 'Debug'}
             </button>
             {#if showAudioDebug}
               <div class="debug-panel">
-                <textarea bind:value={manualTranscript} rows="4" placeholder="Debug transcript, no microphone needed"></textarea>
-                <button onclick={addManualTranscript}>Add fake transcript</button>
-                <button onclick={downloadRecording} disabled={!fullRecordingBuffers.length}>
-                  <Download size={16} />
-                  Download audio
-                </button>
                 {#if audioDebugEntries.length}
                   <div class="audio-debug">
                     <h3>Audio chunks</h3>
@@ -2482,7 +1412,7 @@
               <span>{startedAt ? 'Current prompt' : 'Before you start'}</span>
               <h2>{promptTitle()}</h2>
             </div>
-            <button class="ghost icon-button" title={startedAt ? 'Close prompt' : 'Back to levels'} onclick={() => void closePromptModal()}>
+            <button class="ghost icon-button" title={startedAt ? 'Close prompt' : 'Back to levels'} disabled={isStartingSession} onclick={() => void closePromptModal()}>
               <X size={18} />
             </button>
           </header>
@@ -2521,14 +1451,23 @@
             </section>
           {/if}
 
+          {#if !startedAt}
+            <p>Allow microphone access to begin. You can finish early, or the session will end when the timer runs out.</p>
+            {#if sessionMode === 'interview' && !openaiConfigured}
+              <p>Set an OpenAI API key in Setup to receive AI feedback.</p>
+            {/if}
+            {#if !transcriptionReady || appError}
+              <p role="status">{appError ?? transcriptionMessage}</p>
+            {/if}
+          {/if}
           <footer>
             {#if !startedAt}
-              <button onclick={() => void closePromptModal()}>
+              <button onclick={() => void closePromptModal()} disabled={isStartingSession}>
                 <ArrowLeft size={17} />
                 Back to levels
               </button>
             {/if}
-            <button class="primary" onclick={() => void handlePromptPrimaryAction()} disabled={isStartingSession}>
+            <button class="primary" onclick={() => void handlePromptPrimaryAction()} disabled={isStartingSession || (!startedAt && !transcriptionReady)}>
               <Play size={17} />
               {promptPrimaryLabel()}
             </button>
@@ -2537,46 +1476,42 @@
       </div>
     {/if}
 
-    {#if isGrading || testAssessment || grade || speechReview}
+    {#if endedAt}
       <div class="review-backdrop">
-        <section class="review-modal">
-          {#if isGrading}
-            <div class="review-loading">
-              <div class="ascii-loader" aria-hidden="true">
-                <pre class="ascii-frame ascii-frame-a">{`+------------------------------+
-| review packet  [#.....]      |
-| diagram  -> speech -> rubric |
-+------------------------------+`}</pre>
-                <pre class="ascii-frame ascii-frame-b">{`+------------------------------+
-| review packet  [###...]      |
-| diagram --> speech -> rubric |
-+------------------------------+`}</pre>
-                <pre class="ascii-frame ascii-frame-c">{`+------------------------------+
-| review packet  [#####.]      |
-| diagram -> speech --> rubric |
-+------------------------------+`}</pre>
-                <pre class="ascii-frame ascii-frame-d">{`+------------------------------+
-| review packet  [######]      |
-| diagram -> speech -> rubric  |
-+------------------------------+`}</pre>
-                <div class="ascii-meters">
-                  <span>diagram scan</span>
-                  <span>speech pass</span>
-                  <span>rubric check</span>
-                </div>
-              </div>
-              <h2>Reviewing the {sessionMode === 'test' ? 'test' : 'interview'}</h2>
-              <p>
-                {sessionMode === 'test'
-                  ? 'Checking the whiteboard, transcript, actions, and timing.'
-                  : 'Checking the system design answer and communication feedback.'}
-              </p>
+        <section class="review-modal" aria-label="Session review">
+          {#if isFinishing || isGrading}
+            <div class="review-loading" role="status">
+              <h2>{isGrading ? 'Reviewing the session' : 'Finalizing local transcript'}</h2>
+              <p>{isGrading ? 'Checking the diagram and transcript.' : 'Processing the remaining audio before review.'}</p>
             </div>
-          {:else if testAssessment}
+          {:else}
+            {#if captureError || failedChunks}
+              <p role="status">{[captureError, failedChunks ? transcriptionStatus : ''].filter(Boolean).join(' ')}</p>
+            {/if}
+            {#if appError}
+              <p role="alert">{appError}</p>
+            {/if}
+            {#if transcripts.length}
+              <details>
+                <summary>Read transcript</summary>
+                <div class="mini-list transcript-list">
+                  {#each transcripts as item (item.id)}
+                    <p><b>{formatClock(item.startMs)}</b> {item.text}</p>
+                  {/each}
+                </div>
+              </details>
+            {/if}
+          {/if}
+          {#if !isFinishing && !isGrading && testAssessment}
             <header class="review-title">
               <span>Test review</span>
               <h2>What happened</h2>
             </header>
+            {#if testAssessment.gaps.length}
+              <ul>
+                {#each testAssessment.gaps as gap}<li>{gap}</li>{/each}
+              </ul>
+            {/if}
             <p class="review-summary">{testAssessment.summary}</p>
             <div class="review-grid">
               <section>
@@ -2618,16 +1553,20 @@
                   <ArrowLeft size={17} />
                   Back to levels
                 </button>
+                {#if recordingChunks.length}
+                  <button onclick={downloadRecording}><Download size={17} /> Download audio</button>
+                {/if}
+                <button onclick={exportSession}><Download size={17} /> Export session</button>
                 <button class="primary" onclick={() => void restartTest()}>
                   <Play size={17} />
                   Restart test
                 </button>
               </footer>
             {/if}
-          {:else}
+          {:else if !isFinishing && !isGrading}
             <header class="review-title">
               <span>Interview review</span>
-              <h2>System design feedback</h2>
+              <h2>{grade || speechReview ? 'System design feedback' : 'Review unavailable'}</h2>
             </header>
 
             <div class="review-score-row">
@@ -2763,6 +1702,12 @@
                 <Download size={17} />
                 Export session
               </button>
+              {#if recordingChunks.length}
+                <button onclick={downloadRecording}><Download size={17} /> Download audio</button>
+              {/if}
+              {#if !grade || !speechReview}
+                <button onclick={() => void gradeInterview()}>Retry review</button>
+              {/if}
               <button class="primary" onclick={() => void retryCurrentSession()}>
                 <Play size={17} />
                 {sessionMode === 'test' ? 'Restart test' : 'Retry level'}

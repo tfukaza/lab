@@ -1,119 +1,29 @@
-# Interview Prep
+# System Design Interview Trainer
 
-Interview Prep is a local SvelteKit app for practicing backend system design interviews with a whiteboard, microphone transcription, session capture, and AI review.
+Choose a system-design question, talk through your answer and sketch on the whiteboard. The interview ends when the timer runs out or you select **Finish**. Technical feedback and speech coaching are generated after the remaining audio has been transcribed.
 
-The current app lets you:
+## Local setup
 
-- Pick a prepared system-design question from `content/questions`.
-- Draw an architecture diagram with nodes and editable edges.
-- Record timestamped transcripts through Deepgram.
-- Save and export a session package with the final graph, snapshots, actions, mouse samples, and transcript entries.
-- Ask OpenAI to review an interview or test session, including separate speech coaching for interview communication.
+Run the interview app and browser on the same macOS or Linux machine. Use Node.js 20.19 or later and a browser with microphone and AudioWorklet support, such as current Chrome or Chromium.
 
-## Project Structure
+1. From the repository root, run `git submodule update --init SnapEngineJS` and `npm ci`.
+2. Install [whisper.cpp](https://github.com/ggml-org/whisper.cpp). On macOS, use `brew install whisper-cpp`. On Linux, build it from the upstream instructions with a C++ compiler and CMake. Use a release that provides `whisper-cli` (verified with v1.8.2).
+3. Download an English [Whisper model](https://huggingface.co/ggerganov/whisper.cpp/tree/main). Start with `ggml-base.en.bin` for regular practice or `ggml-tiny.en.bin` for slower CPUs. From a whisper.cpp checkout, run `bash models/download-ggml-model.sh base.en` to download the base model.
+4. Copy `experiments/interview/.env.example` to `experiments/interview/.env`. Set `WHISPER_CPP_MODEL` to the absolute path of the model. If `whisper-cli` is outside your PATH, set `WHISPER_CPP_BIN` to its absolute path. Set `OPENAI_API_KEY` for grading, or enter it on the app's **Setup** screen.
+5. From the repository root, run `npm run dev:interview` and open <http://127.0.0.1:5175/experiments/interview/>. Run **Mic & whiteboard check** first. The setup check runs entirely locally.
 
-```text
-src/routes/+page.svelte              Main app UI and interview workflow
-src/routes/api/questions/+server.ts  Loads question JSON from content/questions
-src/routes/api/settings/+server.ts   Reads/writes local .env settings
-src/routes/api/transcribe/+server.ts Sends audio chunks to Deepgram
-src/routes/api/grade/+server.ts      Sends interview sessions to OpenAI
-src/routes/api/speech-review/+server.ts
-                                     Reviews transcript clarity, pacing, fillers, and speech drills
-src/routes/api/test-assessment/+server.ts
-                                     Sends test-mode sessions to OpenAI
-src/lib/interview.ts                 Shared app types and starter diagram data
-content/questions/                   Prepared interview question bank
-```
+The app sends microphone chunks to its local Node process, which runs whisper.cpp against a temporary WAV and deletes the temporary files after each chunk. Once the model is downloaded, speech recognition needs no internet connection or API key. For interview feedback, OpenAI receives the transcript, the prompt, and diagram information after the session. Run the app on loopback to keep the audio on your machine.
 
-## Prerequisites
+## Review and troubleshooting
 
-- Node.js `20.19.0` or newer, or Node.js `22.12.0` or newer.
-- npm.
-- A modern browser with microphone support if you want live transcription.
+- Open **Transcript** during the interview to see recognized speech. **Debug** shows the most recent chunk times and errors. If permission is denied, allow microphone access in the browser and start again.
+- Speak at a normal volume. Recognition quality and processing time depend on the microphone, model, and CPU. Finish waits for queued chunks and reports any transcription failures in the review. You can download the recording or export the session from the review.
+- Speech and whiteboard actions share a session-relative clock. Whisper supplies speech segment timestamps. Exported correlations show named components and nearby diagram actions. Treat timing-only matches as hints, particularly when several components are being edited.
+- The session JSON includes the transcript, diagram, action history, snapshots, and review results. Audio stays in the current tab's memory until you download it or leave the session.
 
-## Setup
+See [Testing](docs/testing.md) for automated and manual verification.
 
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create a local environment file:
-
-```bash
-cp .env.example .env
-```
-
-Fill in `.env` directly, or start the app and use the Settings screen. The Settings screen writes values back to the local `.env` file.
-
-```bash
-DEEPGRAM_API_KEY=
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-5-mini
-```
-
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Open the local Vite URL, usually:
-
-```text
-http://127.0.0.1:5173/
-```
-
-## API Keys
-
-`DEEPGRAM_API_KEY` is used by `src/routes/api/transcribe/+server.ts` to transcribe microphone audio. Without it, the app still runs, but live transcript capture is disabled. You can still add debug transcript text manually from the transcript debug panel.
-
-`OPENAI_API_KEY` is used by `src/routes/api/grade/+server.ts`, `src/routes/api/speech-review/+server.ts`, and `src/routes/api/test-assessment/+server.ts` to review saved session data. Without it, the app still runs, but AI grading, speech coaching, and test review are unavailable.
-
-`OPENAI_MODEL` is optional. If it is not set, the server routes default to `gpt-5-mini`.
-
-The keys stay server-side. Browser code calls local SvelteKit API routes, and those routes read the secrets from `.env`.
-
-## Running Your Interview Prep AI
-
-1. Start the dev server with `npm run dev`.
-2. Open the app in your browser.
-3. Use Settings to confirm Deepgram and OpenAI are configured.
-4. Choose Test mode to verify the whiteboard, microphone, transcript, action capture, and AI test review.
-5. Choose a prepared level from the menu to start a real practice interview.
-6. Draw your design, explain it out loud, then press Finish.
-7. Export the session JSON if you want to keep the full transcript, diagram, action log, snapshots, and review result.
-
-The app also saves the latest draft in browser `localStorage`.
-
-## Testing
-
-Default tests are mock-first and do not require real Deepgram or OpenAI keys.
-
-```bash
-npm run check
-npm run test:unit
-npm run build
-npm run test:e2e
-```
-
-`npm run ci` runs the full local verification chain. See `docs/testing.md` for
-fixture, mock, and optional live-provider smoke test guidance.
-
-The diagramming implementation is shared from the chart-test-derived board in
-`src/lib/diagram`. The interview app uses that board and adds session logging,
-snapshots, transcripts, AI interviewer context, export, and review.
-
-The board is rendered with the workspace's SnapLine packages. Each shape owns
-one virtual border connector whose custom surface strategy handles box and
-ellipse hit testing and projects line anchors to the exact rim. Svelte remains
-authoritative for `nodes` and `edges`; SnapLine lines retain only the matching
-edge ID as an opaque payload, so labels, styles, persistence, duplicate edges,
-and direction changes stay in application state.
-
-### System-design board
+## System-design board
 
 The component palette contains interview-oriented actors, delivery components,
 compute, storage, and messaging primitives, plus frames, notes, and text. Nodes
@@ -287,17 +197,3 @@ The app currently uses the question `prompt`, `title`, `level`, `difficulty`, an
 - The rubric weights add up to `100`.
 - The level number is unique within its category.
 - The JSON parses successfully. A malformed `question.json` can break `/api/questions`.
-
-## Verification
-
-Run the Svelte and TypeScript checks:
-
-```bash
-npm run check
-```
-
-Create a production build:
-
-```bash
-npm run build
-```
